@@ -16,7 +16,6 @@ Run: python -X utf8 scripts/pre_compute/fred_backfill.py
 Runner wiring: day_filter=[6] (Sundays only)
 """
 import sys
-import sqlite3
 from datetime import datetime
 from pathlib import Path
 
@@ -28,21 +27,26 @@ DB_PATH  = BASE_DIR / "data" / "macro" / "macro_series.db"
 
 # Series to fetch: (series_id, hint_frequency)
 _SERIES = [
-    ("CPIAUCSL",       None),   # auto-detect (monthly)
-    ("PCEPI",          None),   # auto-detect (monthly)
+    ("CPIAUCSL",       None),        # auto-detect (monthly)
+    ("PCEPI",          None),        # auto-detect (monthly)
     ("FEDFUNDS",       "monthly"),
-    ("DGS10",          None),   # auto-detect (daily)
-    ("DGS2",           None),   # auto-detect (daily)
-    ("BAMLH0A0HYM2",  None),   # auto-detect (daily)
+    ("DGS10",          None),        # auto-detect (daily)
+    ("DGS2",           None),        # auto-detect (daily)
+    ("BAMLH0A0HYM2",  None),        # auto-detect (daily)
+    ("DFII10",         None),        # 10-Year Real Yield (TIPS, daily)
+    ("DTWEXBGS",       None),        # USD Broad DXY proxy (daily)
+    ("DCOILWTICO",     None),        # WTI Crude Oil (daily)
+    ("T5YIE",          None),        # 5-Year Breakeven Inflation (daily)
+    ("GOLDAMGBD228NLBM", None),      # Gold AM Fix USD/troy oz (daily)
 ]
 
 sys.path.insert(0, str(BASE_DIR))
 
 
-def _get_db() -> sqlite3.Connection:
+def _get_db():
+    from scripts.utils.db_connect import connect as db_connect
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.execute("PRAGMA journal_mode = WAL")
+    conn = db_connect(DB_PATH)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS macro_series (
             series_id  TEXT    NOT NULL,
@@ -95,8 +99,10 @@ def run() -> None:
         ]
 
         conn.executemany(
-            "INSERT OR REPLACE INTO macro_series (series_id, date, value, frequency, fetched_at) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO macro_series (series_id, date, value, frequency, fetched_at) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(series_id, date) DO UPDATE SET "
+            "value=excluded.value, frequency=excluded.frequency",
             rows
         )
         conn.commit()
