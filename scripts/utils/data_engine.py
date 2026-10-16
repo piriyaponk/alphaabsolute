@@ -1007,6 +1007,8 @@ def _edgar_fundamentals(ticker: str, quarters: int = 8) -> Optional[dict]:
         return None
 
     # ── Step 2: Fetch companyfacts ────────────────────────────────────────────
+    # Throttle to stay under SEC fair access policy (10 req/sec limit)
+    time.sleep(0.12)   # ~8 req/sec max — safe margin
     try:
         r = _EDGAR_SESSION.get(
             f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
@@ -1197,6 +1199,20 @@ def _edgar_fundamentals(ticker: str, quarters: int = 8) -> Optional[dict]:
                 if qlabel in rev_map and rev_map[qlabel] > 0
             }
 
+    # ── Step 3b: Extract capex from XBRL ─────────────────────────────────────
+    capex_raw = None
+    capex_concepts = ["PaymentsToAcquirePropertyPlantAndEquipment", "CapitalExpenditures"]
+    for concept in capex_concepts:
+        if concept in us_gaap:
+            units = us_gaap[concept].get("units", {}).get("USD", [])
+            # filter to annual form filings for TTM capex
+            annual = [u for u in units if u.get("form") in ("10-K", "20-F") and u.get("end")]
+            if annual:
+                annual.sort(key=lambda x: x["end"], reverse=True)
+                capex_raw = annual[0].get("val")
+                break
+    capex_ttm = abs(capex_raw) if capex_raw is not None else None
+
     if len(eps_map) < 3 and len(rev_map) < 3:
         # Write negative cache to avoid repeated EDGAR re-fetches for recent IPOs.
         # Cache is 7-day TTL (same as positive cache) — re-check after next quarter.
@@ -1311,6 +1327,7 @@ def _edgar_fundamentals(ticker: str, quarters: int = 8) -> Optional[dict]:
         "rev_accel":            len(rev_yoys) >= 2 and rev_yoys[0] is not None and rev_yoys[0] > rev_yoys[1],
         "quarters":             len(eps_history),
         "as_of":                date.today().isoformat(),
+        "capex_ttm":            capex_ttm,
     }
 
     # ── Write processed result to disk cache ──────────────────────────────────
