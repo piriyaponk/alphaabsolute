@@ -87,7 +87,8 @@ def _load_timing_records() -> list:
     if not CSV_PATH.exists():
         return []
     try:
-        rows = list(_csv.DictReader(open(str(CSV_PATH), encoding="utf-8")))
+        with open(str(CSV_PATH), encoding="utf-8") as f:
+            rows = list(_csv.DictReader(f))
         records = []
         for r in rows:
             try:
@@ -146,7 +147,15 @@ def run_summary(events: list, timing_records: list) -> dict:
             continue
         fwd_pct = round(fwd * 100, 3)
         fwd_values.append(fwd_pct)
-        enriched.append({**e, "_fwd2w_pct": fwd_pct})
+        # Backfill subreg from timing_records for Source-2 events (regime_at_recovery is empty)
+        subreg_from_csv = next(
+            (r.get("subreg", "") for r in timing_records if r["date"] == rd), ""
+        )
+        enriched.append({
+            **e,
+            "_fwd2w_pct": fwd_pct,
+            "subreg": subreg_from_csv or e.get("subreg", ""),
+        })
 
     if not fwd_values:
         return {"n": 0, "status": "NO_DATA"}
@@ -165,15 +174,24 @@ def run_summary(events: list, timing_records: list) -> dict:
     base_rate = round(statistics.mean(all_fwd), 3) if all_fwd else None
     lift      = round(avg_fwd - base_rate, 3) if base_rate is not None else None
 
-    # CI (95% t-based approximation for small N)
+    # CI (95% t-based approximation) — se computed here, CI overwritten below with t-crit
     se = None
     ci_lo = ci_hi = None
     if n >= 2:
-        se    = round(statistics.stdev(fwd_values) / math.sqrt(n), 3)
-        ci_lo = round(avg_fwd - 1.96 * se, 3)
-        ci_hi = round(avg_fwd + 1.96 * se, 3)
+        se = round(statistics.stdev(fwd_values) / math.sqrt(n), 3)
 
-    regimes_n = _regimes_represented(events)
+    # Use enriched events (with subreg backfilled) for regime count
+    regimes_n = _regimes_represented(enriched)
+
+    # t-distribution critical values for 95% CI (two-tailed, df=n-1)
+    # Extended to N=30 — z=1.96 underestimates CI width by 2-12% at N=11-30
+    _T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571,
+            7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262, 11: 2.228,
+            12: 2.201, 15: 2.131, 20: 2.086, 25: 2.060, 30: 2.042}
+    t_crit = _T95.get(n) or next((v for k, v in sorted(_T95.items()) if k >= n), 1.96)
+    if n >= 2:
+        ci_lo = round(avg_fwd - t_crit * se, 3)
+        ci_hi = round(avg_fwd + t_crit * se, 3)
 
     return {
         "n":                 n,
@@ -182,6 +200,7 @@ def run_summary(events: list, timing_records: list) -> dict:
         "base_rate_pct":     base_rate,
         "lift_pp":           lift,
         "se":                se,
+        "t_crit":            t_crit,
         "ci_lo_95":          ci_lo,
         "ci_hi_95":          ci_hi,
         "ci_straddles_zero": (ci_lo is not None and ci_lo <= 0 <= ci_hi),
@@ -212,8 +231,7 @@ def run_wft(events: list, timing_records: list) -> dict:
         fwd_pct = fwd * 100
 
         # Base rate from train window
-        train_dates = {e.get("recovery_date") for e in train}
-        # Use full timing_records for base rate (per pre-compute standard)
+        # Use full timing_records for base rate (per pre-compute standard; train_dates removed as dead code QA-7)
         base_all  = [r["fwd2w"] * 100 for r in timing_records if r.get("fwd2w") is not None]
         base      = round(statistics.mean(base_all), 3) if base_all else 0.0
 
@@ -226,7 +244,7 @@ def run_wft(events: list, timing_records: list) -> dict:
         })
 
     if not folds:
-        return {"n_folds": 0, "positive_folds": 0}
+        return {"n_folds": 0, "positive_folds": 0, "avg_fwd2w_pct": None, "fold_results": [], "pos_pct": 0.0}
 
     pos_folds = sum(1 for f in folds if f["positive"])
     avg_ret   = round(statistics.mean([f["fwd2w_pct"] for f in folds]), 3)
@@ -318,7 +336,8 @@ def main():
     print(f"  Folds: {wft['n_folds']}  (seed=first {summary['n']//2} events, step=1)")
     print(f"  Positive folds: {wft['positive_folds']} / {wft['n_folds']}  "
           f"({wft['pos_pct']}%)  (gate: ≥{WFT_MIN_POS_FOLDS}/{wft['n_folds']})")
-    print(f"  Avg fwd2w across folds: {wft['avg_fwd2w_pct']:+.3f}%")
+    if wft.get("avg_fwd2w_pct") is not None:
+        print(f"  Avg fwd2w across folds: {wft['avg_fwd2w_pct']:+.3f}%")
     print()
     print("  Fold details:")
     for f in wft.get("fold_results", []):

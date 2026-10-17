@@ -34,7 +34,7 @@ DAYS_FLOOR = 1  # minimum days below MA20 before CAUTION fires
 # Import threshold from single source of truth
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.pre_compute.foresight_constants import CAUTION_THRESHOLD as WARN_THRESHOLD
+from scripts.pre_compute.foresight_constants import CAUTION_THRESHOLD as WARN_THRESHOLD, CAUTION_SCORE_FLOOR as _TIER_LOW
 
 # ── Size modifier candidates to test ─────────────────────────────────────────
 FIXED_MODIFIERS = [1.0, 0.85, 0.75, 0.65, 0.55, 0.50]
@@ -42,10 +42,10 @@ FIXED_MODIFIERS = [1.0, 0.85, 0.75, 0.65, 0.55, 0.50]
 
 def _graduated_modifier(warn_val: float) -> float:
     """Graduated size modifier based on warn severity."""
-    if warn_val >= 0.60:   return 0.50
-    elif warn_val >= 0.50: return 0.65
-    elif warn_val >= 0.45: return 0.75
-    else:                  return 1.00  # not in CAUTION
+    if warn_val >= 0.60:          return 0.50
+    elif warn_val >= WARN_THRESHOLD: return 0.65
+    elif warn_val >= _TIER_LOW:   return 0.75  # below CAUTION_THRESHOLD, for research only
+    else:                         return 1.00  # not in CAUTION
 
 
 def load_records():
@@ -99,16 +99,15 @@ def _simulate_with_modifier(records: list, modifier_fn) -> dict:
     std = statistics.stdev(daily_returns) if n > 1 else 0.001
     sharpe = (total_return / n * 252 / 10) / (std * (252 / 10) ** 0.5) if std > 0 else 0
 
-    # Max drawdown from cumulative returns
-    cumulative = []
-    nav = 0.0
-    peak = 0.0
+    # Max drawdown from compounded NAV (nav *= (1+r) not nav += r)
+    nav = 1.0
+    peak = 1.0
     max_dd = 0.0
     for r in daily_returns:
-        nav += r
+        nav *= (1 + r)
         if nav > peak:
             peak = nav
-        dd = (nav - peak)
+        dd = (nav - peak) / peak  # drawdown as fraction of peak
         if dd < max_dd:
             max_dd = dd
 

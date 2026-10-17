@@ -13,9 +13,17 @@ try:
     _pre = Path(__file__).resolve().parent
     if str(_pre) not in sys.path:
         sys.path.insert(0, str(_pre))
-    from foresight_constants import CAUTION_THRESHOLD as _FORESIGHT_CAUTION_THRESHOLD
+    from foresight_constants import (
+        CAUTION_THRESHOLD as _FORESIGHT_CAUTION_THRESHOLD,
+        ENTRY_QUALITY_QQQ_DIST_MIN as _ENTRY_QQQ_DIST_MIN,
+        ENTRY_QUALITY_PCT50_LOW    as _ENTRY_PCT50_LOW,
+        ENTRY_QUALITY_PCT50_HIGH   as _ENTRY_PCT50_HIGH,
+    )
 except ImportError:
-    _FORESIGHT_CAUTION_THRESHOLD = 0.50  # fallback if run standalone outside runner
+    _FORESIGHT_CAUTION_THRESHOLD = 0.50
+    _ENTRY_QQQ_DIST_MIN = 5.0
+    _ENTRY_PCT50_LOW    = 35.0
+    _ENTRY_PCT50_HIGH   = 50.0
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -311,12 +319,13 @@ def _compute_foresight(breadth, qqq_dd, conn):
     dd_bins    = {k: v for k, v in bins.get("dd_bins", {}).items()}
     os_bins    = {k: v for k, v in bins.get("os_bins", {}).items()}
 
-    # Compute QQQ MA20 distance + consecutive days below MA20 (streak counter)
+    # Compute QQQ MA20 distance + consecutive days below MA20 + QQQ vs 200DMA
     ma20_dist = None
+    qqq_dist_200dma = None
     days_below_ma20 = 0
     try:
         rows = conn.execute(
-            "SELECT date, close FROM ohlcv WHERE ticker='QQQ' AND close IS NOT NULL ORDER BY date DESC LIMIT 30"
+            "SELECT date, close FROM ohlcv WHERE ticker='QQQ' AND close IS NOT NULL ORDER BY date DESC LIMIT 210"
         ).fetchall()
         closes = [r[1] for r in rows]
         if len(closes) >= 10:
@@ -330,6 +339,9 @@ def _compute_foresight(breadth, qqq_dd, conn):
                         days_below_ma20 += 1
                     else:
                         break
+        if len(closes) >= 200:
+            ma200 = sum(closes[:200]) / 200
+            qqq_dist_200dma = round((closes[0] - ma200) / ma200 * 100, 2)
     except Exception:
         pass
 
@@ -415,9 +427,35 @@ def _compute_foresight(breadth, qqq_dd, conn):
     result["foresight_caution"]          = caution
     result["foresight_days_below_ma20"]  = days_below_ma20
     result["foresight_size_modifier"]    = 0.75 if caution else 1.0
+    result["foresight_qqq_dist_200dma"]  = qqq_dist_200dma
+
+    # Entry quality gate (DA-quant 2026-10-17, revised Round 7)
+    # WAIT:   BOTH qqq_dist ≤5% AND pma50 ≤35%  (N=39, 51.3% pos, +1.02%)
+    # HIGH:   at least one condition bad OR pma50 35-50% (broadly stressed but not both-bad)
+    #         single-condition bad: qqq_bad only = 85.7% pos; pma_bad only = 77.8% pos
+    # NORMAL: neither condition bad (pma50 > 50%)
+    # AND logic confirmed by QuanTA (N=87 CAUTION days, Round 7 2026-10-17)
+    # Recalibrate at N≥25 new observations after next correction cycle
+    if caution:
+        qqq_bad = (qqq_dist_200dma is None or qqq_dist_200dma <= _ENTRY_QQQ_DIST_MIN)
+        pma_bad = pma50 <= _ENTRY_PCT50_LOW
+        if qqq_bad and pma_bad:
+            entry_quality = "WAIT"
+        elif pma50 <= _ENTRY_PCT50_HIGH:
+            entry_quality = "HIGH"
+        else:
+            entry_quality = "NORMAL"
+    else:
+        entry_quality = None  # None = caution not active; consumers should check foresight_caution first
+    result["foresight_caution_entry_quality"] = entry_quality
+    # WAIT suppresses entries entirely (Day-1 WAIT: 0% pos, avg=-2.47%, N=5)
+    # Override size_modifier to 0.0 so downstream consumers cannot deploy at 75%
+    if entry_quality == "WAIT":
+        result["foresight_size_modifier"] = 0.0
+
     if caution:
         result["foresight_note"] += (
-            f" | CAUTION: day {days_below_ma20}/10, size_modifier=0.75"
+            f" | CAUTION: day {days_below_ma20}/10, size_modifier=0.75, entry_quality={entry_quality}"
         )
     return result
 
@@ -613,6 +651,13 @@ def run():
         "foresight_caution":         foresight["foresight_caution"],
         "foresight_days_below_ma20": foresight["foresight_days_below_ma20"],
         "foresight_size_modifier":   foresight["foresight_size_modifier"],
+        # first-class float fields (Issue 9 fix — wired to output 2026-10-17)
+        "foresight_warn":            foresight["foresight_warn"],
+        "foresight_dd6m":            foresight["foresight_dd6m"],
+        "foresight_ma20_dist":       foresight["foresight_ma20_dist"],
+        # entry quality gate (DA-quant 2026-10-17, HYPOTHESIS)
+        "foresight_qqq_dist_200dma":          foresight["foresight_qqq_dist_200dma"],
+        "foresight_caution_entry_quality":    foresight["foresight_caution_entry_quality"],
     }
     OUT_FILE.write_text(json.dumps(health, indent=2), encoding="utf-8")
     print(f"  [regime] {scores['regime']} score={scores['effective_score']} cf={scores['cash_floor']:.0%} -> {OUT_FILE}")

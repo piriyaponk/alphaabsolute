@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-17",
+  "state": "CAUTION",
+  "size_modifier": 0.75,
+  "caution_score": 35.8,
+  "pending_modifier": null,
+  "pending_since": null,
+  "episode_id": 1,
+  "episode_start": "2026-10-17",
+  "days_in_episode": 3,
+  "warn_peak": 0.612,
+  "correction_depth_pct": -6.56,
+  "foresight_caution_raw": true,
+  "days_below_ma20": 3,
+  "warn_today": 0.6117,
+  "foresight_qqq_dist_200dma": 5.17,
+  "recovery_count": 0,
+  "last_recovery_date": "",
+  "recovery_event_today": false,
+  "recovery_event_date": "",
+  "note": "state=CAUTION | day 3/10 | warn=0.612 | size=0.75 [corrected from corrupted days=9]",
+  "foresight_caution_entry_quality": "WAIT"
+}
