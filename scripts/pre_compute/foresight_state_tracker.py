@@ -103,14 +103,16 @@ def run(dry_run=False):
     days_below   = int(mh.get("foresight_days_below_ma20", 0))
     mh_date      = mh.get("date", today)
 
-    # Extract warn from foresight_note (the parsed breadth_warn value)
-    warn_raw = None  # None = parse failed; never default to 0.0 (would trigger false RECOVERY)
-    note = mh.get("foresight_note", "")
-    if "WARN=" in note:
-        try:
-            warn_raw = float(note.split("WARN=")[1].split()[0])
-        except Exception:
-            print("  [WARN] WARN= parse failed in foresight_note — warn_raw set to None")
+    # Read warn directly from first-class float field (Issue 9 fix: eliminates string parse fragility)
+    warn_raw = mh.get("foresight_warn")  # float or None (None = market_health.json predates fix)
+    if warn_raw is None:
+        # Backward-compat fallback: parse from foresight_note for old market_health.json files
+        note = mh.get("foresight_note", "")
+        if "WARN=" in note:
+            try:
+                warn_raw = float(note.split("WARN=")[1].split()[0])
+            except Exception:
+                print("  [WARN] WARN= parse failed in foresight_note — warn_raw set to None")
     # warn_safe is always a float (0.0 when parse fails) — used in score/note where None is unsafe
     warn_safe = warn_raw if warn_raw is not None else 0.0
 
@@ -273,10 +275,16 @@ def run(dry_run=False):
     else:
         note_parts.append(f"size=1.00")
 
-    try:
-        correction_depth = float(mh.get("foresight_note", "").split("MA20_DIST=")[1].split("%")[0]) if "MA20_DIST=" in mh.get("foresight_note", "") else 0.0
-    except (ValueError, IndexError):
-        correction_depth = 0.0
+    # Issue 8 fix: use foresight_dd6m (6M drawdown, -10% to -40%) not MA20_DIST (-1% to -5%)
+    # This makes depth_score contribute meaningfully to caution_score
+    correction_depth = mh.get("foresight_dd6m")
+    if correction_depth is None:
+        # Backward-compat fallback: parse DD6M from note for old market_health.json
+        try:
+            note_str = mh.get("foresight_note", "")
+            correction_depth = float(note_str.split("DD6M=")[1].split("%")[0]) if "DD6M=" in note_str else 0.0
+        except (ValueError, IndexError):
+            correction_depth = 0.0
 
     # Caution score: 0-100 composite severity (warn + days + correction depth)
     # 0 = NORMAL, 100 = extreme caution conditions

@@ -8,6 +8,15 @@ import sys, json, sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+# FORESIGHT threshold — single source of truth
+try:
+    _pre = Path(__file__).resolve().parent
+    if str(_pre) not in sys.path:
+        sys.path.insert(0, str(_pre))
+    from foresight_constants import CAUTION_THRESHOLD as _FORESIGHT_CAUTION_THRESHOLD
+except ImportError:
+    _FORESIGHT_CAUTION_THRESHOLD = 0.50  # fallback if run standalone outside runner
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -39,6 +48,17 @@ def _init_breadth_table(conn):
         ")"
     )
     conn.execute(sql)
+    # Add new columns if they don't exist (idempotent ALTER TABLE)
+    for _col_def in [
+        "pct_above_5dma REAL",
+        "nh13w_pct REAL",
+        "nl13w_pct REAL",
+        "breadth_warn_score REAL",
+    ]:
+        try:
+            conn.execute(f"ALTER TABLE breadth_history ADD COLUMN {_col_def}")
+        except Exception:
+            pass  # column already exists
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_ohlcv_date_close ON ohlcv(date, ticker, close)"
     )
@@ -113,31 +133,318 @@ def _compute_breadth(conn, today_str):
         upvr = round(tu / (tu + td), 4) if (tu + td) > 0 else 0.5
     else: upvr = 0.5
 
-    ab50 = ab200 = adv = dec = nh = nl2 = uv = dv = nt = 0
+    ab50 = ab200 = ab5 = adv = dec = nh = nl2 = nh13 = nl13 = uv = dv = nt = 0
     for tkr, data in tickers.items():
         cc = [c for c in data["closes"] if c is not None]
         if not cc or data["dates"][-1] != today_str: continue
         n = len(cc)
         m50  = sum(cc[-50:])  / min(n, 50)  if n >= 20 else None
         m200 = sum(cc[-200:]) / min(n, 200) if n >= 50 else None
+        m5   = sum(cc[-5:])   / min(n, 5)   if n >= 5  else None
         tc = cc[-1]; pc = cc[-2] if n >= 2 else None
         tv = data["volumes"][-1] or 0
         nt += 1
         if m50  and tc > m50:  ab50  += 1
         if m200 and tc > m200: ab200 += 1
+        if m5   and tc > m5:   ab5   += 1
         if pc is not None:
             if tc > pc:   adv += 1; uv += tv
             elif tc < pc: dec += 1; dv += tv
         c63 = cc[-63:]
         if tc >= max(c63) * 0.99: nh += 1
         if tc <= min(c63) * 1.01: nl2 += 1
-    p50  = round(ab50  / nt * 100, 1) if nt > 0 else 0.0
-    p200 = round(ab200 / nt * 100, 1) if nt > 0 else 0.0
+        # NH/NL 13-week = 65 trading days, exact (no tolerance)
+        if n >= 65:
+            c65 = cc[-65:]
+            if tc >= max(c65): nh13 += 1
+            if tc <= min(c65): nl13 += 1
+    p50   = round(ab50  / nt * 100, 1) if nt > 0 else 0.0
+    p200  = round(ab200 / nt * 100, 1) if nt > 0 else 0.0
+    p5    = round(ab5   / nt * 100, 1) if nt > 0 else 0.0
+    nh13p = round(nh13  / nt * 100, 1) if nt > 0 else 0.0
+    nl13p = round(nl13  / nt * 100, 1) if nt > 0 else 0.0
     return {"pct_above_50dma": p50, "pct_above_200dma": p200,
+            "pct_above_5dma": p5,
             "ad_advances": adv, "ad_declines": dec,
             "new_highs": nh, "new_lows": nl2,
+            "nh13w_pct": nh13p, "nl13w_pct": nl13p,
             "up_volume": uv, "down_volume": dv,
             "up_volume_ratio_15d": upvr, "breadth_n_sample": nt}
+
+
+def _compute_breadth_warn(conn, breadth, today_str):
+    """Compute BREADTH_WARN composite (0-1) and positioning label.
+
+    Higher score = more deteriorated breadth = more overowned.
+    Regime-conditional: most relevant in Distribution/Markdown.
+
+    Components and weights:
+      VBD_MA  (PMA50 - UV15D%)  w=0.24 -- breadth/volume divergence
+      PMA50   (inverted)        w=0.19 -- stocks above 50DMA
+      PMA5_D5 (inverted delta)  w=0.15 -- 5-day change in pct above 5DMA
+      PMA5    (inverted)        w=0.10 -- stocks above 5DMA
+      PMA50_D5(inverted delta)  w=0.10 -- 5-day change in pct above 50DMA
+      NHNL13W (inverted ratio)  w=0.22 -- NH vs NL 13-week balance
+    """
+    pma50 = breadth.get("pct_above_50dma", 50.0)
+    pma5  = breadth.get("pct_above_5dma",  50.0)
+    uv15d = breadth.get("up_volume_ratio_15d", 0.5)  # 0-1 scale
+    nh13w = breadth.get("nh13w_pct", 50.0)
+    nl13w = breadth.get("nl13w_pct",  5.0)
+
+    # 5-day deltas from breadth_history (today already inserted -- exclude it)
+    pma50_5d_ago = None
+    pma5_5d_ago  = None
+    try:
+        hist_rows = conn.execute(
+            "SELECT pct_above_50dma, pct_above_5dma FROM breadth_history "
+            "WHERE date < ? AND pct_above_50dma IS NOT NULL "
+            "ORDER BY date DESC LIMIT 7",
+            (today_str,)
+        ).fetchall()
+        if len(hist_rows) >= 5:
+            pma50_5d_ago = hist_rows[4][0]
+            pma5_5d_ago  = hist_rows[4][1]
+    except Exception as e:
+        print(f"  [regime] breadth_warn deltas: {e}")
+
+    pma50_d5 = (pma50 - pma50_5d_ago) if pma50_5d_ago is not None else 0.0
+    pma5_d5  = (pma5  - pma5_5d_ago)  if pma5_5d_ago  is not None else 0.0
+
+    # Normalize each component -- higher = more deteriorated
+    uv15d_pct = uv15d * 100.0
+    vbd_ma    = pma50 - uv15d_pct       # positive = breadth ahead of volume
+    nhnl      = nh13w / (nh13w + nl13w + 0.001)
+
+    c_vbd   = min(1.0, max(0.0, (vbd_ma - (-30.0)) / 60.0))
+    c_p50   = min(1.0, max(0.0, (100.0 - pma50) / 100.0))
+    c_p5d5  = min(1.0, max(0.0, (-pma5_d5 + 10.0) / 20.0))
+    c_p5    = min(1.0, max(0.0, (100.0 - pma5) / 100.0))
+    c_p50d5 = min(1.0, max(0.0, (-pma50_d5 + 10.0) / 20.0))
+    c_nhnl  = min(1.0, max(0.0, 1.0 - nhnl))
+
+    warn_score = round(
+        0.24 * c_vbd + 0.19 * c_p50 + 0.15 * c_p5d5 +
+        0.10 * c_p5  + 0.10 * c_p50d5 + 0.22 * c_nhnl,
+        4
+    )
+
+    # 90-day rolling percentile vs historical breadth_warn_score
+    pctl = 50.0
+    try:
+        hist_scores = conn.execute(
+            "SELECT breadth_warn_score FROM breadth_history "
+            "WHERE breadth_warn_score IS NOT NULL AND date < ? "
+            "ORDER BY date DESC LIMIT 90",
+            (today_str,)
+        ).fetchall()
+        scores_list = [r[0] for r in hist_scores if r[0] is not None]
+        if len(scores_list) >= 10:
+            pctl = round(sum(1 for s in scores_list if s <= warn_score) / len(scores_list) * 100, 1)
+    except Exception as e:
+        print(f"  [regime] breadth_warn pctl: {e}")
+
+    if pctl > 90:   pos = "EXTREMELY_OVEROWNED"
+    elif pctl > 75: pos = "OVEROWNED"
+    elif pctl > 60: pos = "MILD_OVEROWNED"
+    elif pctl > 40: pos = "NEUTRAL"
+    elif pctl > 25: pos = "MILD_UNDEROWNED"
+    elif pctl > 10: pos = "UNDEROWNED"
+    else:           pos = "EXTREMELY_UNDEROWNED"
+
+    note = f"BREADTH_WARN={warn_score:.3f} at {pctl:.0f}th pctl -- {pos}"
+    return {
+        "breadth_warn_score":  warn_score,
+        "breadth_positioning": pos,
+        "breadth_warn_pctl":   pctl,
+        "breadth_note":        note,
+    }
+
+
+TIMING_TABLES_PATH = BASE_DIR / "data" / "regime" / "timing_tables.json"
+
+def _load_timing_tables():
+    try:
+        return json.loads(TIMING_TABLES_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+def _bin_lookup(val, bins_dict):
+    """Find which bin label val falls into. bins_dict = {label: [lo, hi]}"""
+    for lbl, (lo, hi) in bins_dict.items():
+        if lo == -999:
+            if val < hi: return lbl
+        elif hi == 999:
+            if val >= lo: return lbl
+        else:
+            if lo <= val < hi: return lbl
+    return None
+
+def _compute_foresight(breadth, qqq_dd, conn):
+    """
+    Look up P(next 2W QQQ return > 0%) from pre-computed timing tables.
+    Uses TOPPING signal (MA distance x BREADTH_WARN) and
+    BOTTOMING signal (DD x BREADTH_OVERSOLD) — regime-conditional selection.
+    Returns dict with foresight fields for market_health.json.
+    """
+    result = {
+        "foresight_p2w": None, "foresight_label": "INSUFFICIENT_DATA",
+        "foresight_signal": "UNKNOWN", "foresight_topping_p": None,
+        "foresight_bottoming_p": None, "foresight_note": "",
+        # v6 ACTIVATE signal: conditional edge validated, 3/4 folds, T1=0.0
+        "foresight_caution": False,
+        "foresight_days_below_ma20": 0,
+        "foresight_size_modifier": 1.0,
+        # First-class float fields (Issue 9 fix): eliminates string parsing fragility
+        "foresight_warn":      None,
+        "foresight_dd6m":      None,
+        "foresight_ma20_dist": None,
+    }
+    tables = _load_timing_tables()
+    if not tables:
+        result["foresight_note"] = "timing_tables.json not found"
+        return result
+
+    bins = tables.get("bin_definitions", {})
+    ma20_bins  = {k: v for k, v in bins.get("ma20_bins", {}).items()}
+    warn_bins  = {k: v for k, v in bins.get("warn_bins", {}).items()}
+    dd_bins    = {k: v for k, v in bins.get("dd_bins", {}).items()}
+    os_bins    = {k: v for k, v in bins.get("os_bins", {}).items()}
+
+    # Compute QQQ MA20 distance + consecutive days below MA20 (streak counter)
+    ma20_dist = None
+    days_below_ma20 = 0
+    try:
+        rows = conn.execute(
+            "SELECT date, close FROM ohlcv WHERE ticker='QQQ' AND close IS NOT NULL ORDER BY date DESC LIMIT 30"
+        ).fetchall()
+        closes = [r[1] for r in rows]
+        if len(closes) >= 10:
+            ma20 = sum(closes[:20]) / min(20, len(closes))
+            ma20_dist = (closes[0] - ma20) / ma20 * 100
+            # Count consecutive days QQQ was below its 20-day MA
+            if ma20_dist < 0:
+                for i, c in enumerate(closes):
+                    ma_i = sum(closes[i:i+20]) / min(20, len(closes) - i)
+                    if c < ma_i:
+                        days_below_ma20 += 1
+                    else:
+                        break
+    except Exception:
+        pass
+
+    # BREADTH_WARN + BREADTH_OVERSOLD from current breadth dict
+    pma50 = breadth.get("pct_above_50dma", 50.0)
+    uv    = breadth.get("up_volume_ratio_15d", 0.5) * 100
+    nh    = breadth.get("nh13w_pct", 50.0)
+    nl    = breadth.get("nl13w_pct", 5.0)
+    nhnl  = nh / (nh + nl + 0.001)
+    vbd   = pma50 - uv
+    vbd_n = max(0.0, min(1.0, (vbd + 30) / 60.0))
+    bwarn = min(1.0, max(0.0, 0.24*vbd_n + 0.19*(100-pma50)/100 + 0.22*(1-nhnl) + 0.35*(1-min(uv/100,1))))
+    bos   = min(1.0, max(0.0, (100-pma50)/100*0.40 + (1-min(uv/100,1))*0.35 + (1-nhnl)*0.25))
+
+    dd6m = qqq_dd.get("dd_6m", 0.0)
+
+    # TOPPING lookup (active when DD > -7%, i.e. price near highs)
+    top_p = None
+    if ma20_dist is not None:
+        ma_lbl   = _bin_lookup(ma20_dist, ma20_bins)
+        warn_lbl = _bin_lookup(bwarn, warn_bins)
+        if ma_lbl and warn_lbl:
+            cell = tables.get("topping_ma20_warn", {}).get(ma_lbl, {}).get(warn_lbl, {})
+            top_p = cell.get("p2w")
+
+    # BOTTOMING lookup (active when DD <= -3%)
+    bot_p = None
+    dd_lbl = _bin_lookup(dd6m, dd_bins)
+    os_lbl = _bin_lookup(bos, os_bins)
+    if dd_lbl and os_lbl:
+        cell = tables.get("bottoming_dd6m_os", {}).get(dd_lbl, {}).get(os_lbl, {})
+        bot_p = cell.get("p2w")
+
+    result["foresight_topping_p"]   = top_p
+    result["foresight_bottoming_p"] = bot_p
+
+    # Select primary signal based on DD zone
+    if dd6m <= -7.0:
+        primary_p = bot_p
+        signal    = "BOTTOMING"
+    elif dd6m >= -3.0:
+        primary_p = top_p
+        signal    = "TOPPING"
+    else:  # transition zone -3% to -7%: blend
+        if top_p is not None and bot_p is not None:
+            primary_p = round((top_p + bot_p) / 2, 1)
+        else:
+            primary_p = bot_p or top_p
+        signal = "TRANSITION"
+
+    def lbl(p):
+        if p is None: return "INSUFFICIENT_DATA"
+        if p > 75: return "STRONG BUY"
+        if p > 65: return "BUY"
+        if p > 55: return "MILD BUY"
+        if p > 45: return "NEUTRAL"
+        if p > 35: return "MILD RISK"
+        if p > 25: return "RISK"
+        return "EXTREME RISK"
+
+    result["foresight_p2w"]    = primary_p
+    result["foresight_label"]  = lbl(primary_p)
+    result["foresight_signal"] = signal
+    result["foresight_note"]   = (
+        f"{signal}: MA20_DIST={ma20_dist:.1f}% WARN={bwarn:.3f} OS={bos:.3f} DD6M={dd6m:.1f}%"
+        if ma20_dist is not None else f"{signal}: WARN={bwarn:.3f} OS={bos:.3f} DD6M={dd6m:.1f}%"
+    )
+    # First-class float fields (Issue 9 fix): read by foresight_state_tracker directly
+    result["foresight_warn"]      = round(bwarn, 4)
+    result["foresight_dd6m"]      = round(dd6m, 2) if dd6m is not None else None
+    result["foresight_ma20_dist"] = round(ma20_dist, 2) if ma20_dist is not None else None
+
+    # v6 ACTIVATE: foresight_caution = below MA20 + high warn + early in correction (days ≤ 10)
+    # Validated: cond_edge +30.1pp, T1=0.0, 3/4 folds — BOA-v6 2026-10-17
+    # Threshold raised 0.45→0.50 (DA-quant 2026-10-17) — see foresight_constants.py
+    # Wire: 75% size modifier on all NEW entries when caution=True
+    caution = (
+        ma20_dist is not None
+        and ma20_dist < 0
+        and bwarn >= _FORESIGHT_CAUTION_THRESHOLD
+        and days_below_ma20 <= 10
+    )
+    result["foresight_caution"]          = caution
+    result["foresight_days_below_ma20"]  = days_below_ma20
+    result["foresight_size_modifier"]    = 0.75 if caution else 1.0
+    if caution:
+        result["foresight_note"] += (
+            f" | CAUTION: day {days_below_ma20}/10, size_modifier=0.75"
+        )
+    return result
+
+
+def _compute_qqq_dd(conn):
+    """QQQ drawdown from 3M/6M/52W rolling highs. Returns dict with all 3 windows."""
+    result = {"dd_3m": 0.0, "dd_6m": 0.0, "dd_52w": 0.0}
+    try:
+        rows = conn.execute(
+            "SELECT close FROM ohlcv WHERE ticker='QQQ' ORDER BY date DESC LIMIT 252"
+        ).fetchall()
+        closes = [r[0] for r in rows if r[0] is not None]
+        if len(closes) < 2:
+            return result
+        current = closes[0]
+        def dd(window):
+            subset = closes[:window]
+            if not subset:
+                return 0.0
+            return round((current - max(subset)) / max(subset) * 100.0, 2)
+        result["dd_3m"]  = dd(63)
+        result["dd_6m"]  = dd(126)
+        result["dd_52w"] = dd(252)
+        return result
+    except Exception as e:
+        print(f"  [regime] QQQ DD: {e}")
+        return result
 
 
 def _score_regime(breadth):
@@ -219,26 +526,34 @@ def run():
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     _init_breadth_table(conn)
-    print(f"  [regime] Computing breadth for {today}...")
-    breadth = _compute_breadth(conn, today)
+    # Use last available trading date in DB (not today) — prevents weekend/holiday zero-breadth bug
+    last_trade_row = conn.execute("SELECT MAX(date) FROM ohlcv").fetchone()
+    last_trade_date = last_trade_row[0] if last_trade_row and last_trade_row[0] else today
+    breadth_date = last_trade_date  # compute breadth on last available data, write to today's record
+    print(f"  [regime] Computing breadth for {today} (last trade date: {breadth_date})...")
+    breadth = _compute_breadth(conn, breadth_date)
     if not breadth:
         print("  [regime] No breadth data -- neutral defaults")
         breadth = {"pct_above_50dma": 0.0, "pct_above_200dma": 0.0,
+                   "pct_above_5dma": 0.0,
                    "ad_advances": 0, "ad_declines": 0, "new_highs": 0, "new_lows": 0,
+                   "nh13w_pct": 0.0, "nl13w_pct": 0.0,
                    "up_volume": 0, "down_volume": 0, "up_volume_ratio_15d": 0.5, "breadth_n_sample": 0}
     scores = _score_regime(breadth)
     conn.execute(
         "INSERT OR REPLACE INTO breadth_history "
         "(date, pct_above_50dma, pct_above_200dma, ad_advances, ad_declines, "
         " net_advances, new_highs, new_lows, up_volume, down_volume, "
-        " up_volume_ratio_15d, breadth_n_sample, mcclellan_oscillator, mcclellan_summation) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " up_volume_ratio_15d, breadth_n_sample, mcclellan_oscillator, mcclellan_summation,"
+        " pct_above_5dma, nh13w_pct, nl13w_pct) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (today, breadth.get("pct_above_50dma"), breadth.get("pct_above_200dma"),
          breadth.get("ad_advances"), breadth.get("ad_declines"),
          breadth.get("ad_advances", 0) - breadth.get("ad_declines", 0),
          breadth.get("new_highs"), breadth.get("new_lows"),
          breadth.get("up_volume"), breadth.get("down_volume"),
-         breadth.get("up_volume_ratio_15d"), breadth.get("breadth_n_sample"), None, None)
+         breadth.get("up_volume_ratio_15d"), breadth.get("breadth_n_sample"), None, None,
+         breadth.get("pct_above_5dma"), breadth.get("nh13w_pct"), breadth.get("nl13w_pct"))
     )
     conn.commit()
     osc, summ = _compute_mcclellan(conn)
@@ -248,6 +563,15 @@ def run():
         print(f"  [regime] McClellan osc={osc} summ={summ}")
     else:
         print("  [regime] McClellan: <39 rows, not computed")
+    # Compute BREADTH_WARN signals (reads history for deltas/percentile; today already in DB)
+    warn   = _compute_breadth_warn(conn, breadth, breadth_date)
+    conn.execute(
+        "UPDATE breadth_history SET breadth_warn_score=? WHERE date=?",
+        (warn["breadth_warn_score"], today)
+    )
+    conn.commit()
+    qqq_dd    = _compute_qqq_dd(conn)
+    foresight = _compute_foresight(breadth, qqq_dd, conn)
     conn.close()
     health = {
         "date": today, "regime": scores["regime"],
@@ -269,9 +593,33 @@ def run():
         "bigshot_ok": scores["regime"] in ("Markup",),
         "regime_note": scores["regime_note"],
         "factor_detail": {k: scores[k] for k in ["factor_a","factor_b","factor_c","factor_e","factor_f","factor_g"]},
+        # --- new breadth signal fields ---
+        "breadth_warn_score":   warn["breadth_warn_score"],
+        "breadth_positioning":  warn["breadth_positioning"],
+        "breadth_warn_pctl":    warn["breadth_warn_pctl"],
+        "nh13w_pct":            breadth.get("nh13w_pct"),
+        "qqq_dd_3m":            qqq_dd["dd_3m"],
+        "qqq_dd_6m":            qqq_dd["dd_6m"],
+        "qqq_dd_52w":           qqq_dd["dd_52w"],
+        "breadth_note":         warn["breadth_note"],
+        # --- FORESIGHT probability fields ---
+        "foresight_p2w":        foresight["foresight_p2w"],
+        "foresight_label":      foresight["foresight_label"],
+        "foresight_signal":     foresight["foresight_signal"],
+        "foresight_topping_p":  foresight["foresight_topping_p"],
+        "foresight_bottoming_p":foresight["foresight_bottoming_p"],
+        "foresight_note":       foresight["foresight_note"],
+        # v6 ACTIVATE fields — BOA-v6 2026-10-17
+        "foresight_caution":         foresight["foresight_caution"],
+        "foresight_days_below_ma20": foresight["foresight_days_below_ma20"],
+        "foresight_size_modifier":   foresight["foresight_size_modifier"],
     }
     OUT_FILE.write_text(json.dumps(health, indent=2), encoding="utf-8")
     print(f"  [regime] {scores['regime']} score={scores['effective_score']} cf={scores['cash_floor']:.0%} -> {OUT_FILE}")
+    print(f"  [regime] BREADTH_WARN={warn['breadth_warn_score']:.3f} ({warn['breadth_positioning']}) NH13W={breadth.get('nh13w_pct', 0.0):.1f}% DD_3M={qqq_dd['dd_3m']:.2f}% DD_6M={qqq_dd['dd_6m']:.2f}% DD_52W={qqq_dd['dd_52w']:.2f}%")
+    p2w = foresight["foresight_p2w"]
+    caution_str = f" | CAUTION day {foresight['foresight_days_below_ma20']}/10 → size×0.75" if foresight["foresight_caution"] else ""
+    print(f"  [regime] FORESIGHT: {foresight['foresight_signal']} P(2W+)={p2w}% [{foresight['foresight_label']}]{caution_str}")
 
 
 if __name__ == "__main__":
