@@ -558,8 +558,9 @@ Size: 10% (full) | Grade: A
 - Output: `output/performance_YYMMDD.md`
 
 **4. Backtest New Rules Before Adding**
-- When CIO proposes new rule → A12 runs it on historical portfolio data
-- If rule improves Sharpe ratio AND win rate → add
+- When CIO proposes new rule → invoke `/backtesting-frameworks` skill FIRST (design review: bias checks, WFT structure) → THEN A12 runs it on historical portfolio data
+- Statistical validation: invoke `/statistical-analysis` skill to confirm hit rate significance (p-value, N, effect size, power) before accepting any threshold change
+- If rule improves Sharpe ratio AND win rate AND p<0.05 → add
 - If not → reject with data showing why
 - Output: `output/backtest_[RULENAME]_YYMMDD.md`
 
@@ -659,6 +660,34 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Fix (2026-10-13):** Created  with  and . Both scripts import from it.  now imports via .  already had  in sys.path. Added secondary RS floor in  after RS map computation (before signal matrix build) — drops any ticker from the CSV that has RS-63d < RS_MIN_PCT, defending against stale CSV from pre-fix runs.
 **Note:** Changing RS_DAYS 21→63 in the backtest also changes the focus-list ranking order (21d short-term momentum → 63d momentum for top-N selection). This is an intentional decision approved by CIO 2026-10-13 (Option C). The RS filter at line 7761 of  was already using hardcoded 63 — only the ranking window changed.
 **Recurrence fix (2026-10-16):**   used  for SET100-proxy tickers, but  from  only contains the 25 PULSE-TH screen tickers. All other SET100-proxy tickers (~75) got  in . Root cause: switching from 21d to 63d RS (2026-10-13 fix) changed which 25 tickers make the screen, leaving more SET100 members outside the screen without an RS source. Fix: added  in  — computes 63-day full-universe RS from  for any SET100 ticker not already in , then merges before Pass 1. Uses  from . File:  lines  and .
+
+### FORESIGHT Breadth — MA200 Window (380-Day Calendar Lookback)
+**Rule:** `_compute_breadth()` in `market_regime.py` must use `timedelta(days=380)` (not 201) when querying historical OHLCV for MA200 computation. `timedelta(days=201)` only yields ~143 trading days of data — the resulting `sum(cc[-200:])/min(n,200)` becomes a 143-day SMA mislabeled as MA200. Fix: `timedelta(days=380)` yields ~271 trading days, enough for a true 200-day MA.
+**Root cause:** Calendar-to-trading-day conversion error (~0.71 ratio). `200 / 0.71 = 282 calendar days` minimum needed; 380 adds buffer. File: `scripts/pre_compute/market_regime.py` `_compute_breadth()`.
+
+### FORESIGHT Breadth — Date Tolerance (3-Day Window for Weekend/Lag)
+**Rule:** `_compute_breadth()` must accept tickers whose last available data is within 3 calendar days of the SPY/QQQ market date anchor. The old filter `data["dates"][-1] != today_str` required exact date match — on Saturdays or after late-night runs, most tickers' last date is 1-2 days behind SPY/QQQ, reducing `breadth_n_sample` from ~1,700 to ~4. Fix: `min_acceptable = today - 3 days`; accept tickers whose latest date >= `min_acceptable`. SPY/QQQ market clock (not `date.today()`) is the reference date. File: `scripts/pre_compute/market_regime.py` `_compute_breadth()`.
+
+### FORESIGHT Breadth Warn — Single Formula, No Inline Recompute
+**Rule:** `_compute_foresight()` must NOT recompute `breadth_warn_score` inline. The inline formula in the original code had 4 components (weights summing to 0.78); `_compute_breadth_warn()` uses 6 components (weights summing to 1.0). Different numbers → different timing table bin → wrong FORESIGHT state. Fix: compute warn in `_compute_breadth_warn()` once, store in `breadth["breadth_warn_score"]`, then pass the full `breadth` dict into `_compute_foresight()` which reads the pre-computed value. Never recompute inline. File: `scripts/pre_compute/market_regime.py`.
+
+### FORESIGHT Topping — Backtest Findings + Wiring Status (2026-10-18)
+**Status: N=0/10 HYPOTHESIS. size_modifier = 1.0 (log-only). No effect on position sizing.**
+
+**Backtest v2 results** (`output/backtest_breadth_topping_261018.md`, engine: `scripts/pre_compute/backtest_breadth_signals.py`):
+- 14 signals + 3 composites tested across 3 WFT windows (W1 COVID, W2 Bear-2022, W3 Tariff-2025)
+- **No signal meets production standard** (both methods pass in ≥2/3 windows)
+- Best signals are HYPOTHESIS (pass 1/3 windows): COMP≥2 med (W3: 90% detect, 75% FA), S3b roc<-0.5% (W3: 70%, 71% FA), S2b uvol<0.47 (W3: 64%, 68% FA)
+- Root causes: W2 has only 7 at-highs days (5% pre-condition correct but makes W2 untestable); W1 COVID was exogenous (no signal possible); W3 shows high detection but high false alarm (fires throughout bull)
+
+**What is wired** (`foresight_state_tracker.py` lines 385–530):
+- C6 QQQ-native composite added: S1b (dist_days≥5) + S2b (uvol<0.47) + S3b (qqq_roc_10d<-0.5%) — fires when ≥2/3 active
+- `qqq_roc_10d` added to `_compute_qqq_dd()` in `market_regime.py` and written to `market_health.json`
+- Signal weights: C2=0.25, C1=0.20, C3=0.15, C4=0.15, C5=0.10, C6=0.15
+
+**Revalidation trigger:** Next bear episode (QQQ drawdown ≥15%) with `breadth_history.breadth_n_sample ≥ 500` throughout. Must pass ≥2/3 windows on both Method A and Method B. Estimated Q2–Q3 2027. Then BoA review required before activating size_mod < 1.0.
+
+**Do NOT change topping `size_modifier` without BoA approval at N≥10 confirmed episodes.**
 
 ---
 
@@ -913,24 +942,161 @@ Not "it passed this time." Not "it should be fine now." Confirmed 0 failures on 
 
 ### Master Trigger Map
 
-| เมื่อ CIO พูดว่า... | Skill / Agent ที่ต้องเรียก | ก่อนทำอะไร |
+> **Skill invocation order matters.** See **Skill Orchestration Pipeline** section below for full daily execution sequence.
+
+#### — Intelligence & Research —
+
+| เมื่อ CIO พูดว่า... | Skill chain (invoke in order) | ก่อนทำอะไร |
 |---|---|---|
-| `analyse [TICKER]` | `/deep-research` → `equity-research` `/earnings` + `/thesis` | ก่อน generate thesis ใดๆ |
-| `run daily brief` | `/morning` | ก่อน collect data |
-| `alpha pulse` / `pulse brief` | Agent `quanta-research-house` | ก่อน write narrative |
-| `post-mortem [TICKER]` | `earnings-reviewer` `/earnings-analysis` + `/model-update` | ก่อน write lessons |
-| `backtest rule: [desc]` | `data:statistical-analysis` → `data:build-dashboard` | ก่อน make any claim about signal |
-| `screen leaders` | Agent `a05-leadership-curator` + `data:sql-queries` | ก่อน output watchlist |
-| `find early stage` | Agent `a07-monster-scout` | ก่อน name any candidate |
-| `risk check` | Agent `a08-risk-guardian` | ก่อน approve any entry |
-| `/boa-review [topic]` | Skill `/boa-review` (4-member committee) | เสมอ — ห้าม skip |
+| `analyse [TICKER]` / full stock analysis | `us-stock-analysis` → `equities` → `equity-research /earnings + /thesis` → `dcf` + `comps-analysis` | ก่อน generate thesis — skills run in parallel, synthesize last |
+| `10-bagger` / `multi-bagger` / high-growth candidate | `stockbee-momentum-burst-screener` → `earnings-trade-analyzer` → `pead-screener` → `dcf` | ก่อน name any monster candidate |
+| `DCF` / `valuation` / `intrinsic value` / `WACC` | `dcf` + `comps-analysis` + `3-statement-model` | ก่อน state any valuation number |
+| `competitive analysis` / sector landscape / theme value chain | `competitive-analysis` → `quanta-industry` | ก่อน map sector dynamics |
+| `theme lifecycle` / `emerging theme` / `megatrend` / new theme | `theme-detector` → `sector-analyst` → `a04-theme-ranger` | ก่อน call HOT/WARM/WEAK หรือ propose new theme |
+| `news impact` / `market news` / headlines filter | `market-news-analyst` | ก่อน write any news-driven section |
+| `CANSLIM screen` / IBD-style screen | `canslim-screener` → `a05-leadership-curator` | cross-check ก่อน output watchlist |
+| `VCP scan` / volatility contraction | `vcp-screener` → `a06-setup-scanner` | ก่อน classify VCP grade |
+| `screen leaders` | `canslim-screener` + `sector-analyst` → `a05-leadership-curator` + `data:sql-queries` | ก่อน output watchlist |
+| `find early stage` | `stockbee-momentum-burst-screener` + `pead-screener` → `a07-monster-scout` | ก่อน name any candidate |
+| Sector rotation / sector RS | `sector-analyst` → `a04-theme-ranger` | ก่อน call sector overweight |
+| Post-mortem / earnings analysis | `earnings-trade-analyzer` → `earnings-reviewer /earnings-analysis + /model-update` | ก่อน write lessons |
+| Earnings / SEC filings | `equity-research /earnings-preview + /catalyst-calendar` | ก่อน state any number |
+
+#### — Regime & Macro —
+
+| เมื่อ CIO พูดว่า... | Skill chain | ก่อนทำอะไร |
+|---|---|---|
+| `run daily brief` / `alpha pulse` / full brief | **Skill Orchestration Pipeline** (see below) → `morning-note` scaffold → `quanta-research-house` writer | ก่อน write — ต้องผ่าน full pipeline ก่อน |
+| `conviction score` / `portfolio positioning` / overall market call | `macro-regime-detector` + `theme-detector` + `canslim-screener` + `vcp-screener` + `sector-analyst` → **`stanley-druckenmiller-investment`** (synthesizer) | ก่อน make any allocation call — Druckenmiller synthesis requires all 5 upstream skills |
+| `regime detection` / cash floor change | `macro-regime-detector` → `a01-market-health` | second opinion ก่อน change cash floor |
+| `Druckenmiller` / macro-technical sizing | `stanley-druckenmiller-investment` (requires 8 upstream — see pipeline) | synthesis step เท่านั้น — ห้ามเรียกโดย skip upstream |
+| `risk check` | `a08-risk-guardian` | ก่อน approve any entry |
+
+#### — Backtesting & Calibration —
+
+| เมื่อ CIO พูดว่า... | Skill chain | ก่อนทำอะไร |
+|---|---|---|
+| `backtest rule: [desc]` | `backtesting-frameworks` → `da-quant` → `statistical-analysis` | ก่อน make any signal claim |
+| `calibrate signals` / `hit rate` / `p-value` / `N=` | `statistical-analysis` → `da-quant` | ก่อน update signal_weights.json |
+| Time-series / ARIMA / signal decay | `ai-ml-timeseries` → `da-quant` | ก่อน build forecasting model |
+| `/boa-review [topic]` | `backtesting-frameworks` → `/boa-review` (4-member committee) | เสมอ — backtest ก่อน committee |
+
+#### — Data Engineering & Pipeline —
+
+| เมื่อ CIO พูดว่า... | Skill chain | ก่อนทำอะไร |
+|---|---|---|
+| Data quality / ohlcv error / bad rows | `data-quality` → `de-qa` | ก่อน diagnose data errors |
+| SQL analytics on ohlcv.db | `duckdb-skills` | ก่อน write analytical SQL |
+| Pipeline DAG / step order | `edge-pipeline-orchestrator` → `de-pipeline` | ก่อน restructure runner |
+| Pipeline health / alerts / latency | `monitoring-observability` → `de-perf` | ก่อน design health-check |
 | Pipeline debug / error | `data:explore-data` + `data:sql-queries` | ก่อน touch code |
-| News / theme research | `Exa Deep Research` `/search` + `deep-research` | ก่อน generate narrative |
-| Earnings / SEC filings | `equity-research` `/earnings-preview` + `/catalyst-calendar` | ก่อน state any number |
-| New Python script | Agent `de-team` review | ก่อน write any file |
-| Quanta brief | Agent `quanta-research-house` | orchestrator routes specialists |
-| Preference correction | Task Observer `/learn` | auto-capture rule ทันที |
-| Unwanted behavior pattern | `hookify` `/hookify` | สร้าง hook ป้องกัน pattern |
+| New Python script | `de-team` review + **Karpathy guidelines** | ก่อน write any file |
+| Code review | **Matt Pocock** `/grilling` + `/code-review` | ก่อน approve PR |
+
+#### — Output & Communication —
+
+| เมื่อ CIO พูดว่า... | Skill / Agent | ก่อนทำอะไร |
+|---|---|---|
+| Write spec / ticket | **Matt Pocock** `/spec` | ก่อน implement |
+| TDD / test design | **Matt Pocock** `/tdd` | ก่อน write tests |
+| Monthly report / deck | **PPT Master** | ก่อน produce deck |
+| Voice briefing | **VoiceMode** `/voicemode:converse` | เมื่อต้องการ voice |
+| Draw diagram / architecture | **Diagrams** `/diagrams` | ก่อน draw ใดๆ |
+| Agent orchestration design | **Paperclip** | ก่อน design agent workflow |
+| Remember / recall | **claude-memory** | ก่อน save/query facts |
+| UI / visual work | **Design** `/design-system` | ก่อน produce visual |
+| News / theme research | `Exa Deep Research /search` + `market-news-analyst` | ก่อน generate narrative |
+| Preference correction | Task Observer `/learn` | auto-capture ทันที |
+| Unwanted behavior | `hookify /hookify` | สร้าง hook ป้องกัน |
+| Coding task (any) | **ECC** — invoke matching skill | ก่อน implement |
+
+---
+
+### Skill Orchestration Pipeline — Daily Execution Order
+
+> **Purpose:** `stanley-druckenmiller-investment` synthesizes 8 upstream skills into conviction score 0-100. All upstream skills MUST run before calling it. This defines the correct daily order.
+
+```
+═══════════════════════════════════════════════════════════════
+  ALPHAABSOLUTE SKILL PIPELINE — Daily Order (Pre-Market)
+═══════════════════════════════════════════════════════════════
+
+LAYER 0 — Regime Foundation (run first, in parallel)
+  [1] A01: market_regime.py          → regime + cash floor
+  [2] A02: macro_monitor.py          → macro modifier
+  [3] macro-regime-detector skill    → structural regime cross-check
+                                       (1-2yr horizon, RSP/SPY + yield curve)
+  GATE: If macro-regime-detector contradicts A01 → flag to CIO before proceeding
+
+LAYER 1 — Market Intelligence (parallel)
+  [4] A03: rs_ranker.py              → RS percentiles
+  [5] sector-analyst skill           → sector rotation + RS heatmap
+  [6] theme-detector skill           → theme lifecycle + heat score 0-100
+  [7] market-news-analyst skill      → news ranked by impact (10-day window)
+  NOTE: theme-detector augments A05 rs_theme_ranker.py output
+
+LAYER 2 — Screening & Curation (sequential: RS data required)
+  [8] A06: trend_template_screener.py  → leadership screen
+  [9] canslim-screener skill           → CANSLIM cross-check on A06 results
+  [10] A07: monster_scout.py           → early-stage candidates
+  [11] stockbee-momentum-burst-screener skill  → 10-bagger momentum candidates
+  [12] pead-screener skill             → post-earnings drift candidates
+  MERGE: combine A07 + stockbee + pead → unified early-stage shortlist
+
+LAYER 3 — Setup Execution (sequential: curation required)
+  [13] A08: setup_scanner.py           → entry/stop/target/RR
+  [14] vcp-screener skill              → verify VCP setups from A08
+  [15] earnings-trade-analyzer skill   → score earnings-driven setups
+
+LAYER 4 — SYNTHESIS (sequential: ALL above required)
+  [16] stanley-druckenmiller-investment skill
+       INPUT: macro-regime-detector [3] + sector-analyst [5] + theme-detector [6]
+              + canslim-screener [9] + vcp-screener [14] + stockbee [11]
+              + earnings-trade-analyzer [15] + market-news-analyst [7]
+       OUTPUT: conviction score 0-100 + allocation recommendation
+       → Feeds cash_floor validation for A09/A10
+
+LAYER 5 — Report Output (sequential: synthesis required)
+  [17] morning-note skill              → brief structure scaffold
+  [18] A11: report_writer.py           → daily brief + Telegram
+       quanta-research-house agent    → writes narrative from all above
+
+═══════════════════════════════════════════════════════════════
+  analyse [TICKER] — Skill Chain
+═══════════════════════════════════════════════════════════════
+
+  PARALLEL:
+    us-stock-analysis skill           → fundamentals + technicals combined
+    equities skill                    → factor model + earnings metrics
+    equity-research /earnings + /thesis → SEC-grounded earnings + thesis
+
+  SEQUENTIAL (after parallel):
+    dcf skill                         → intrinsic value + WACC
+    comps-analysis skill              → peer multiples
+    competitive-analysis skill        → sector position + moat
+    3-statement-model skill           → financial quality check
+
+  OUTPUT: synthesize all → entry thesis with gate scores
+
+═══════════════════════════════════════════════════════════════
+  10-bagger Research — Skill Chain
+═══════════════════════════════════════════════════════════════
+
+  PARALLEL:
+    stockbee-momentum-burst-screener  → price structure + burst setup
+    earnings-trade-analyzer           → post-earnings quality score
+    pead-screener                     → drift opportunity
+
+  SEQUENTIAL:
+    us-stock-analysis                 → fundamentals baseline
+    dcf + 3-statement-model           → quality of growth + reinvestment
+    competitive-analysis              → bottleneck ownership check
+    theme-detector                    → is this an emerging or mature theme?
+
+═══════════════════════════════════════════════════════════════
+```
+
+**Hard rule:** `stanley-druckenmiller-investment` conviction score < 40 → cash floor increases regardless of A01 regime. Score ≥ 70 → Markup regime confirmed, full deployment eligible. This is advisory — CIO makes final call. Log every synthesis score in ops_log.
 
 ---
 
@@ -958,15 +1124,48 @@ CIO พูดว่า "skip skill, answer directly" → override ได้ 1 re
 
 ### Plugin-to-Workflow Mapping (หลัง install)
 
-| Plugin | ใช้เมื่อไหร่ใน AlphaAbsolute |
-|---|---|
-| **equity-research** (Anthropic FSI) | `analyse TICKER` → `/earnings` `/thesis` `/catalyst-calendar` |
-| **earnings-reviewer** (Anthropic FSI) | `post-mortem` → `/earnings-analysis` `/model-update` |
-| **Exa Deep Research** (partner) | `news/theme research` → `/search` real-time web |
-| **Task Observer** | ทุกครั้งที่ CIO correct → `/learn` auto-save to CLAUDE.md |
-| **hookify** (Anthropic) | สร้าง PreToolUse hook บังคับ de-team review ก่อน Write Python |
-| **data** (enabled) | `backtest` → `data:sql-queries` `data:statistical-analysis` |
-| **finance** (enabled) | financial data workflows |
+| Plugin / Skill | Source | ใช้เมื่อไหร่ใน AlphaAbsolute |
+|---|---|---|
+| **equity-research** | Anthropic FSI | `analyse TICKER` → `/earnings` `/thesis` `/catalyst-calendar` |
+| **earnings-reviewer** | Anthropic FSI | `post-mortem` → `/earnings-analysis` `/model-update` |
+| **Exa Deep Research** | Partner | `news/theme research` → `/search` real-time web |
+| **Task Observer** | Anthropic | ทุกครั้งที่ CIO correct → `/learn` auto-save to CLAUDE.md |
+| **hookify** | Anthropic | สร้าง PreToolUse hook บังคับ de-team review ก่อน Write Python |
+| **data** | Enabled | `backtest` → `data:sql-queries` `data:statistical-analysis` |
+| **backtesting-frameworks** | GitHub: wshobson/agents | A12 backtest design — look-ahead bias, survivorship bias, walk-forward validation. ใช้ทุกครั้งก่อน `/boa-review` rule ใหม่ |
+| **statistical-analysis** | GitHub: k-dense-ai/scientific-agent-skills | A12 signal calibration — t-test, Bayesian, power analysis, effect size. ใช้ก่อน update signal_weights.json หรือ threshold ใดๆ |
+| **data-quality** | GitHub: joellewis/finance_skills | Data quality checks — ohlcv validation, float volumes, NULL guards, structural integrity. ใช้ก่อน diagnose data errors หรือ write fix scripts |
+| **equities** | GitHub: joellewis/finance_skills | Equity fundamentals — EPS/Rev/Margins structured analysis. ใช้ก่อน state any fundamental number หรือ run fundamental screen |
+| **duckdb-skills** | GitHub: duckdb/duckdb-skills | Analytical SQL on SQLite/Parquet. DuckDB reads ohlcv.db natively — ใช้สำหรับ cross-table analytics, window functions, aggregations ที่ SQLite ทำยาก |
+| **edge-pipeline-orchestrator** | GitHub: tradermonty/claude-trading-skills | Pipeline DAG design, step ordering, dependency graph, retry logic. ใช้ก่อน restructure pre_market_runner.py หรือ add new pipeline steps |
+| **ai-ml-timeseries** | GitHub: vasilyu1983/ai-agents-public | Time-series modeling — ARIMA, stationarity tests, signal decay, autocorrelation, walk-forward. ใช้ก่อน build any forecasting model หรือ claim signal is stationary |
+| **monitoring-observability** | GitHub: akillness/oh-my-skills | Pipeline observability — health metrics, alerting rules, latency tracking, failure rates. ใช้ก่อน design health_check.py logic หรือ Telegram alert thresholds |
+| **morning-note** | GitHub: anthropics/financial-services | Quanta morning brief template — structured market summary, trade ideas, sector outlook. ใช้เป็น scaffold ก่อน write Alpha Pulse Daily narrative |
+| **dcf** | GitHub: anthropics/financial-services | Full DCF with WACC + sensitivity tables from SEC filings. ใช้ก่อน state intrinsic value หรือ margin-of-safety estimate |
+| **comps-analysis** | GitHub: anthropics/financial-services | Comparable company analysis — EV/EBITDA, P/E, P/S multiples peer group. ใช้สำหรับ relative valuation |
+| **competitive-analysis** | GitHub: anthropics/financial-services | Sector landscape, competitor mapping, market structure. ใช้ก่อน write theme value-chain analysis |
+| **3-statement-model** | GitHub: anthropics/financial-services | Income + Balance Sheet + Cash Flow model. ใช้สำหรับ deep fundamental diligence บน A04 candidates |
+| **theme-detector** | GitHub: tradermonty/claude-trading-skills | Theme lifecycle (emerging → established → exhausting) + heat score 0-100. ใช้ก่อน propose new theme หรือ call theme rotation |
+| **market-news-analyst** | GitHub: tradermonty/claude-trading-skills | Ranks 10-day news by market impact. ใช้ก่อน write any news-driven section ใน Alpha Pulse Daily |
+| **canslim-screener** | GitHub: tradermonty/claude-trading-skills | Full IBD CANSLIM gate check. Cross-check กับ A06 Leadership screen |
+| **vcp-screener** | GitHub: tradermonty/claude-trading-skills | VCP pattern detection. ใช้เพื่อ verify VCP setup grade ก่อน A08 labels |
+| **stockbee-momentum-burst-screener** | GitHub: tradermonty/claude-trading-skills | High-momentum breakout candidates — 10-bagger profile. ใช้ใน A07 Monster Scout workflow |
+| **stanley-druckenmiller-investment** | GitHub: tradermonty/claude-trading-skills | Macro-technical integration framework (Druckenmiller methodology). ใช้ก่อน make macro-driven sizing call |
+| **macro-regime-detector** | GitHub: tradermonty/claude-trading-skills | Regime classification from macro signals — second opinion นอก A01 |
+| **earnings-trade-analyzer** | GitHub: tradermonty/claude-trading-skills | Post-earnings reaction quality scoring. ใช้ก่อน label ACCELERATING/DECELERATING ใน A04 |
+| **pead-screener** | GitHub: tradermonty/claude-trading-skills | Post-Earnings Announcement Drift screen. ใช้หา stocks ที่ยังไม่ fully reflect earnings beat |
+| **sector-analyst** | GitHub: tradermonty/claude-trading-skills | Sector RS + rotation analysis. ใช้ก่อน call sector overweight หรือ theme rotation |
+| **us-stock-analysis** | GitHub: tradermonty/claude-trading-skills | Full single-stock deep-dive (fundamentals + technicals). ใช้ใน `analyse TICKER` workflow |
+| **finance** | Enabled | financial data workflows |
+| **Diagrams** | Anthropic Directory (Tiran Dagan) | ทุก architecture / flow / ER / sequence / C4 diagram — invoke `/diagrams` ก่อน draw |
+| **Skills For Real Engineers** | Anthropic Directory (Matt Pocock) | code review → `/grilling`; spec writing → `/spec`; TDD → `/tdd`; domain model → `/domain-model` |
+| **claude-memory** | Anthropic Directory (Creighton Chang) | save/recall persistent facts ข้าม session — ใช้แทน manual note |
+| **Design** | Anthropic (official) | UI design, design system, `/ux-review`, `/accessibility-review` |
+| **ECC — Everything Claude Code** | GitHub: affaan-m/everything-claude-code | หลัก: DE team ใช้ ECC skills ทุกครั้งที่มี matching skill (262 skills, 64 agents, 84 commands). Install: `/plugin marketplace add affaan-m/everything-claude-code` |
+| **Karpathy Guidelines** | GitHub: multica-ai/andrej-karpathy-skills | **Always-on** — applied before every coding task: Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution. Install: `/plugin marketplace add forrestchang/andrej-karpathy-skills` |
+| **Paperclip** | GitHub: getpaperclipai/paperclip | agent orchestration, multi-agent workflow design, agent hiring/governance. Install: `npx tomevault install paperclipai/paperclip` |
+| **PPT Master** | GitHub: hugohe3/ppt-master | monthly performance deck, investor report, BoA presentation. Install: `npx skills add https://github.com/wentorai/research-claw --skill ppt-master` |
+| **VoiceMode** | GitHub: mbailey/voicemode | voice briefings, morning brief delivery by voice, `/voicemode:converse`. Install: `claude mcp add voice-mode -- uvx voice-mode` |
 
 ---
 

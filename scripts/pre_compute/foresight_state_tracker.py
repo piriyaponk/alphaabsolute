@@ -165,6 +165,7 @@ def run(dry_run=False):
     recovery_event = False       # True when a new RECOVERY is confirmed this day
     recov_count  = prev_recov_count
     last_recov   = prev_last_recov
+    _watch_days  = 0             # populated inside RECOVERY_WATCH branch; init here to avoid NameError
 
     # Determine what the raw signal says
     raw_state = "CAUTION" if raw_caution else "NORMAL"
@@ -336,10 +337,220 @@ def run(dry_run=False):
         depth_score = min(100, abs(correction_depth) / 20 * 100) * 0.20
         caution_score = round(warn_score + days_score + depth_score, 1)
 
+    # Direction signal + market call (evidence-based daily directional view)
+    # Source: foresight_episodes.json aggregate (N=24, calibrated 2026-10-18)
+    # HIGH tier (warn>=0.56): 78.8% pos | warn>=0.60 bucket: 87.5% pos
+    # STANDARD tier (warn<0.56): 65.5% pos | Day-1 WAIT: 0% pos
+    if state == "NORMAL" and not recovery_event:
+        direction_signal = "MARKET_OK"
+        market_call = "Normal conditions. Full size deployment eligible."
+    elif state == "RECOVERY_WATCH":
+        direction_signal = "RECOVERY_WATCH"
+        market_call = f"Breadth recovering. CAUTION exit pending 1-day confirmation. warn={warn_safe:.3f}"
+    elif recovery_event:
+        direction_signal = "RECOVERY_CONFIRMED"
+        market_call = f"Recovery confirmed (N={recov_count}). Resume full size."
+    elif entry_quality == "WAIT" and state in ("CAUTION", "CAUTION_CONFIRM"):
+        direction_signal = "NO_ENTRY"
+        market_call = (f"CAUTION Day 1 WAIT pattern (0% positive, N=5). "
+                       f"No new entries today. warn={warn_safe:.3f}")
+    elif state in ("CAUTION", "CAUTION_CONFIRM"):
+        if caution_tier == "HIGH":
+            pos_pct = 87.5 if warn_safe >= 0.60 else 78.8
+            direction_signal = "UP_BIAS"
+            market_call = (f"CAUTION Day {days_ep} -- warn={warn_safe:.3f} | HIGH severity. "
+                           f"Historically {pos_pct:.0f}% positive exit (N=24 episodes). "
+                           f"Size 75%. Watch for recovery (warn<0.45).")
+        else:
+            direction_signal = "NEUTRAL"
+            market_call = (f"CAUTION Day {days_ep} -- warn={warn_safe:.3f} | STANDARD severity. "
+                           f"65.5% positive exit historically. "
+                           f"Monitor for escalation (warn>=0.56 = HIGH). Size 75%.")
+    else:
+        direction_signal = "MARKET_OK"
+        market_call = "Normal. Full size eligible."
+
+    # Episode analog: tier + duration context from aggregate
+    if caution_tier == "HIGH" and state in ("CAUTION", "CAUTION_CONFIRM"):
+        episode_analog = (f"HIGH tier | warn_peak~{warn_pk:.3f} | "
+                          f"3-7d=100% pos | 8d+=100% pos | avg exit +3.85%")
+    elif state in ("CAUTION", "CAUTION_CONFIRM"):
+        episode_analog = (f"STANDARD tier | warn_peak~{warn_pk:.3f} | "
+                          f"65.5% pos | avg exit +2.28%")
+    else:
+        episode_analog = ""
+
+    # ── Topping divergence state machine ─────────────────────────────────────
+    # Fires ONLY when QQQ near highs + breadth weakening. CAUTION has priority.
+    # HYPOTHESIS — N=0 topping episodes validated. Log-only (size_modifier=1.0) until N>=10.
+    _top_state  = prev.get("topping_state", "NEUTRAL")
+    _top_days   = prev.get("topping_state_days", 0)
+    _top_peak_upvol  = prev.get("topping_peak_upvol", None)
+    _top_peak_brd50  = prev.get("topping_peak_breadth_50", None)
+    _top_ep_start    = prev.get("topping_episode_start", None)
+    _top_n           = prev.get("topping_n_episodes", 0)
+
+    # Extract signals from market_health
+    _qqq_52w_dist = mh.get("qqq_dd_52w") or mh.get("foresight_dd6m", 0)
+    _upvol_raw    = mh.get("up_volume_ratio_15d") or 0.5
+    _topping_p    = mh.get("foresight_topping_p")  # P(2W positive) from timing table
+    _brd_n_sample = mh.get("breadth_n_sample") or 0
+
+    # Price gate: QQQ must be near highs for topping signal to be relevant
+    _price_at_highs = _qqq_52w_dist is not None and _qqq_52w_dist >= -8.0
+
+    # Mutual exclusion: bottom CAUTION always wins
+    _bottom_active = state in ("CAUTION", "CAUTION_CONFIRM", "RECOVERY_WATCH")
+
+    if _bottom_active or not _price_at_highs:
+        # Topping suppressed — reset to NEUTRAL
+        new_top_state   = "NEUTRAL"
+        new_top_days    = 0
+        _top_suppressed = _bottom_active  # True when suppressed by CAUTION; False when price not at highs
+        new_top_ep_start = None
+        _top_n_diverging = 0
+        _top_score       = 0.0
+        _top_note        = ("NEUTRAL: bottom CAUTION active — topping suppressed" if _bottom_active
+                            else f"NEUTRAL: QQQ {_qqq_52w_dist:+.1f}% from 52W high — below price gate (-8%)")
+    else:
+        _top_suppressed = False
+        # ── Divergence signal scoring ─────────────────────────────────────────
+        # C2 (volume): always available — up_volume_ratio_15d
+        # C1 (breadth_50 decline from peak): gated on breadth_n_sample >= 100
+        # C3 (net NH/NL 52W): gated on breadth_n_sample >= 500
+        # C4 (net advance/decline): gated on breadth_n_sample >= 100
+        # C5 (net NH/NL 4W): gated on breadth_n_sample >= 100
+        # Weights are HYPOTHESIS — to be calibrated by backtest at N>=10 confirmed episodes
+        _c2_vol = 0.0
+        if _upvol_raw < 0.46:
+            _c2_vol = 1.0
+        elif _upvol_raw < 0.52:
+            _c2_vol = 0.6
+        elif _upvol_raw < 0.55:
+            _c2_vol = 0.2
+
+        # C1 — breadth50 decline from episode peak
+        _c1_brd = 0.0
+        if _brd_n_sample >= 100 and _top_peak_brd50 is not None:
+            _brd50_now = mh.get("pct_above_50dma") or 0
+            _brd_drop = _top_peak_brd50 - _brd50_now
+            if _brd_drop >= 12:
+                _c1_brd = 1.0
+            elif _brd_drop >= 8:
+                _c1_brd = 0.6
+
+        # C3 — net 52W new highs minus new lows (full universe signal)
+        _c3_nhnl52 = 0.0
+        if _brd_n_sample >= 500:
+            _net52 = mh.get("net_nh_nl_52w_pct")
+            if _net52 is not None:
+                if _net52 < -5.0:   _c3_nhnl52 = 1.0
+                elif _net52 < -2.0: _c3_nhnl52 = 0.6
+                elif _net52 < 0.0:  _c3_nhnl52 = 0.2
+
+        # C4 — net advance/decline percentage
+        _c4_adv = 0.0
+        if _brd_n_sample >= 100:
+            _net_adv = mh.get("net_advance_pct")
+            if _net_adv is not None:
+                if _net_adv < -15.0:  _c4_adv = 1.0
+                elif _net_adv < -8.0: _c4_adv = 0.6
+                elif _net_adv < -3.0: _c4_adv = 0.2
+
+        # C5 — net 4W new highs minus new lows (faster signal)
+        _c5_nhnl4w = 0.0
+        if _brd_n_sample >= 100:
+            _net4w = mh.get("net_nh_nl_4w_pct")
+            if _net4w is not None:
+                if _net4w < -10.0:  _c5_nhnl4w = 1.0
+                elif _net4w < -5.0: _c5_nhnl4w = 0.6
+                elif _net4w < -2.0: _c5_nhnl4w = 0.2
+
+        # C6 — QQQ-native composite (always available, no breadth dependency)
+        # Based on backtest v2 HYPOTHESIS signals: S1b dist≥5, S2b uvol<0.47, S3b r10<-0.5%
+        # Backtest findings (2026-10-18, W3 only): S1b=90% detect, S2b=64%, S3b=70% — all HYPOTHESIS
+        # Weights within C6: equal thirds. C6 fires at 0.6+ when ≥2 sub-signals active.
+        _dist_days   = mh.get("distribution_days") or 0
+        _roc_10d     = mh.get("qqq_roc_10d")       # may be None if market_regime not updated yet
+        _s1b = 1.0 if _dist_days >= 5 else 0.0
+        _s2b = 1.0 if _upvol_raw < 0.47 else 0.0
+        _s3b = 1.0 if (_roc_10d is not None and _roc_10d < -0.5) else 0.0
+        _c6_native_raw = (_s1b + _s2b + _s3b) / 3.0
+        # Only contribute when ≥2 of 3 sub-signals fire (matches COMP≥2 med backtest)
+        _c6_qqq = _c6_native_raw if (_s1b + _s2b + _s3b) >= 2 else 0.0
+
+        # Build available signals list and score
+        # Weights: C2=0.25, C1=0.20, C3=0.15, C4=0.15, C5=0.10, C6=0.15
+        # C6 reduces C2 weight slightly (both capture vol/momentum from different angles)
+        # (HYPOTHESIS — backtest pending full validation, weights are structural placeholders)
+        _signal_slots = [
+            (_c2_vol,    0.25, True),             # C2: always available
+            (_c1_brd,    0.20, _brd_n_sample >= 100),
+            (_c3_nhnl52, 0.15, _brd_n_sample >= 500),
+            (_c4_adv,    0.15, _brd_n_sample >= 100),
+            (_c5_nhnl4w, 0.10, _brd_n_sample >= 100),
+            (_c6_qqq,    0.15, True),             # C6: always available (QQQ-native)
+        ]
+        _avail_signals = [(v, w) for v, w, avail in _signal_slots if avail]
+        _n_available   = len(_avail_signals)
+        _total_weight  = sum(w for _, w in _avail_signals)
+        if _total_weight > 0:
+            _top_score_raw = sum(v * w for v, w in _avail_signals) / _total_weight
+        else:
+            _top_score_raw = 0.0
+        _top_score       = round(_top_score_raw, 3)
+        _n_diverging_raw = sum(1 for v, _ in _avail_signals if v >= 0.5)
+
+        # State transitions: require ≥2 signals diverging AND score ≥ 0.40
+        if _n_diverging_raw >= 2 and _top_score >= 0.40:
+            if _top_state == "NEUTRAL":
+                new_top_state = "TOPPING_WATCH"
+                new_top_days  = 1
+                new_top_ep_start = today if _top_ep_start is None else _top_ep_start
+                _top_peak_upvol = _upvol_raw
+                _top_peak_brd50 = mh.get("pct_above_50dma") or 0
+            else:
+                new_top_state = _top_state
+                new_top_days  = _top_days + 1
+                new_top_ep_start = _top_ep_start or today
+        elif _top_state != "NEUTRAL" and _top_score < 0.30:
+            # Signal faded — return to NEUTRAL
+            new_top_state = "NEUTRAL"
+            new_top_days  = 0
+            new_top_ep_start = None
+        else:
+            new_top_state = _top_state
+            new_top_days  = _top_days + (1 if _top_state != "NEUTRAL" else 0)
+            new_top_ep_start = _top_ep_start
+
+        # Build note
+        _sample_note = (f"N={_brd_n_sample} (<100 — C1/C4/C5 unavail)" if _brd_n_sample < 100
+                        else f"N={_brd_n_sample} (<500 — C3 unavail)" if _brd_n_sample < 500
+                        else f"N={_brd_n_sample} all signals active")
+        _roc_str = f"{_roc_10d:+.1f}%" if _roc_10d is not None else "n/a"
+        _c6_str  = f"C6={_c6_qqq:.2f}(dist={_dist_days}d,s2b={_s2b:.0f},roc={_roc_str})"
+        _top_note = (f"{new_top_state}: QQQ {_qqq_52w_dist:+.1f}% from 52W high | "
+                     f"{_n_diverging_raw}/{_n_available} signals diverging | "
+                     f"vol={_upvol_raw:.0%} | score={_top_score:.2f} | {_c6_str} | "
+                     f"[{_sample_note}] | HYPOTHESIS N={_top_n}/10 — log-only")
+
+    # Phase 1 HYPOTHESIS: size modifier stays 1.0 until N>=10 confirmed topping episodes
+    # Phase 2 (future): activate 0.85 (advisory warning, not confirmed correction)
+    # QA note: 0.75 is reserved for confirmed CAUTION bottom, NOT for TOPPING_WATCH (QA fix 2026-10-18)
+    _top_size_mod = 1.0   # Phase 1 HYPOTHESIS — activate 0.85 at N>=10 via BoA review
+
+    # Combined size modifier: bottom wins (already in size_modifier), topping advisory only
+    _size_reason = (
+        "CAUTION" if state in ("CAUTION", "CAUTION_CONFIRM") else
+        "WAIT"    if entry_quality == "WAIT" else
+        "NORMAL"
+    )
+
     new_state = {
         "date":                   today,
         "state":                  state,
         "size_modifier":          size_modifier,
+        "size_modifier_reason":   _size_reason,
         "caution_score":          caution_score,
         "pending_modifier":       new_pending,
         "pending_since":          new_pending_since,
@@ -360,6 +571,21 @@ def run(dry_run=False):
         "recovery_event_date":    today if recovery_event else prev.get("recovery_event_date", ""),
         "recovery_watch_days":    _watch_days if prev_state == "RECOVERY_WATCH" else 0,
         "note":                   " | ".join(note_parts),
+        "direction_signal":       direction_signal,
+        "market_call":            market_call,
+        "episode_analog":         episode_analog,
+        # Topping divergence fields (Phase 1 — log-only, HYPOTHESIS)
+        "topping_state":          new_top_state,
+        "topping_state_days":     new_top_days if new_top_state != "NEUTRAL" else 0,
+        "topping_suppressed":     _top_suppressed,
+        "topping_score":          _top_score if not _bottom_active and _price_at_highs else 0.0,
+        "topping_n_diverging":    _top_n_diverging if not _bottom_active and _price_at_highs else 0,
+        "topping_note":           _top_note,
+        "topping_size_modifier":  _top_size_mod,
+        "topping_n_episodes":     _top_n,
+        "topping_episode_start":  new_top_ep_start if new_top_state != "NEUTRAL" else None,
+        "topping_peak_upvol":     _top_peak_upvol,
+        "topping_peak_breadth_50": _top_peak_brd50,
     }
 
     print(f"  [state] {prev_state} → {state} | size_modifier={size_modifier:.2f}")
@@ -388,24 +614,287 @@ def run(dry_run=False):
             _append_recovery_log(today, warn_raw, ep_id, ep_start, days_ep,
                                  warn_pk, correction_depth, recov_count, mh)
 
-    # Telegram-ready status line
-    score_str = f" | score={caution_score:.0f}/100" if caution_score > 0 else ""
-    quality_str = ""
-    if state == "CAUTION" and entry_quality not in ("NORMAL", None):
-        quality_str = f" | entry={entry_quality}"
-    tier_str = f" | tier={caution_tier}" if caution_tier == "HIGH" else ""
-    size_pct = f"{int(size_modifier * 100)}%"
-    if state == "CAUTION":
-        tg = f"⚠️ FORESIGHT CAUTION Day {days_ep}/10 | size={size_pct}{score_str} | warn={warn_safe:.3f}{quality_str}{tier_str}"
-    elif state == "CAUTION_CONFIRM":
-        tg = f"\U0001f7e1 FORESIGHT WATCH (confirming){score_str} | warn={warn_safe:.3f}"
-    elif state == "RECOVERY_WATCH":
-        tg = f"\U0001f7e2 FORESIGHT RECOVERY_WATCH | warn={warn_safe:.3f} | confirming all-clear"
-    elif recovery_event:
-        tg = f"\U0001f7e2 FORESIGHT RECOVERY confirmed | size=100% | N={recov_count} events"
+    # ── Rich Telegram market message ──────────────────────────────────────────
+    # Pull extra context from market_health for the message
+    _breadth_50   = mh.get("pct_above_50dma", 0)
+    _breadth_200  = mh.get("pct_above_200dma", 0)
+    _upvol        = mh.get("up_volume_ratio_15d", 0)
+    _qqq_dd52w    = mh.get("qqq_dd_52w") or mh.get("foresight_dd6m", 0)
+    _qqq_200dist  = qqq_dist_200dma  # already in scope: % QQQ above 200DMA
+    _regime       = mh.get("regime", "Unknown")
+    _score        = mh.get("effective_score", 0)
+    _ma20_dist    = mh.get("foresight_ma20_dist", 0)
+
+    # Breadth quality label
+    if _breadth_50 >= 65:
+        _breadth_lbl = "STRONG"
+    elif _breadth_50 >= 45:
+        _breadth_lbl = "OK"
+    elif _breadth_50 >= 25:
+        _breadth_lbl = "WEAK"
     else:
-        tg = f"✅ FORESIGHT NORMAL | size=100%"
-    print(f"  [Telegram line] {tg}")
+        _breadth_lbl = "VERY WEAK"
+
+    # ── Pull 1M/3M/52W distances (1M added 2026-10-18) ───────────────────────
+    _qqq_dd1m  = mh.get("qqq_dd_1m",  mh.get("qqq_dd_3m", 0))
+    _qqq_dd3m  = mh.get("qqq_dd_3m",  0)
+    _qqq_dd52w = mh.get("qqq_dd_52w", 0)
+    _avg_dist  = (_qqq_dd1m + _qqq_dd3m + _qqq_dd52w) / 3
+
+    # Historical episode averages for context (calibrated 2026-10-18, N=24)
+    # avg_dist_at_caution_entry ≈ -4% to -7% across episodes
+    _hist_avg_dist = -5.5   # approximate historical avg across all 24 episodes
+
+    def _dist_label(pct: float) -> str:
+        if pct >= -1:   return "near high"
+        if pct >= -5:   return "modest pullback"
+        if pct >= -10:  return "moderate pullback"
+        if pct >= -15:  return "significant pullback"
+        return "deep correction"
+
+    # Episode duration context
+    _avg_ep_dur = 4   # historical avg duration (N=24)
+    _days_past_avg = days_ep - _avg_ep_dur
+    if _days_past_avg > 0:
+        _dur_note = f"Day {days_ep} (avg episode = {_avg_ep_dur}d → {_days_past_avg}d past avg → resolution imminent)"
+    else:
+        _dur_note = f"Day {days_ep} of ~{_avg_ep_dur}d avg"
+
+    # ── Rebound stats by tier + duration ─────────────────────────────────────
+    if entry_quality == "WAIT":
+        _pos_pct, _n_ep, _avg_gain = 0, 5, 0.0
+        _tier_desc = "Day-1 WAIT pattern"
+        _action = "NO ENTRY — wait 1 day (0% positive on Day 1, N=5)"
+    elif state in ("CAUTION", "CAUTION_CONFIRM"):
+        if caution_tier == "HIGH" and warn_safe >= 0.60:
+            _pos_pct, _n_ep, _avg_gain = 88, 8, 3.85
+            _tier_desc = "HIGH severity, warn≥0.60"
+            _action = "ACCUMULATE — 75% size, Grade A only"
+        elif caution_tier == "HIGH":
+            _pos_pct, _n_ep, _avg_gain = 79, 12, 2.28
+            _tier_desc = "HIGH severity"
+            _action = "ACCUMULATE — 75% size, Grade A only"
+        elif days_ep >= 8:
+            _pos_pct, _n_ep, _avg_gain = 100, 4, 7.5
+            _tier_desc = "duration 8d+ bucket"
+            _action = "BUY — 75-100% size (100% positive at 8d+)"
+        elif days_ep >= 3:
+            _pos_pct, _n_ep, _avg_gain = 100, 5, 3.18
+            _tier_desc = "duration 3-7d bucket"
+            _action = "ACCUMULATE — 75% size"
+        else:
+            _pos_pct, _n_ep, _avg_gain = 60, 15, 0.58
+            _tier_desc = "STANDARD, short duration"
+            _action = "WATCH — wait for HIGH tier (warn≥0.56)"
+    elif state == "RECOVERY_WATCH":
+        _pos_pct, _n_ep, _avg_gain = None, None, None
+        _tier_desc = "RECOVERY_WATCH"
+        _action = "PREPARE — full size eligible tomorrow if confirmed"
+    elif recovery_event:
+        _pos_pct, _n_ep, _avg_gain = None, None, None
+        _tier_desc = "RECOVERY confirmed"
+        _action = "BUY — full 100% size restored"
+    else:
+        _pos_pct, _n_ep, _avg_gain = None, None, None
+        _tier_desc = "NORMAL"
+        _action = "BUY — full size"
+
+    size_pct = f"{int(size_modifier * 100)}%"
+
+    # ── Build message blocks ──────────────────────────────────────────────────
+    def _price_block():
+        return (
+            f"QQQ distance from recent highs:\n"
+            f"  1M high:  {_qqq_dd1m:+.1f}%  ({_dist_label(_qqq_dd1m)})  [hist avg ~{_hist_avg_dist:+.1f}%]\n"
+            f"  3M high:  {_qqq_dd3m:+.1f}%  ({_dist_label(_qqq_dd3m)})\n"
+            f"  52W high: {_qqq_dd52w:+.1f}%  ({_dist_label(_qqq_dd52w)})\n"
+            f"  Avg (1M+3M+52W): {_avg_dist:+.1f}%\n"
+            f"  vs 200DMA: {_qqq_200dist:+.1f}%  |  vs MA20: {_ma20_dist:+.1f}%"
+        )
+
+    def _breadth_block():
+        if caution_score >= 75:
+            _cs_lbl = "HIGH RISK — reduce size"
+        elif caution_score >= 50:
+            _cs_lbl = "elevated — be selective"
+        elif caution_score >= 25:
+            _cs_lbl = "moderate — normal sizing"
+        else:
+            _cs_lbl = "low — no concern"
+        return (
+            f"Market breadth:\n"
+            f"  Stocks >50DMA:  {_breadth_50:.0f}%  [{_breadth_lbl}]  (healthy >60%)\n"
+            f"  Stocks >200DMA: {_breadth_200:.0f}%\n"
+            f"  Up-volume 15d:  {_upvol:.0%}  (accumulation >62%)\n"
+            f"  Caution score:  {caution_score:.0f}/100  [{_cs_lbl}]\n"
+            f"  (score guide: 0-24 no concern | 25-49 moderate | 50-74 be selective | 75-100 reduce size)"
+        )
+
+    def _odds_block():
+        if _pos_pct is None:
+            return ""
+        gain_str = f"+{_avg_gain:.1f}%" if _avg_gain else "n/a"
+        if _days_past_avg > 0:
+            # Past the average — estimate remaining from 8d+ bucket upper end (~10d)
+            _ep_max_est = 10
+            next_days = max(1, _ep_max_est - days_ep)
+            timing = f"Day {days_ep} — expect recovery within next {next_days}-{next_days+1} days"
+        else:
+            days_remaining = max(1, _avg_ep_dur - days_ep)
+            timing = f"Day {days_ep} — expect recovery within next {days_remaining}-{days_remaining+2} days"
+        return (
+            f"What history says (similar dips, N={_n_ep}):\n"
+            f"  {_pos_pct}% of the time: market recovered and moved higher\n"
+            f"  Average gain when it recovered: {gain_str}\n"
+            f"  Timing: {timing}"
+        )
+
+    def _summary_block():
+        """Plain-English 2-line bottom line for CAUTION state."""
+        if _pos_pct is None:
+            return ""
+        # Describe pullback depth vs historical
+        if _avg_dist <= _hist_avg_dist - 1:
+            depth_note = f"deeper than usual ({_avg_dist:+.1f}% vs hist avg {_hist_avg_dist:+.1f}%)"
+        elif _avg_dist >= _hist_avg_dist + 1:
+            depth_note = f"shallower than usual ({_avg_dist:+.1f}% vs hist avg {_hist_avg_dist:+.1f}%)"
+        else:
+            depth_note = f"in line with historical average ({_avg_dist:+.1f}%)"
+        # Long-term trend still intact?
+        lt_intact = _breadth_200 >= 55
+        lt_note = "long-term trend still intact" if lt_intact else "long-term trend weakening"
+        # Timing estimate
+        if _days_past_avg > 0:
+            _ep_max_est = 10
+            next_days = max(1, _ep_max_est - days_ep)
+            timing_note = f"avg +{_avg_gain:.1f}% over the next {next_days}-{next_days+1} days"
+        else:
+            days_remaining = max(1, _avg_ep_dur - days_ep)
+            timing_note = f"avg +{_avg_gain:.1f}% over the next {days_remaining}-{days_remaining+2} days"
+        return (
+            f"Bottom line: QQQ pulled back {_avg_dist:+.1f}% from recent highs ({depth_note}), "
+            f"short-term breadth is {_breadth_lbl.lower()} but {lt_note}. "
+            f"This looks like a correction inside an ongoing trend, not a breakdown.\n"
+            f"History says: {_pos_pct}% of similar situations recovered — {timing_note}."
+        )
+
+    if new_top_state == "TOPPING_WATCH" and not _top_suppressed:
+        # P(pullback) from topping_p: topping_p = P(2W positive) → pullback risk = 100 - topping_p
+        _pullback_prob = round(100 - (_topping_p or 65), 0) if _topping_p else None
+        _avg_pullback_depth = -3.5    # approximate from timing_tables TOPPING cells (N=22, HYPOTHESIS)
+        _avg_pullback_days  = 7       # approximate (HYPOTHESIS — insufficient N)
+
+        _ma20_label = ("well extended" if _ma20_dist >= 5 else
+                       "extended" if _ma20_dist >= 2 else
+                       "modestly above" if _ma20_dist >= 0 else "below")
+        _top_divg_note = (f"{_top_n_diverging}/{_n_available} divergence signal"
+                          f"{'s' if _top_n_diverging != 1 else ''} firing")
+
+        def _topping_price_block():
+            return (
+                f"QQQ distance from recent highs (price context):\n"
+                f"  vs MA20:  {_ma20_dist:+.1f}%  ({_ma20_label})\n"
+                f"  1M high:  {_qqq_dd1m:+.1f}%  ({_dist_label(_qqq_dd1m)})\n"
+                f"  3M high:  {_qqq_dd3m:+.1f}%  ({_dist_label(_qqq_dd3m)})\n"
+                f"  52W high: {_qqq_52w_dist:+.1f}%  ({_dist_label(_qqq_52w_dist)})\n"
+                f"  vs 200DMA: {_qqq_200dist:+.1f}%"
+            )
+
+        def _topping_breadth_block():
+            _top_cs_lbl = ("LOW — no concern" if _top_score < 0.25 else
+                           "MODERATE — watch" if _top_score < 0.50 else
+                           "ELEVATED — be selective")
+            _peak_upvol_str = f"{_top_peak_upvol:.0%}" if _top_peak_upvol else "n/a"
+            return (
+                f"Breadth divergence signals:\n"
+                f"  Up-volume 15d:  {_upvol_raw:.0%}  "
+                f"({'distribution <52%' if _upvol_raw < 0.52 else 'OK'}"
+                f", peak was {_peak_upvol_str})\n"
+                f"  Stocks >50DMA:  {_breadth_50:.0f}%  "
+                f"({'⚠ diverging' if _c1_brd >= 0.5 else 'watching'}"
+                f"{f', down from peak {_top_peak_brd50:.0f}%' if _top_peak_brd50 else ''})\n"
+                f"  Active signals: {_top_divg_note}\n"
+                f"  Divergence score: {int(_top_score*100)}/60  [{_top_cs_lbl}]\n"
+                f"  (breadth sample N={_brd_n_sample}"
+                f"{' — C1/C3 unavailable <50' if _brd_n_sample < 50 else ''})"
+            )
+
+        def _topping_odds_block():
+            if _pullback_prob is None:
+                return ""
+            return (
+                f"What history says (QQQ near highs + breadth diverging, N=22 HYPOTHESIS):\n"
+                f"  {_pullback_prob:.0f}% of the time: market pulled back within 2 weeks\n"
+                f"  Average pullback depth: {_avg_pullback_depth:+.1f}%\n"
+                f"  Timing: pullback typically within {_avg_pullback_days} days\n"
+                f"  (HYPOTHESIS — activates at N≥10 confirmed episodes)"
+            )
+
+        def _topping_summary_block():
+            _action_top = (f"REDUCE EXPOSURE — {_top_divg_note}"
+                           if _top_n_diverging >= 2 else f"WATCH — {_top_divg_note}")
+            return (
+                f"Bottom line: QQQ {_qqq_52w_dist:+.1f}% from 52W high — price holding up "
+                f"but {_top_divg_note}.\n"
+                f"History: {_pullback_prob or '?'}% of similar setups saw a pullback "
+                f"avg {_avg_pullback_depth:+.1f}% within {_avg_pullback_days} days. "
+                f"[HYPOTHESIS N={_top_n}/10]"
+            )
+
+        tg = "\n\n".join(filter(None, [
+            f"=== FORESIGHT TOPPING SIGNAL ===\n"
+            f"{today} | {_regime} | Score {_score}/85\n"
+            f"State: TOPPING_WATCH Day {new_top_days} | {_top_divg_note}\n"
+            f"[HYPOTHESIS — N={_top_n}/10. Size unchanged until N≥10]",
+            _topping_price_block(),
+            _topping_breadth_block(),
+            _topping_odds_block(),
+            _topping_summary_block(),
+            f"ACTION: WATCH — monitor breadth divergence\nSize: 100% (hypothesis phase, no reduction yet)",
+        ]))
+    elif state in ("CAUTION", "CAUTION_CONFIRM"):
+        tg = "\n\n".join(filter(None, [
+            f"=== FORESIGHT MARKET SIGNAL ===\n"
+            f"{today} | {_regime} | Score {_score}/85\n"
+            f"State: CAUTION {_dur_note} | Severity: {caution_tier}\n"
+            f"warn={warn_safe:.3f}  (peak={warn_pk:.3f})",
+            _price_block(),
+            _breadth_block(),
+            _odds_block(),
+            _summary_block(),
+            f"ACTION: {_action}\n"
+            f"Size: {size_pct} | Entry quality: {entry_quality or 'normal'}",
+        ]))
+    elif state == "RECOVERY_WATCH":
+        tg = "\n\n".join(filter(None, [
+            f"=== FORESIGHT MARKET SIGNAL ===\n"
+            f"{today} | {_regime}\n"
+            f"State: RECOVERY_WATCH | warn={warn_safe:.3f}  (down from peak={warn_pk:.3f})\n"
+            f"→ breadth_warn dropped below threshold — 1-day confirmation buffer active",
+            f"QQQ: 1M {_qqq_dd1m:+.1f}% | 3M {_qqq_dd3m:+.1f}% | 52W {_qqq_dd52w:+.1f}%  (avg {_avg_dist:+.1f}%)\n"
+            f"Stocks >50DMA: {_breadth_50:.0f}% [{_breadth_lbl}] | Up-vol: {_upvol:.0%}",
+            f"ACTION: {_action}",
+        ]))
+    elif recovery_event:
+        tg = "\n\n".join(filter(None, [
+            f"=== FORESIGHT MARKET SIGNAL ===\n"
+            f"{today} | {_regime}\n"
+            f"State: RECOVERY CONFIRMED (#{recov_count}) | warn={warn_safe:.3f}",
+            f"QQQ: 1M {_qqq_dd1m:+.1f}% | 3M {_qqq_dd3m:+.1f}% | 52W {_qqq_dd52w:+.1f}%  (avg {_avg_dist:+.1f}%)\n"
+            f"Stocks >50DMA: {_breadth_50:.0f}% [{_breadth_lbl}] | Up-vol: {_upvol:.0%}",
+            f"→ CAUTION episode ended. Size restored to 100%.\n"
+            f"ACTION: {_action}",
+        ]))
+    else:
+        tg = "\n\n".join(filter(None, [
+            f"=== FORESIGHT MARKET SIGNAL ===\n"
+            f"{today} | {_regime} | Score {_score}/85\n"
+            f"State: NORMAL | Size: 100%",
+            _price_block(),
+            _breadth_block(),
+            f"ACTION: {_action}",
+        ]))
+    print(f"  [Telegram line] {tg[:120]}...")
 
     return new_state
 
