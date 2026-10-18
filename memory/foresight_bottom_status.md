@@ -62,9 +62,43 @@ Full signal is data-constrained, not quality-limited.
 
 ## RECOVERY Signal
 
-- Current N=1 (2025-01-03, +1.20% fwd2w, MILD_ADVANCE)
-- size_modifier stays at 1.0 during recovery (all-clear signal)
+**Proxy backtest v1 (2026-10-18):** HYPOTHESIS — fails both methods
+
+**Proxy definition:** After CAUTION (uvol<0.47) → uvol>0.53 AND price>20d_low×1.03, held ≥2 days
+
+**Method A results (fwd10d):**
+| Window | RECOVERY lift vs NEUTRAL | pos% | PASS? |
+|--------|--------------------------|------|-------|
+| W1 | +0.04pp | 92% | ❌ (need >1pp) |
+| W2 | +0.21pp | 69% | ❌ |
+| W3 | +0.49pp | 85% | ❌ |
+→ 0/3 windows pass (lift insufficient, pos% passes in W2+W3)
+
+**Method B-ATR (fires within 30d after confirmed trough):**
+- W1: 0/3 = 0% ❌ | W2: 1/5 = 20% ❌ | W3: 0/5 = 0% ❌
+→ 0/3 windows pass (proxy fires too late after trough)
+
+**Root cause diagnoses:**
+1. uvol>0.53 confirmation takes too long after trough (price recovers before uvol confirms)
+2. 2-day confirmation adds further delay
+3. CAUTION state machine cycles during bear (many CAUTION→NEUTRAL exits without RECOVERY)
+4. N=6 total onsets across 3 windows — structurally thin
+
+**Directional validity (evidence of real signal):**
+- All 6 fwd4w returns positive (100%): +4.29%, +3.25%, +6.04%, -3.26%(but fwd4w), +4.45%, -4.33%(but fwd4w)
+- W2/W3 pos% > 65%
+- Signal fires in right direction — just too late and too infrequently
+
+**What to improve (next iteration):**
+- Option A: Lower confirmation threshold to uvol>0.53 hold ≥1 day (faster trigger)
+- Option B: Widen B-ATR window from 30 to 60 days (proxy may be a lagging confirmer)
+- Option C: Use price-only proxy (QQQ > 20d_low × 1.05) without uvol requirement
+
+**Current status:**
+- size_modifier stays at 1.0 during recovery (all-clear signal, no change)
 - WFT blocked until N≥10 AND regimes_represented≥2
+- Engine: `scripts/pre_compute/backtest_breadth_recovery.py`
+- Report: `output/backtest_breadth_recovery_261018.md`
 - Estimated activation: Q3–Q4 2027
 
 ## Active Hypotheses

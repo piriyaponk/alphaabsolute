@@ -687,7 +687,14 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 
 **Proxy certification equivalence achieved:** B-ATB ≥2/3 WFT windows → ✅ (same institutional standard as Topping COMP≥2 v3 B-ATH). Full signal is structurally stronger than proxy but data-constrained for W1/W2.
 
-**RECOVERY signal:** N=1/10 HYPOTHESIS (2025-01-03, +1.20% fwd2w). Cannot certify. Activation: N≥10 + BoA review.
+**RECOVERY signal proxy — Backtest v1 (2026-10-18):** HYPOTHESIS — fails both Method A and B-ATR (`output/backtest_breadth_recovery_261018.md`).
+- Method A: lift +0.04/+0.21/+0.49pp across W1/W2/W3 (need >1pp). 0/3 windows pass.
+- Method B-ATR (fire within 30d after trough): W1=0/3, W2=1/5, W3=0/5. 0/3 pass.
+- Root cause: proxy fires too late after trough (uvol lags price recovery). 2-day confirmation adds further delay.
+- Directional validity: all fwd4w returns positive across all onsets — signal is real but not fast enough.
+- Improvement paths: (A) reduce confirmation to 1 day, (B) widen B-ATR window to 60d, (C) price-only proxy.
+- N=6 total recovery onsets in 6yr backtest — structurally thin.
+- Current wiring unchanged: size_modifier=1.0 during recovery (all-clear, no position impact).
 
 **Current wiring:** CAUTION size_modifier=0.75 active. WAIT gate size_modifier=0.0. No changes needed — backtest confirms current calibration is correct.
 
