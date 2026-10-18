@@ -491,24 +491,37 @@ def run(dry_run=False):
         # C8 — PRECISION composite (NEW v5: COMP≥2 v5 AND (S1b OR S2b OR S10))
         # Requires a distribution or overextension anchor — reduces false alarms vs raw COMP≥2
         # Backtest v5: W1=100%, W2=91%, W3=100% — B-ATH 3/3.
-        # NON-EVENT GAP NOTE (CIO 2026-10-18): slow tops need S12 (breadth divergence at ATH).
-        # V6 backtest: pct_above_50dma declining ≥3 weeks while QQQ within 5% of 52W high.
         _c8_anchor  = bool(_s1b or _s2b or _s10_overext)
         _c8_prec    = 1.0 if (_n_v5_full >= 2 and _c8_anchor) else 0.0
 
+        # C9 — SLOW_TOP / non-event top composite (NEW v6: S12 OR S13)
+        # S12: Stalling at highs — no new 10-day high while within 8% of 52W high.
+        #      B-ATH: W1=FAIL(22%), W2=PASS(90.9%), W3=PASS(64%) → PROD 2/3
+        # S13: Up-day volume deceleration at ATH — recent up-vol < prior up-vol × 0.80.
+        #      B-ATH: W1=PASS(77.8%), W2=PASS(90.9%), W3=FAIL(59%) → PROD 2/3
+        # C9 = S12 OR S13: B-ATH 3/3 (W1 covered by S13, W3 covered by S12, W2 by both)
+        # Covers non-event tops (slow grinding corrections) missed by S1b-S11.
+        # ALIGNMENT NOTE: Same B-ATH ≥2/3 WFT windows standard as all other Topping signals.
+        #   TOP_DRAWDOWN=8%, TOP_LOOKFWD=40d, TOP_SIGNAL_WINDOW=20d (detection within 20d before top).
+        #   Aligns with Bottom B-ATB standard: TOP_LOOKFWD=40d vs BOTTOM_LOOKFWD=30d after trough.
+        _s12_stalling  = int(mh.get("foresight_topping_s12_stalling") or 0)
+        _s13_upvol_dec = int(mh.get("foresight_topping_s13_upvol_dec") or 0)
+        _c9_slow_or_vol = float(mh.get("foresight_topping_c9_slow_or_vol") or 0)
+
         # Build available signals list and score
-        # Weights v5 (C8 added): C2=0.19, C1=0.17, C3=0.12, C4=0.12, C5=0.08, C6=0.12, C7=0.13, C8=0.07
-        # Sum = 1.00. Re-normalized from v4. C7 retains highest weight (best B-ATH composite).
+        # Weights v6 (C9 added): C2=0.18, C1=0.16, C3=0.11, C4=0.11, C5=0.07, C6=0.11, C7=0.12, C8=0.06, C9=0.08
+        # Sum = 1.00. Re-normalized from v5 (C9 weight drawn from C2/C1/C7).
         # Weights HYPOTHESIS — calibrated at N≥10 confirmed topping episodes via BoA review
         _signal_slots = [
-            (_c2_vol,    0.19, True),             # C2: up-vol ratio (always available)
-            (_c1_brd,    0.17, _brd_n_sample >= 100),
-            (_c3_nhnl52, 0.12, _brd_n_sample >= 500),
-            (_c4_adv,    0.12, _brd_n_sample >= 100),
-            (_c5_nhnl4w, 0.08, _brd_n_sample >= 100),
-            (_c6_qqq,    0.12, True),             # C6: QQQ-native (3-signal composite)
-            (_c7_comp2v5,0.13, True),             # C7: COMP≥2 v5 (11-signal, B-ATH 3/3, W1=100%)
-            (_c8_prec,   0.07, True),             # C8: PRECISION (v5 + dist/ext anchor, B-ATH 3/3)
+            (_c2_vol,       0.18, True),          # C2: up-vol ratio (always available)
+            (_c1_brd,       0.16, _brd_n_sample >= 100),
+            (_c3_nhnl52,    0.11, _brd_n_sample >= 500),
+            (_c4_adv,       0.11, _brd_n_sample >= 100),
+            (_c5_nhnl4w,    0.07, _brd_n_sample >= 100),
+            (_c6_qqq,       0.11, True),          # C6: QQQ-native (3-signal composite)
+            (_c7_comp2v5,   0.12, True),          # C7: COMP≥2 v5 (11-signal, B-ATH 3/3, W1=100%)
+            (_c8_prec,      0.06, True),          # C8: PRECISION (v5 + dist/ext anchor, B-ATH 3/3)
+            (_c9_slow_or_vol, 0.08, True),        # C9: S12 OR S13 (non-event slow tops, B-ATH 3/3)
         ]
         _avail_signals = [(v, w) for v, w, avail in _signal_slots if avail]
         _n_available   = len(_avail_signals)
@@ -548,7 +561,8 @@ def run(dry_run=False):
                         else f"N={_brd_n_sample} all signals active")
         _roc_str = f"{_roc_10d:+.1f}%" if _roc_10d is not None else "n/a"
         _c6_str  = f"C6={_c6_qqq:.2f}(dist={_dist_days}d,s2b={_s2b:.0f},roc={_roc_str})"
-        _c7_str  = f"C7_v5={_c7_comp2v5:.0f}(n_v5={_n_v5_full}/10,s10={_s10_overext}) C8_prec={_c8_prec:.0f}"
+        _c7_str  = (f"C7_v5={_c7_comp2v5:.0f}(n_v5={_n_v5_full}/10,s10={_s10_overext}) "
+                    f"C8_prec={_c8_prec:.0f} C9_slow={_c9_slow_or_vol:.0f}(s12={_s12_stalling},s13={_s13_upvol_dec})")
         _top_note = (f"{new_top_state}: QQQ {_qqq_52w_dist:+.1f}% from 52W high | "
                      f"{_n_diverging_raw}/{_n_available} signals diverging | "
                      f"vol={_upvol_raw:.0%} | score={_top_score:.2f} | {_c6_str} | {_c7_str} | "

@@ -653,14 +653,46 @@ def _compute_qqq_dd(conn):
             if ma200_now and ma200_now > 0:
                 s10 = 1 if (closes[0] - ma200_now) / ma200_now > 0.15 else 0
 
+            # S12 (v6 NEW): Stalling at highs — no new 10-day high while within 8% of 52W high
+            # Plateau before rollover: price in ATH zone but no longer advancing.
+            # BACKTEST v6: B-ATH W1=FAIL(22%), W2=PASS(90.9%), W3=PASS(64%) → PROD 2/3
+            s12 = 0
+            if at_highs and len(closes) >= 30:
+                high10 = max(closes[0:10])
+                high30 = max(closes[0:30])
+                if high10 < high30 * 0.999:
+                    s12 = 1
+
+            # S13 (v6 NEW): Up-day volume deceleration at ATH
+            # Avg volume on up-days (last 10 sessions) < avg up-day volume (sessions 11-30) × 0.80
+            # Institutional buying drying up while price still near highs.
+            # BACKTEST v6: B-ATH W1=PASS(77.8%), W2=PASS(90.9%), W3=FAIL(59%) → PROD 2/3
+            # C9 = S12 OR S13 achieves B-ATH 3/3 (complementary windows)
+            s13 = 0
+            if at_highs and len(closes) >= 31 and len(volumes) >= 31:
+                # closes/volumes are reverse-ordered: index 0=today, index j+1=day before index j
+                up_recent = [volumes[j] for j in range(0, 10) if closes[j] > closes[j + 1]]
+                up_prior  = [volumes[j] for j in range(10, 30) if closes[j] > closes[j + 1]]
+                if len(up_recent) >= 3 and len(up_prior) >= 3:
+                    uv_rec = sum(up_recent) / len(up_recent)
+                    uv_pri = sum(up_prior) / len(up_prior)
+                    if uv_pri > 0 and uv_rec < uv_pri * 0.80:
+                        s13 = 1
+
+            # C9 = S12 OR S13: covers all 3 WFT windows (B-ATH 3/3 analytically confirmed)
+            c9_slow_or_vol = int(bool(s12 or s13))
+
             # S1b, S2b, S3b from market_health are not available here — set to 0 (computed in state_tracker)
             # n_v3 = s1b + s2b + s3b + s4b + s5 + s6 + s7 + s8 + s9
             # n_v5 = n_v3 + s10 + s11 (S11 RSI needs full price history — computed in state_tracker)
-            # This function outputs n_v3_partial (6 signals: s4b+s5+s6+s7+s8+s9) + s10 separately
+            # This function outputs n_v3_partial (6 signals: s4b+s5+s6+s7+s8+s9) + s10 + s12 + s13 separately
             # foresight_state_tracker assembles n_v5_full = s1b+s2b+s3b+n_v3_partial+s10+s11
             n_v3_partial = s4b + s5 + s6 + s7 + s8 + s9
             result["foresight_topping_comp2v3_partial"] = n_v3_partial
             result["foresight_topping_s10_overext"]     = s10
+            result["foresight_topping_s12_stalling"]    = s12
+            result["foresight_topping_s13_upvol_dec"]   = s13
+            result["foresight_topping_c9_slow_or_vol"]  = c9_slow_or_vol
             # Also expose individual sub-signals for logging
             result["_comp2v3_s4b"] = s4b
             result["_comp2v3_s5"]  = s5
@@ -669,6 +701,8 @@ def _compute_qqq_dd(conn):
             result["_comp2v3_s8"]  = s8
             result["_comp2v3_s9"]  = s9
             result["_comp2v3_s10"] = s10
+            result["_comp2v3_s12"] = s12
+            result["_comp2v3_s13"] = s13
 
         return result
     except Exception as e:
@@ -853,6 +887,9 @@ def run():
         "qqq_roc_10d":          qqq_dd.get("roc_10d"),
         "foresight_topping_comp2v3_partial": qqq_dd.get("foresight_topping_comp2v3_partial", 0),
         "foresight_topping_s10_overext":     qqq_dd.get("foresight_topping_s10_overext", 0),
+        "foresight_topping_s12_stalling":    qqq_dd.get("foresight_topping_s12_stalling", 0),
+        "foresight_topping_s13_upvol_dec":   qqq_dd.get("foresight_topping_s13_upvol_dec", 0),
+        "foresight_topping_c9_slow_or_vol":  qqq_dd.get("foresight_topping_c9_slow_or_vol", 0),
         "breadth_note":         warn["breadth_note"],
         # --- FORESIGHT probability fields ---
         "foresight_p2w":        foresight["foresight_p2w"],

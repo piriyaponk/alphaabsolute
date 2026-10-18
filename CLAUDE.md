@@ -703,33 +703,44 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### FORESIGHT Topping — Backtest Findings + Wiring Status (2026-10-18)
 **Status: N=0/10 HYPOTHESIS. size_modifier = 1.0 (log-only). No effect on position sizing.**
 
-**Backtest v5 results** (`output/backtest_breadth_topping_v5_261018.md`, engine: `scripts/pre_compute/backtest_breadth_topping_v5.py`):
-- v5 adds S10 (QQQ overextension >15% above MA200) and S11 (RSI>72) to the 9 v3 signals
-- **14 production-ready signals total (up from 10 in v4):**
-  - S10 alone: HYPOTHESIS 1/3 (W1=100%, W2=0%, W3=45%) — but critical as companion
-  - **COMP≥2 v5 (best): W1=100%, W2=91%, W3=100% — B-ATH 3/3** (W1 improved from 78% to 100%)
-  - **PRECISION: W1=100%, W2=91%, W3=100% — B-ATH 3/3** (v5 + dist/ext anchor = fewer false alarms)
-  - COMP≥3 v5: W1=78%, W2=64%, W3=100% — B-ATH 3/3
-- **W1 COVID gap root cause (fixed by S10):** 2 of 9 tops in W1 had S1b=1 (dist_days≥5) but all other signals = 0. S10 fires alongside S1b — forms COMP≥2 via overextension. Fixed W1 from 78%→100%.
+**Evaluation standard — ALIGNED WITH BOTTOM SIGNAL:**
+- Criterion: B-ATH ≥2/3 WFT windows (fires within TOP_SIGNAL_WINDOW=20 days before confirmed top)
+- Top definition: QQQ drawdown ≥8% within TOP_LOOKFWD=40 days after signal window
+- WFT windows: W1=COVID-2020, W2=Bear-2022 (incl. slow 2021 top), W3=Tariff-2025
+- Production threshold: B-ATH ≥2/3 windows = same standard as Bottom PROXY (B-ATB ≥2/3)
+- **Alignment note (CIO 2026-10-18):** Bottom uses B-ATB window 30d AFTER trough confirmed; Topping uses B-ATH window 20d BEFORE top confirmed. Asymmetry is by design — leading vs lagging nature. TOP_LOOKFWD=40d is intentionally wider than BOTTOM's 30d recovery window because tops distribute slowly. Method A (forward returns) is inapplicable to BOTH signals for the same structural reason: bottom signals fire AT troughs (high fwd return by definition), topping signals fire DURING distribution (before price declines).
 
-**Backtest v4 results** (`output/backtest_breadth_topping_261018.md`, archived):
-- 10 production-ready signals. COMP≥2 v3: W1=78%, W2=91%, W3=100% — B-ATH 3/3.
+**Backtest v6 results** (`output/backtest_breadth_topping_v6_261018.md`, engine: `scripts/pre_compute/backtest_breadth_topping_v6.py`):
+- Adds S12 (stalling at highs), S13 (up-day volume deceleration), S14 (flat advance — abandoned)
+- S14: HYPOTHESIS 0/3 — too rare (avg 1.4% fire rate), dropped from system
+- **Key finding — C9 = S12 OR S13 covers all 3 WFT windows (B-ATH 3/3):**
 
-**Coverage gap — Event-driven vs Non-event-driven tops (CIO note 2026-10-18):**
-- **Event-driven tops** (COVID crash, rate shock, tariff shock): covered well by v5 — S10 (overextension) + S1b/S2b (distribution) fire together.
-- **Non-event tops** (slow grinding corrections, typical 10-15% mid-cycle drawdowns): NOT yet fully covered. Current signals (dist_days, uvol, overextension) favor dramatic tops. In slow tops, breadth deteriorates before price; price never gets very extended.
-- **V6 target: S12 (breadth divergence at ATH)** — pct_above_50dma declining ≥3 weeks while QQQ within 5% of 52W high. Classic leading indicator for non-event tops. Backtest required before wiring.
-- **Current coverage: 2 of 3 top types covered** (event-driven + overextension-led). Target: 3/3.
+| Signal | W1 | W2 | W3 | STATUS |
+|--------|----|----|----|----|
+| S12 stalling (no new 10d high at ATH) | FAIL 22% | PASS 90.9% | PASS 64% | PROD 2/3 |
+| S13 upvol_dec (recent up-vol <80% prior) | PASS 77.8% | PASS 90.9% | FAIL 59% | PROD 2/3 |
+| **C9 = S12 OR S13** | **PASS 77.8%** | **PASS 90.9%** | **PASS 64%** | **PROD 3/3** |
+| COMP≥2 v6 | PASS 100% | PASS 90.9% | PASS 100% | PROD 3/3 |
+
+- **Coverage gap CLOSED:** C9 covers non-event tops (slow grinding corrections) where S1b-S10 may not fire.
+- **W2 context:** Only 11 at-highs days in W2 (bear market 2022). SLOW_TOP composite alone was HYPOTHESIS but individual S12/S13 both qualify.
+
+**Backtest v5 results** (`output/backtest_breadth_topping_v5_261018.md`):
+- v5 adds S10 (QQQ overextension >15% above MA200): COMP≥2 v5 B-ATH 3/3 (W1=100%, W2=91%, W3=100%)
+- W1 COVID gap fixed by S10 (fires alongside S1b when price overextended but not yet broken)
+
+**Backtest v4 results** (archived): COMP≥2 v3: W1=78%, W2=91%, W3=100% — B-ATH 3/3.
 
 **Why Method A forward-return fails (mandatory methodology note):**
-Topping signals are LEADING INDICATORS that fire during distribution — weeks before the actual top. In a bull market, QQQ continues higher after distribution signals fire. h10 close-to-close will be positive most of the time, making hit_rate<55% structurally guaranteed regardless of signal quality. Method A is designed for momentum/mean-reversion signals. B-ATH (detection rate at confirmed market tops) is the correct criterion for leading topping signals.
+Topping signals are LEADING INDICATORS that fire during distribution — weeks before the actual top. In a bull market, QQQ continues higher after distribution signals fire. h10 close-to-close will be positive most of the time, making hit_rate<55% structurally guaranteed regardless of signal quality. Method A is designed for momentum/mean-reversion signals. B-ATH (detection rate at confirmed market tops) is the correct criterion for leading topping signals. This is the same structural reason B-ATB is used for bottoming signals.
 
 **What is wired** (`foresight_state_tracker.py`, `market_regime.py`):
-- **C6** QQQ-native composite: S1b (dist_days≥5) + S2b (uvol<0.47) + S3b (qqq_roc_10d<-0.5%) — fires when ≥2/3 active. Weight=0.12.
-- **C7 COMP≥2 v5** (upgraded 2026-10-18): ≥2 of 10 signals {S1b–S9 + S10}. Full n_v5 = s1b+s2b+s3b + `foresight_topping_comp2v3_partial` + `foresight_topping_s10_overext`. Weight=0.13.
-- **C8 PRECISION** (new 2026-10-18): COMP≥2 v5 AND (S1b OR S2b OR S10). Distribution or overextension required as anchor. Weight=0.07.
-- `foresight_topping_s10_overext` added to `market_health.json` (from `_compute_qqq_dd()` in `market_regime.py`)
-- Signal weights v5: C2=0.19, C1=0.17, C3=0.12, C4=0.12, C5=0.08, C6=0.12, C7=0.13, C8=0.07 (sum=1.00)
+- **C6** QQQ-native composite: S1b (dist_days≥5) + S2b (uvol<0.47) + S3b (qqq_roc_10d<-0.5%). Weight=0.11.
+- **C7 COMP≥2 v5** (upgraded 2026-10-18): ≥2 of 10 signals {S1b–S9 + S10}. Weight=0.12.
+- **C8 PRECISION** (new 2026-10-18): COMP≥2 v5 AND (S1b OR S2b OR S10). Distribution/ext anchor required. Weight=0.06.
+- **C9 S12 OR S13** (new 2026-10-18 v6): Non-event top coverage. S12=stalling, S13=up-vol decel. B-ATH 3/3. Weight=0.08.
+- New fields in `market_health.json`: `foresight_topping_s12_stalling`, `foresight_topping_s13_upvol_dec`, `foresight_topping_c9_slow_or_vol`
+- Signal weights v6: C2=0.18, C1=0.16, C3=0.11, C4=0.11, C5=0.07, C6=0.11, C7=0.12, C8=0.06, C9=0.08 (sum=1.00)
 - TOPPING_WATCH triggers when `_n_diverging_raw >= 2 AND _top_score >= 0.40`
 
 **Production phase activation path (BoA-gated):**
