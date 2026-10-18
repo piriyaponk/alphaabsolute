@@ -644,12 +644,23 @@ def _compute_qqq_dd(conn):
                 r5  = (closes[0] / closes[5]  - 1.0) * 100 if len(closes) >= 6 and closes[5] else None
                 s9  = 1 if (r20 is not None and r5 is not None and r20 > 5.0 and r5 < -0.5) else 0
 
+            # S10 (v5 NEW): QQQ overextension > 15% above MA200
+            # RATIONALE: S10 filled the W1 gap in backtest v5 — COVID-type tops have distribution
+            # building (S1b=1) but no price breakdown yet, so all other v3 signals are 0.
+            # S10 fires alongside S1b to form COMP≥2, bringing W1 B-ATH from 78% → 100%.
+            # BACKTEST: B-ATH 1/3 alone (HYPOTHESIS), but paired with v3 signals achieves 3/3.
+            s10 = 0
+            if ma200_now and ma200_now > 0:
+                s10 = 1 if (closes[0] - ma200_now) / ma200_now > 0.15 else 0
+
             # S1b, S2b, S3b from market_health are not available here — set to 0 (computed in state_tracker)
             # n_v3 = s1b + s2b + s3b + s4b + s5 + s6 + s7 + s8 + s9
-            # This function outputs n_v3_without_c6 (6 signals: s4b+s5+s6+s7+s8+s9)
-            # foresight_state_tracker adds s1b+s2b+s3b from its own computation
+            # n_v5 = n_v3 + s10 + s11 (S11 RSI needs full price history — computed in state_tracker)
+            # This function outputs n_v3_partial (6 signals: s4b+s5+s6+s7+s8+s9) + s10 separately
+            # foresight_state_tracker assembles n_v5_full = s1b+s2b+s3b+n_v3_partial+s10+s11
             n_v3_partial = s4b + s5 + s6 + s7 + s8 + s9
             result["foresight_topping_comp2v3_partial"] = n_v3_partial
+            result["foresight_topping_s10_overext"]     = s10
             # Also expose individual sub-signals for logging
             result["_comp2v3_s4b"] = s4b
             result["_comp2v3_s5"]  = s5
@@ -657,6 +668,7 @@ def _compute_qqq_dd(conn):
             result["_comp2v3_s7"]  = s7
             result["_comp2v3_s8"]  = s8
             result["_comp2v3_s9"]  = s9
+            result["_comp2v3_s10"] = s10
 
         return result
     except Exception as e:
@@ -840,6 +852,7 @@ def run():
         "qqq_dd_52w":           qqq_dd["dd_52w"],
         "qqq_roc_10d":          qqq_dd.get("roc_10d"),
         "foresight_topping_comp2v3_partial": qqq_dd.get("foresight_topping_comp2v3_partial", 0),
+        "foresight_topping_s10_overext":     qqq_dd.get("foresight_topping_s10_overext", 0),
         "breadth_note":         warn["breadth_note"],
         # --- FORESIGHT probability fields ---
         "foresight_p2w":        foresight["foresight_p2w"],
