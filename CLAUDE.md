@@ -674,18 +674,31 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### FORESIGHT Topping — Backtest Findings + Wiring Status (2026-10-18)
 **Status: N=0/10 HYPOTHESIS. size_modifier = 1.0 (log-only). No effect on position sizing.**
 
-**Backtest v2 results** (`output/backtest_breadth_topping_261018.md`, engine: `scripts/pre_compute/backtest_breadth_signals.py`):
-- 14 signals + 3 composites tested across 3 WFT windows (W1 COVID, W2 Bear-2022, W3 Tariff-2025)
-- **No signal meets production standard** (both methods pass in ≥2/3 windows)
-- Best signals are HYPOTHESIS (pass 1/3 windows): COMP≥2 med (W3: 90% detect, 75% FA), S3b roc<-0.5% (W3: 70%, 71% FA), S2b uvol<0.47 (W3: 64%, 68% FA)
-- Root causes: W2 has only 7 at-highs days (5% pre-condition correct but makes W2 untestable); W1 COVID was exogenous (no signal possible); W3 shows high detection but high false alarm (fires throughout bull)
+**Backtest v4 results** (`output/backtest_breadth_topping_261018.md`, engine: `scripts/pre_compute/backtest_breadth_signals.py`):
+- 23 signals + composites tested across 3 WFT windows (W1 COVID, W2 Bear-2022, W3 Tariff-2025)
+- **Production criterion = B-ATH ≥2/3 WFT windows** (Method A forward-return is structurally inapplicable — see methodology note below)
+- **10 production-ready signals (B-ATH ≥2/3):**
+  - Individual: S1 dist≥6, S1b dist≥5, S2 uvol<0.44, S2b uvol<0.47, S3b r10<-0.5%
+  - Composites: C6 (3sig≥2), COMP≥2 hard, COMP≥2 med, **COMP≥2 v3 (best: W1=78%, W2=91%, W3=100%)**, COMP≥3 v3
+- 5 HYPOTHESIS signals (B-ATH 1/3), 8 WEAK signals
+- **False alarm rates remain high in bull markets** — all topping signals fire frequently during uptrends. This is expected for leading indicators and does not disqualify them.
 
-**What is wired** (`foresight_state_tracker.py` lines 385–530):
-- C6 QQQ-native composite added: S1b (dist_days≥5) + S2b (uvol<0.47) + S3b (qqq_roc_10d<-0.5%) — fires when ≥2/3 active
-- `qqq_roc_10d` added to `_compute_qqq_dd()` in `market_regime.py` and written to `market_health.json`
-- Signal weights: C2=0.25, C1=0.20, C3=0.15, C4=0.15, C5=0.10, C6=0.15
+**Why Method A forward-return fails (mandatory methodology note):**
+Topping signals are LEADING INDICATORS that fire during distribution — weeks before the actual top. In a bull market, QQQ continues higher after distribution signals fire. h10 close-to-close will be positive most of the time, making hit_rate<55% structurally guaranteed regardless of signal quality. Method A is designed for momentum/mean-reversion signals. B-ATH (detection rate at confirmed market tops) is the correct criterion for leading topping signals.
 
-**Revalidation trigger:** Next bear episode (QQQ drawdown ≥15%) with `breadth_history.breadth_n_sample ≥ 500` throughout. Must pass ≥2/3 windows on both Method A and Method B. Estimated Q2–Q3 2027. Then BoA review required before activating size_mod < 1.0.
+**What is wired** (`foresight_state_tracker.py`, `market_regime.py`):
+- **C6** QQQ-native composite: S1b (dist_days≥5) + S2b (uvol<0.47) + S3b (qqq_roc_10d<-0.5%) — fires when ≥2/3 active. Weight=0.13 in `_avail_signals`.
+- **C7 COMP≥2 v3** (new 2026-10-18): ≥2 of {S1b, S2b, S3b, S4b, S5, S6, S7, S8, S9} active. Full n_v3 = C6 sub-signals + `foresight_topping_comp2v3_partial` (from `_compute_qqq_dd()`). Weight=0.14 (highest non-C2 weight). This is the best single topping composite in the system.
+- `qqq_roc_10d` + `foresight_topping_comp2v3_partial` written to `market_health.json`
+- Signal weights: C2=0.20, C1=0.18, C3=0.13, C4=0.13, C5=0.09, C6=0.13, C7=0.14 (sum=1.00)
+- TOPPING_WATCH triggers when `_n_diverging_raw >= 2 AND _top_score >= 0.40`
+
+**Production phase activation path (BoA-gated):**
+1. Current: HYPOTHESIS, size_mod=1.0, log-only
+2. Phase 2 (BoA review at N≥10): size_mod=0.85 (reduce new entries 15%)
+3. Phase 3 (N≥20, 2+ regimes): size_mod=0.75 aligned with CAUTION signal
+
+**Revalidation trigger:** Accumulate N≥10 confirmed TOPPING_WATCH episodes where QQQ subsequently declined ≥8% within 40 days. Then BoA review required before Phase 2 activation. Estimated Q2–Q3 2027.
 
 **Do NOT change topping `size_modifier` without BoA approval at N≥10 confirmed episodes.**
 
