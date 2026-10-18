@@ -702,6 +702,7 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 
 ### FORESIGHT Topping — Backtest Findings + Wiring Status (2026-10-18)
 **Status: N=0/10 HYPOTHESIS. size_modifier = 1.0 (log-only). No effect on position sizing.**
+**CRITICAL: Phase 2 activation path REVISED — precision gate added. See below.**
 
 **Evaluation standard — ALIGNED WITH BOTTOM SIGNAL:**
 - Criterion: B-ATH ≥2/3 WFT windows (fires within TOP_SIGNAL_WINDOW=20 days before confirmed top)
@@ -743,14 +744,35 @@ Topping signals are LEADING INDICATORS that fire during distribution — weeks b
 - Signal weights v6: C2=0.18, C1=0.16, C3=0.11, C4=0.11, C5=0.07, C6=0.11, C7=0.12, C8=0.06, C9=0.08 (sum=1.00)
 - TOPPING_WATCH triggers when `_n_diverging_raw >= 2 AND _top_score >= 0.40`
 
-**Production phase activation path (BoA-gated):**
-1. Current: HYPOTHESIS, size_mod=1.0, log-only
-2. Phase 2 (BoA review at N≥10): size_mod=0.85 (reduce new entries 15%)
-3. Phase 3 (N≥20, 2+ regimes): size_mod=0.75 aligned with CAUTION signal
+**Backtest v7 — Episode Precision Analysis (2026-10-18, `backtest_breadth_topping_v7.py`)**
 
-**Revalidation trigger:** Accumulate N≥10 confirmed TOPPING_WATCH episodes where QQQ subsequently declined ≥8% within 40 days. Then BoA review required before Phase 2 activation. Estimated Q2–Q3 2027.
+**CRITICAL FINDING — PRECISION GAP IS STRUCTURAL:**
+- N=43 episodes (threshold=0.40), Precision=**18.6%**, p=1.0000 (worse than coin flip)
+- Bottom FORESIGHT: N=29, precision=79.3%, p=0.0003
+- Gap = **-60.7pp**. HIGH severity (score≥0.55): 18.2% precision — no separation from LOW tier.
+- All thresholds tested (0.35–0.50) show 15-19% precision — flat, threshold-insensitive.
+- **Root cause:** Current composite fires ~7x/year near ATH. At ATH in a bull market, QQQ continues higher 81.4% of the time. The B-ATH criterion (v1-v6) measures recall, not precision. The signal fires so frequently it catches tops by chance — but generates 81.4% false alarms.
+- **C9 (non-event):** C9=1 episodes show 20.7% precision — no better than C9=0 (14.3%). Non-event gap is not the primary issue; the weighted composite architecture itself is the problem.
+- **Verdict: size_mod=1.0 (log-only) is CONFIRMED CORRECT by data.** Do NOT activate Phase 2.
 
-**Do NOT change topping `size_modifier` without BoA approval at N≥10 confirmed episodes.**
+**Root cause — architecture mismatch:**
+Bottom signal works because breadth collapse is a rare extreme event predicting recoveries. Topping requires a rare extreme trigger, not "any 2 of many correlated signals near ATH." The AND-logic gate must be stricter than the current weighted-sum architecture.
+
+**v8 Architecture Target (BoA review required before implementation):**
+- Gate 1: pct_above_50dma declining ≥3 consecutive weeks while QQQ within 5% of 52W high
+- Gate 2: breadth_warn_score ≥ 0.45 for ≥5 consecutive days
+- Gate 3: 15d up-vol ratio < 0.45 for ≥3 consecutive days
+- Required: ALL 3 simultaneously (AND logic). Expected: ~5-8 episodes in 6yr vs current 43.
+- **Target: ≤15 episodes/year, ≥70% precision before Phase 2 considered.**
+
+**Production phase activation path (BoA-gated, REVISED 2026-10-18):**
+1. Current: HYPOTHESIS, size_mod=1.0, log-only — **INDEFINITELY until precision gate met**
+2. Phase 2 (BoA): size_mod=0.85 ONLY when: real-episode precision ≥ 60% across N≥10 episodes AND p < 0.05
+3. Phase 3 (N≥20, 2+ regimes): size_mod=0.75 — requires precision ≥ 70%
+
+**The N≥10 trigger from the prior activation path is REMOVED.** N alone is meaningless if precision=18.6%. The precision gate is the gating criterion.
+
+**Do NOT change topping `size_modifier` without BoA approval AND precision ≥ 60% confirmed on real episodes.**
 
 ---
 
