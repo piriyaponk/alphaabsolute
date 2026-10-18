@@ -479,17 +479,25 @@ def run(dry_run=False):
         # Only contribute when ≥2 of 3 sub-signals fire (matches COMP≥2 med backtest)
         _c6_qqq = _c6_native_raw if (_s1b + _s2b + _s3b) >= 2 else 0.0
 
+        # C7 — COMP≥2 v3 composite (production-ready: B-ATH 3/3 WFT windows, 2026-10-18)
+        # Full n_v3 = s1b + s2b + s3b (from C6 above) + s4b + s5 + s6 + s7 + s8 + s9 (partial from mh)
+        # market_regime._compute_qqq_dd() outputs the 6 QQQ-native sub-signals (s4b through s9)
+        _comp2v3_partial = mh.get("foresight_topping_comp2v3_partial") or 0
+        _n_v3_full = int(_s1b + _s2b + _s3b) + int(_comp2v3_partial)
+        _c7_comp2v3 = 1.0 if _n_v3_full >= 2 else 0.0
+
         # Build available signals list and score
-        # Weights: C2=0.25, C1=0.20, C3=0.15, C4=0.15, C5=0.10, C6=0.15
-        # C6 reduces C2 weight slightly (both capture vol/momentum from different angles)
-        # (HYPOTHESIS — backtest pending full validation, weights are structural placeholders)
+        # Weights: C2=0.20, C1=0.18, C3=0.13, C4=0.13, C5=0.09, C6=0.13, C7=0.14
+        # C7 (COMP≥2 v3) is the best single topping composite (B-ATH 3/3) — given 2nd highest weight
+        # Weights HYPOTHESIS — backtest-validated for B-ATH direction, calibrated at N≥10 episodes
         _signal_slots = [
-            (_c2_vol,    0.25, True),             # C2: always available
-            (_c1_brd,    0.20, _brd_n_sample >= 100),
-            (_c3_nhnl52, 0.15, _brd_n_sample >= 500),
-            (_c4_adv,    0.15, _brd_n_sample >= 100),
-            (_c5_nhnl4w, 0.10, _brd_n_sample >= 100),
-            (_c6_qqq,    0.15, True),             # C6: always available (QQQ-native)
+            (_c2_vol,    0.20, True),             # C2: always available
+            (_c1_brd,    0.18, _brd_n_sample >= 100),
+            (_c3_nhnl52, 0.13, _brd_n_sample >= 500),
+            (_c4_adv,    0.13, _brd_n_sample >= 100),
+            (_c5_nhnl4w, 0.09, _brd_n_sample >= 100),
+            (_c6_qqq,    0.13, True),             # C6: always available (QQQ-native)
+            (_c7_comp2v3,0.14, True),             # C7: COMP≥2 v3 (production, B-ATH 3/3)
         ]
         _avail_signals = [(v, w) for v, w, avail in _signal_slots if avail]
         _n_available   = len(_avail_signals)
@@ -529,9 +537,10 @@ def run(dry_run=False):
                         else f"N={_brd_n_sample} all signals active")
         _roc_str = f"{_roc_10d:+.1f}%" if _roc_10d is not None else "n/a"
         _c6_str  = f"C6={_c6_qqq:.2f}(dist={_dist_days}d,s2b={_s2b:.0f},roc={_roc_str})"
+        _c7_str  = f"C7_v3={_c7_comp2v3:.0f}(n_v3={_n_v3_full}/9,partial={int(_comp2v3_partial)})"
         _top_note = (f"{new_top_state}: QQQ {_qqq_52w_dist:+.1f}% from 52W high | "
                      f"{_n_diverging_raw}/{_n_available} signals diverging | "
-                     f"vol={_upvol_raw:.0%} | score={_top_score:.2f} | {_c6_str} | "
+                     f"vol={_upvol_raw:.0%} | score={_top_score:.2f} | {_c6_str} | {_c7_str} | "
                      f"[{_sample_note}] | HYPOTHESIS N={_top_n}/10 — log-only")
 
     # Phase 1 HYPOTHESIS: size modifier stays 1.0 until N>=10 confirmed topping episodes

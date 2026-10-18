@@ -550,15 +550,18 @@ def _compute_foresight(breadth, qqq_dd, conn):
 
 
 def _compute_qqq_dd(conn):
-    """QQQ drawdown from 1M/3M/6M/52W rolling highs + 10-day ROC. Returns dict."""
-    result = {"dd_1m": 0.0, "dd_3m": 0.0, "dd_6m": 0.0, "dd_52w": 0.0, "roc_10d": None}
+    """QQQ drawdown from 1M/3M/6M/52W rolling highs + 10-day ROC + COMP≥2 v3 topping signals."""
+    result = {"dd_1m": 0.0, "dd_3m": 0.0, "dd_6m": 0.0, "dd_52w": 0.0, "roc_10d": None,
+              "foresight_topping_comp2v3": 0.0}
     try:
         rows = conn.execute(
-            "SELECT close FROM ohlcv WHERE ticker='QQQ' ORDER BY date DESC LIMIT 252"
+            "SELECT date, close, volume FROM ohlcv WHERE ticker='QQQ' ORDER BY date DESC LIMIT 252"
         ).fetchall()
-        closes = [r[0] for r in rows if r[0] is not None]
-        if len(closes) < 2:
+        rows = [(r[0], r[1], r[2]) for r in rows if r[1] is not None]
+        if len(rows) < 2:
             return result
+        closes  = [r[1] for r in rows]
+        volumes = [r[2] or 0 for r in rows]
         current = closes[0]
         def dd(window):
             subset = closes[:window]
@@ -572,6 +575,89 @@ def _compute_qqq_dd(conn):
         # 10-day ROC for FORESIGHT topping C6 signal
         if len(closes) >= 11:
             result["roc_10d"] = round((closes[0] / closes[10] - 1.0) * 100.0, 2)
+
+        # COMP≥2 v3 topping composite — backtest-validated B-ATH 3/3 WFT windows (2026-10-18)
+        # Sub-signals derived from QQQ price/volume history (no breadth data needed)
+        # Signals fire at index 0 (today, most recent). History order: closes[0]=today, closes[1]=yesterday...
+        high252 = max(closes[:252]) if len(closes) >= 252 else max(closes)
+        at_highs = current >= high252 * 0.92  # within 8% of 52W high
+        _c2v3 = 0.0
+        if at_highs and len(closes) >= 21:
+            # S4b: MA50/200 spread narrowing ≥ 0.2pp/5d (Weinstein stage analysis)
+            def _ma(n, offset=0):
+                sl = closes[offset:offset+n]
+                return sum(sl)/len(sl) if len(sl) == n else None
+            ma50_now  = _ma(50, 0);  ma200_now  = _ma(200, 0)
+            ma50_5d   = _ma(50, 5);  ma200_5d   = _ma(200, 5)
+            s4b = 0
+            if ma50_now and ma200_now and ma50_5d and ma200_5d and ma200_now > 0 and ma200_5d > 0:
+                spread_now  = (ma50_now - ma200_now) / ma200_now * 100
+                spread_5d   = (ma50_5d  - ma200_5d)  / ma200_5d  * 100
+                s4b = 1 if (spread_now - spread_5d) < -0.2 else 0
+
+            # S5: QQQ vs SPY 20d divergence > 5% (QQQ outperforming narrowly vs broad market)
+            s5 = 0
+            try:
+                spy_rows = conn.execute(
+                    "SELECT close FROM ohlcv WHERE ticker='SPY' ORDER BY date DESC LIMIT 21"
+                ).fetchall()
+                spy_cl = [r[0] for r in spy_rows if r[0] is not None]
+                if len(spy_cl) >= 21:
+                    qqq_20d = (closes[0] / closes[20] - 1.0) * 100
+                    spy_20d = (spy_cl[0] / spy_cl[20] - 1.0) * 100
+                    s5 = 1 if (qqq_20d - spy_20d) > 5.0 else 0
+            except Exception:
+                pass
+
+            # S6: QQQ vs IWM 20d divergence > 6% (small-cap underperformance)
+            s6 = 0
+            try:
+                iwm_rows = conn.execute(
+                    "SELECT close FROM ohlcv WHERE ticker='IWM' ORDER BY date DESC LIMIT 21"
+                ).fetchall()
+                iwm_cl = [r[0] for r in iwm_rows if r[0] is not None]
+                if len(iwm_cl) >= 21 and len(closes) >= 21:
+                    qqq_20d = (closes[0] / closes[20] - 1.0) * 100
+                    iwm_20d = (iwm_cl[0] / iwm_cl[20] - 1.0) * 100
+                    s6 = 1 if (qqq_20d - iwm_20d) > 6.0 else 0
+            except Exception:
+                pass
+
+            # S7: Climax exhaustion (20d gain > 20% AND 5d gain < 0)
+            s7 = 0
+            if len(closes) >= 21:
+                r20 = (closes[0] / closes[20] - 1.0) * 100 if closes[20] else None
+                r5  = (closes[0] / closes[5]  - 1.0) * 100 if len(closes) >= 6 and closes[5] else None
+                s7  = 1 if (r20 is not None and r5 is not None and r20 > 20.0 and r5 < 0) else 0
+
+            # S8: Volume dry-up (10d avg vol < 50d avg vol × 0.75)
+            s8 = 0
+            if len(volumes) >= 50:
+                v10 = sum(volumes[:10]) / 10
+                v50 = sum(volumes[:50]) / 50
+                s8  = 1 if (v50 > 0 and v10 < v50 * 0.75) else 0
+
+            # S9: Moderate climax (20d gain > 5% AND 5d gain < -0.5%)
+            s9 = 0
+            if len(closes) >= 21:
+                r20 = (closes[0] / closes[20] - 1.0) * 100 if closes[20] else None
+                r5  = (closes[0] / closes[5]  - 1.0) * 100 if len(closes) >= 6 and closes[5] else None
+                s9  = 1 if (r20 is not None and r5 is not None and r20 > 5.0 and r5 < -0.5) else 0
+
+            # S1b, S2b, S3b from market_health are not available here — set to 0 (computed in state_tracker)
+            # n_v3 = s1b + s2b + s3b + s4b + s5 + s6 + s7 + s8 + s9
+            # This function outputs n_v3_without_c6 (6 signals: s4b+s5+s6+s7+s8+s9)
+            # foresight_state_tracker adds s1b+s2b+s3b from its own computation
+            n_v3_partial = s4b + s5 + s6 + s7 + s8 + s9
+            result["foresight_topping_comp2v3_partial"] = n_v3_partial
+            # Also expose individual sub-signals for logging
+            result["_comp2v3_s4b"] = s4b
+            result["_comp2v3_s5"]  = s5
+            result["_comp2v3_s6"]  = s6
+            result["_comp2v3_s7"]  = s7
+            result["_comp2v3_s8"]  = s8
+            result["_comp2v3_s9"]  = s9
+
         return result
     except Exception as e:
         print(f"  [regime] QQQ DD: {e}")
@@ -753,6 +839,7 @@ def run():
         "qqq_dd_6m":            qqq_dd["dd_6m"],
         "qqq_dd_52w":           qqq_dd["dd_52w"],
         "qqq_roc_10d":          qqq_dd.get("roc_10d"),
+        "foresight_topping_comp2v3_partial": qqq_dd.get("foresight_topping_comp2v3_partial", 0),
         "breadth_note":         warn["breadth_note"],
         # --- FORESIGHT probability fields ---
         "foresight_p2w":        foresight["foresight_p2w"],
