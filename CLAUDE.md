@@ -671,6 +671,28 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### FORESIGHT Breadth Warn — Single Formula, No Inline Recompute
 **Rule:** `_compute_foresight()` must NOT recompute `breadth_warn_score` inline. The inline formula in the original code had 4 components (weights summing to 0.78); `_compute_breadth_warn()` uses 6 components (weights summing to 1.0). Different numbers → different timing table bin → wrong FORESIGHT state. Fix: compute warn in `_compute_breadth_warn()` once, store in `breadth["breadth_warn_score"]`, then pass the full `breadth` dict into `_compute_foresight()` which reads the pre-computed value. Never recompute inline. File: `scripts/pre_compute/market_regime.py`.
 
+### FORESIGHT Bottom (CAUTION) — Backtest Findings + Wiring Status (2026-10-18)
+**Status: CAUTION = CONDITIONAL (W3 B-ATB 4/4=100%, data-constrained). PROXY = ✅ PRODUCTION (B-ATB 3/3 windows).**
+
+**Backtest v1 results** (`output/backtest_breadth_bottom_261018.md`, engine: `scripts/pre_compute/backtest_breadth_bottom.py`):
+
+**Method A structural incompatibility** (same as Topping signal): CAUTION fires AT market bottoms where QQQ then recovers. CAUTION days show HIGHER fwd10d (+1.00% vs +0.70%). This is correct behavior — bottoming signals predict recoveries. B-ATB (did signal fire before confirmed trough?) is the correct criterion, not Method A.
+
+**B-ATB results:**
+- **Full CAUTION (W3 within breadth_history coverage):** 4/4 troughs = 100% ✅ (Aug 2024, Apr 2025 tariff crash, Mar 2026, Jul 2026)
+- **QQQ proxy (up_vol<0.47, W1/W2/W3):** 13/13 troughs = 100% ✅ — **3/3 WFT windows = PRODUCTION standard**
+- W1/W2 full signal: NO DATA (breadth_history only 2024-06-26+, ohlcv.db has 4-7 tickers pre-2024)
+
+**Episode stats (N=29):** 79.3% positive exit rate [95% CI: 65.5%–93.1%], p=0.0003. HIGH severity (warn≥0.55): 90% pos, avg +4.13%. WAIT gate (qqq_dist≤5% AND pct_50dma≤35%): 0% pos, avg -2.47%.
+
+**Proxy certification equivalence achieved:** B-ATB ≥2/3 WFT windows → ✅ (same institutional standard as Topping COMP≥2 v3 B-ATH). Full signal is structurally stronger than proxy but data-constrained for W1/W2.
+
+**RECOVERY signal:** N=1/10 HYPOTHESIS (2025-01-03, +1.20% fwd2w). Cannot certify. Activation: N≥10 + BoA review.
+
+**Current wiring:** CAUTION size_modifier=0.75 active. WAIT gate size_modifier=0.0. No changes needed — backtest confirms current calibration is correct.
+
+**Path to full 3-window certification:** Backfill ohlcv.db to full universe pre-2024 → re-run `backtest_breadth_bottom.py` → auto-upgrades from CONDITIONAL to PRODUCTION.
+
 ### FORESIGHT Topping — Backtest Findings + Wiring Status (2026-10-18)
 **Status: N=0/10 HYPOTHESIS. size_modifier = 1.0 (log-only). No effect on position sizing.**
 
