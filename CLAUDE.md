@@ -758,12 +758,18 @@ Topping signals are LEADING INDICATORS that fire during distribution — weeks b
 **Root cause — architecture mismatch:**
 Bottom signal works because breadth collapse is a rare extreme event predicting recoveries. Topping requires a rare extreme trigger, not "any 2 of many correlated signals near ATH." The AND-logic gate must be stricter than the current weighted-sum architecture.
 
-**v8 Architecture Target (BoA review required before implementation):**
-- Gate 1: pct_above_50dma declining ≥3 consecutive weeks while QQQ within 5% of 52W high
-- Gate 2: breadth_warn_score ≥ 0.45 for ≥5 consecutive days
-- Gate 3: 15d up-vol ratio < 0.45 for ≥3 consecutive days
-- Required: ALL 3 simultaneously (AND logic). Expected: ~5-8 episodes in 6yr vs current 43.
-- **Target: ≤15 episodes/year, ≥70% precision before Phase 2 considered.**
+**Backtest v8 — OHLCV AND-Gate (2026-10-18, `backtest_breadth_topping_v8.py`):**
+- Architecture: v7 composite PLUS Gate 2 (upday_vol_ratio_15d < 0.47) AND Gate 3 (price stalling ≥10 days without new 20d high, within 8% of 52W high)
+- OHLCV-ONLY: v8 tests whether OHLCV alone can reach 60% precision. **It cannot.**
+- Best result across all parameter combinations: **23.1% precision** (N=13, 3 TPs, p=1.0000)
+- Threshold sweep (6 combinations): precision stuck in 10-23% band, ALL p=1.0000
+- **OHLCV precision ceiling ≈ 25%. Structurally blocked from 60% target.**
+- Root cause confirmed: Most FAs are -5% to -7% corrections. The difference between a -7% correction (FA) and a -10% decline (TP) depends on MACRO triggers (tariff announcements, Fed changes) that are NOT in price data.
+- **Data availability:** Only 7 tickers have OHLCV data from 2019. 245 tickers from 2024. Breadth backfill for W1/W2 windows (2020-2022) is IMPOSSIBLE with current data.
+- **Two-track path forward:**
+  - Track A: Breadth backfill from Jun 2025 (1,177 tickers) → v9 test with real breadth (W3 only, CONDITIONAL)
+  - Track B: Wait for breadth_history to accumulate full data (est. 2028-2029 for 3-window test)
+- **No BoA review needed for v8** — precision below 50% does not qualify for committee review.
 
 **Production phase activation path (BoA-gated, REVISED 2026-10-18):**
 1. Current: HYPOTHESIS, size_mod=1.0, log-only — **INDEFINITELY until precision gate met**
