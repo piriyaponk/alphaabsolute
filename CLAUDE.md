@@ -654,6 +654,10 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### Pipeline Exit Code — sys.exit(1) on Failures
 **Rule:** `pre_market_runner.py` exits with `sys.exit(1)` when `result["failed"] > 0`. This causes GitHub Actions to mark the workflow run as **failed** (red X), making failures visible in the Actions tab without needing to read logs. File: `scripts/runners/pre_market_runner.py` `__main__` block.
 
+### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
+**Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
+**Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.
+
 ### PULSE-TH RS Window — Single Source of Truth
 **Rule:** RS percentile for PULSE-TH must use the 63-day cross-sectional rank () throughout ALL scripts. The filter () and the display () must use the same window. Define  and  in  — never hardcode these values in individual scripts.
 **Root cause:**  used  for focus-list ranking while  used 63 bars in  → different tickers passed the filter vs what Telegram displayed. GPSC (RS-63d=53%) appeared in Telegram output because it passed the 21d RS threshold.
@@ -845,7 +849,9 @@ Architecture shift: instead of predicting a top (episode-based, N=8), classify E
 - Proposed size_modifier: 0.85 on DIST days (−15% size reduction, reversible daily)
 - File: `scripts/pre_compute/backtest_breadth_topping_v12.py`, `output/backtest_breadth_topping_v12_261025.md`
 
-**Do NOT change topping `size_modifier` without BoA approval AND precision ≥ 60% confirmed on real episodes.**
+**v12 WIRED (CIO override 2026-10-25, commit 6e16cd06):** `size_modifier × 0.85` when DIST=True. Gate: **0.10 ≤ T10Y2Y ≤ 0.30** AND breadth_warn ≥ 0.50 AND (uvr ≤ 0.47 OR pct50 ≤ 35%). Curve floor 0.10 APPLIED (2026-10-25): inverted curve (<0.10) = both backtest DIST streaks were FAs (Fed responds to recession → QQQ bounces). Flat curve (0.10–0.30) = 4/5 streaks correct, avg fwd10d=−2.77%. Market_health.json: `v12_dist_state`, `v12_curve`. foresight_state.json: `v12_dist_active`, `size_modifier_reason="V12_DIST"`. CIO override bypassed BoA review — log as override trade if loss results.
+
+**Do NOT change predictive topping `size_modifier` (v7-v11 episode-based) without BoA approval AND precision ≥ 60% confirmed on real episodes. v12 concurrent overlay is separate — governed by CIO override log.**
 
 ---
 

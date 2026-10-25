@@ -118,8 +118,10 @@ def _score_factor_f_g(macro_db_path):
 
 
 def _compute_v12_dist(macro_db_path, breadth_warn, uvr, pct50):
-    """v12 Real-Time Distribution Classifier.
-    DIST = T10Y2Y <= 0.30 AND breadth_warn >= 0.50 AND (uvr <= 0.47 OR pct50 <= 35.0)
+    """v12 Real-Time Distribution Classifier (refined 2026-10-25).
+    DIST = 0.10 <= T10Y2Y <= 0.30 AND breadth_warn >= 0.50 AND (uvr <= 0.47 OR pct50 <= 35.0)
+    Curve floor 0.10 added: inverted curve (<0.10) = both backtest streaks were FAs
+    (Fed responds to recession fear → QQQ bounces). Flat curve (0.10-0.30) = 4/5 correct.
     Returns: (dist_state: bool, curve_value: float|None)
     Backtest: fwd20d DIST=-1.80% vs NORM=+1.65%, p=0.0002, N=38 DIST days (2026-10-25).
     """
@@ -138,7 +140,8 @@ def _compute_v12_dist(macro_db_path, breadth_warn, uvr, pct50):
     if curve is None:
         return False, None
     dist = (
-        curve <= 0.30
+        curve >= 0.10          # exclude inverted curve: both inverted-curve streaks = FAs
+        and curve <= 0.30
         and (breadth_warn or 0) >= 0.50
         and ((uvr or 1.0) <= 0.47 or (pct50 or 100) <= 35.0)
     )
