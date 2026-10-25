@@ -811,6 +811,40 @@ Bottom signal works because breadth collapse is a rare extreme event predicting 
 - N≥10 alone is NOT sufficient — both N≥10 AND p<0.05 AND precision≥60% required simultaneously
 - Wiring UNCHANGED: size_modifier=1.0 (log-only). No changes until activation path met.
 
+**Backtest v12 — Real-Time Distribution Classifier (2026-10-25, `backtest_breadth_topping_v12.py`):**
+
+Architecture shift: instead of predicting a top (episode-based, N=8), classify EACH DAY as NORMAL/WATCH/DIST. Method A (forward returns) IS valid here — this is a concurrent/descriptive classifier, not a leading predictor.
+
+**DIST gate (AND logic):** T10Y2Y ≤ 0.30 AND breadth_warn ≥ 0.50 AND (up_vol_ratio ≤ 0.47 OR pct_above_50dma ≤ 35%)
+
+| Window | N(DIST) | Mean DIST | Mean NORM | Diff | p-value | Verdict |
+|--------|---------|-----------|-----------|------|---------|---------|
+| fwd5d  | 38 | +0.07% | +0.42% | −0.36pp | 0.5976 | ❌ |
+| fwd10d | 38 | −0.58% | +0.86% | −1.44pp | 0.1528 | ❌ |
+| **fwd20d** | **38** | **−1.80%** | **+1.65%** | **−3.45pp** | **0.0002** | **✅ SIGNIFICANT** |
+
+**Key insights:**
+- fwd20d: DIST days show −3.45pp lower return vs NORMAL, p=0.0002 (highly significant, N=38)
+- fwd10d: −1.44pp gap but not significant (p=0.153) — noise at this window
+- WATCH days: no signal (diff ≈ 0 on all windows) — gate too loose
+- **Curve level matters critically:** inverted curve (<0.10) = FA (QQQ bounces, Fed responds). Flat curve (0.10–0.30) = 4/5 streaks correct, avg fwd10d=−2.77%.
+- 7 sustained DIST streaks (3+ days): 4/7 correct on fwd10d. Inverted-curve streaks both FAs.
+- Negative fwd20d rate: 22/38 = 58% on DIST days vs ~42% on NORMAL days
+
+**Why fwd20d significant but fwd10d not:** Distribution phase takes 3–5 weeks to resolve. 10 days is too short to capture the full decline. 20-day window correctly matches the holding period.
+
+**What this means for sizing:**
+- DIST state = genuine low-return environment over 20-day horizon
+- This validates a **concurrent position size overlay** — not a predictive top signal
+- On DIST days: expected QQQ fwd20d = −1.80% vs +1.65% normal → reduce exposure
+- BoA review needed before wiring to size_modifier
+
+**Activation path (v12 — separate from v11 predictive path):**
+- v12 is a different product: **sizing overlay** (reduce on DIST days), not "predict top"
+- Phase 2 criteria: BoA review + confirm fwd20d effect persists out-of-sample (est. Q1 2027 with 6 more months of data)
+- Proposed size_modifier: 0.85 on DIST days (−15% size reduction, reversible daily)
+- File: `scripts/pre_compute/backtest_breadth_topping_v12.py`, `output/backtest_breadth_topping_v12_261025.md`
+
 **Do NOT change topping `size_modifier` without BoA approval AND precision ≥ 60% confirmed on real episodes.**
 
 ---
