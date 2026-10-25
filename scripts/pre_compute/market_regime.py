@@ -117,6 +117,34 @@ def _score_factor_f_g(macro_db_path):
     return factor_f, factor_g
 
 
+def _compute_v12_dist(macro_db_path, breadth_warn, uvr, pct50):
+    """v12 Real-Time Distribution Classifier.
+    DIST = T10Y2Y <= 0.30 AND breadth_warn >= 0.50 AND (uvr <= 0.47 OR pct50 <= 35.0)
+    Returns: (dist_state: bool, curve_value: float|None)
+    Backtest: fwd20d DIST=-1.80% vs NORM=+1.65%, p=0.0002, N=38 DIST days (2026-10-25).
+    """
+    curve = None
+    if macro_db_path.exists():
+        try:
+            mc = sqlite3.connect(str(macro_db_path))
+            r = mc.execute(
+                "SELECT value FROM macro_series WHERE series_id='T10Y2Y' ORDER BY date DESC LIMIT 1"
+            ).fetchone()
+            mc.close()
+            if r and r[0] is not None:
+                curve = float(r[0])
+        except Exception as e:
+            print(f"  [regime] v12_dist T10Y2Y: {e}")
+    if curve is None:
+        return False, None
+    dist = (
+        curve <= 0.30
+        and (breadth_warn or 0) >= 0.50
+        and ((uvr or 1.0) <= 0.47 or (pct50 or 100) <= 35.0)
+    )
+    return dist, curve
+
+
 def _compute_breadth(conn, today_str):
     """Compute cross-sectional breadth from ohlcv universe.
 
@@ -844,6 +872,13 @@ def run():
     conn.commit()
     # Pass warn score into breadth dict so _compute_foresight uses the canonical formula
     breadth["breadth_warn_score"] = warn["breadth_warn_score"]
+    # v12 Real-Time Distribution Classifier (CIO override 2026-10-25, p=0.0002 fwd20d)
+    v12_dist, v12_curve = _compute_v12_dist(
+        MACRO_DB,
+        warn["breadth_warn_score"],
+        breadth.get("up_volume_ratio_15d"),
+        breadth.get("pct_above_50dma"),
+    )
     qqq_dd    = _compute_qqq_dd(conn)
     foresight = _compute_foresight(breadth, qqq_dd, conn)
     conn.close()
@@ -910,6 +945,9 @@ def run():
         # entry quality gate (DA-quant 2026-10-17, HYPOTHESIS)
         "foresight_qqq_dist_200dma":          foresight["foresight_qqq_dist_200dma"],
         "foresight_caution_entry_quality":    foresight["foresight_caution_entry_quality"],
+        # v12 Real-Time Distribution Classifier (2026-10-25, CIO override, p=0.0002)
+        "v12_dist_state": v12_dist,
+        "v12_curve":      v12_curve,
     }
     OUT_FILE.write_text(json.dumps(health, indent=2), encoding="utf-8")
     print(f"  [regime] {scores['regime']} score={scores['effective_score']} cf={scores['cash_floor']:.0%} -> {OUT_FILE}")

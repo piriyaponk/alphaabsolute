@@ -573,10 +573,18 @@ def run(dry_run=False):
     # QA note: 0.75 is reserved for confirmed CAUTION bottom, NOT for TOPPING_WATCH (QA fix 2026-10-18)
     _top_size_mod = 1.0   # Phase 1 HYPOTHESIS — activate 0.85 at N>=10 via BoA review
 
+    # v12 Real-Time Distribution Classifier overlay (CIO override 2026-10-25)
+    # fwd20d DIST=-1.80% vs NORM=+1.65%, p=0.0002, N=38 days. Concurrent sizing signal.
+    # Applied on top of existing bottom logic; does not override CAUTION/WAIT.
+    _v12_dist_active = bool(mh.get("v12_dist_state", False))
+    if _v12_dist_active and state not in ("CAUTION", "CAUTION_CONFIRM", "WAIT"):
+        size_modifier = round(size_modifier * 0.85, 4)
+
     # Combined size modifier: bottom wins (already in size_modifier), topping advisory only
     _size_reason = (
         "CAUTION" if state in ("CAUTION", "CAUTION_CONFIRM") else
         "WAIT"    if entry_quality == "WAIT" else
+        "V12_DIST" if _v12_dist_active else
         "NORMAL"
     )
 
@@ -613,13 +621,16 @@ def run(dry_run=False):
         "topping_state_days":     new_top_days if new_top_state != "NEUTRAL" else 0,
         "topping_suppressed":     _top_suppressed,
         "topping_score":          _top_score if not _bottom_active and _price_at_highs else 0.0,
-        "topping_n_diverging":    _top_n_diverging if not _bottom_active and _price_at_highs else 0,
+        "topping_n_diverging":    _n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging,
         "topping_note":           _top_note,
         "topping_size_modifier":  _top_size_mod,
         "topping_n_episodes":     _top_n,
         "topping_episode_start":  new_top_ep_start if new_top_state != "NEUTRAL" else None,
         "topping_peak_upvol":     _top_peak_upvol,
         "topping_peak_breadth_50": _top_peak_brd50,
+        # v12 Distribution Classifier (CIO override 2026-10-25)
+        "v12_dist_active":        _v12_dist_active,
+        "v12_curve":              mh.get("v12_curve"),
     }
 
     print(f"  [state] {prev_state} → {state} | size_modifier={size_modifier:.2f}")
@@ -821,8 +832,8 @@ def run(dry_run=False):
         _ma20_label = ("well extended" if _ma20_dist >= 5 else
                        "extended" if _ma20_dist >= 2 else
                        "modestly above" if _ma20_dist >= 0 else "below")
-        _top_divg_note = (f"{_top_n_diverging}/{_n_available} divergence signal"
-                          f"{'s' if _top_n_diverging != 1 else ''} firing")
+        _top_divg_note = (f"{_n_diverging_raw}/{_n_available} divergence signal"
+                          f"{'s' if _n_diverging_raw != 1 else ''} firing")
 
         def _topping_price_block():
             return (
@@ -866,7 +877,7 @@ def run(dry_run=False):
 
         def _topping_summary_block():
             _action_top = (f"REDUCE EXPOSURE — {_top_divg_note}"
-                           if _top_n_diverging >= 2 else f"WATCH — {_top_divg_note}")
+                           if _n_diverging_raw >= 2 else f"WATCH — {_top_divg_note}")
             return (
                 f"Bottom line: QQQ {_qqq_52w_dist:+.1f}% from 52W high — price holding up "
                 f"but {_top_divg_note}.\n"
