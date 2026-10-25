@@ -3,7 +3,7 @@
     "id": "BOA-026",
     "date": "2026-10-01",
     "status": "OPEN",
-    "title": "Earnings Gap Risk Gate — Stop-Loss Blind Spot",
+    "title": "Earnings Gap Risk Gate \u2014 Stop-Loss Blind Spot",
     "question": "Stop-loss -12% is structurally blind to ALL overnight gaps (any sector). Should A10 add a gap risk position cap near known binary events?",
     "type": "standard",
     "required_votes": "3/4",
@@ -13,7 +13,7 @@
     "id": "BOA-027",
     "date": "2026-10-01",
     "status": "OPEN",
-    "title": "SIC Backfill — Data Infrastructure (DE Task)",
+    "title": "SIC Backfill \u2014 Data Infrastructure (DE Task)",
     "question": "Build Polygon SIC backfill script. Populate company_info.sic_code for >80% of universe. Required before BOA-025 Tier 1 mechanical enforcement.",
     "type": "de-task",
     "required_votes": "N/A",
@@ -34,9 +34,9 @@
       "root_cause": "Pharma binary risk (FDA/clinical catalyst) not captured by momentum gates",
       "proposed_options": [
         "Option A: Hard block GICS Biotechnology + Pharmaceuticals from PRISM",
-        "Option B: Soft gate — if implied move > 20% within 30 days, block or cap at 2.5%",
-        "Option C: Revenue quality gate — require product_revenue > 80% of total",
-        "Option D: Catalyst calendar gate — PDUFA dates within 60 days reduce to 2.5%"
+        "Option B: Soft gate \u2014 if implied move > 20% within 30 days, block or cap at 2.5%",
+        "Option C: Revenue quality gate \u2014 require product_revenue > 80% of total",
+        "Option D: Catalyst calendar gate \u2014 PDUFA dates within 60 days reduce to 2.5%"
       ],
       "current_pharma_in_portfolio": [
         "MRNA 8.5%",
@@ -59,7 +59,7 @@
     "id": "BOA-024",
     "date": "2026-06-15",
     "status": "CLOSED",
-    "title": "Regime Factor Redesign — What Should A01 Actually Measure?",
+    "title": "Regime Factor Redesign \u2014 What Should A01 Actually Measure?",
     "question": "A01 currently measures 6 factors (price structure, distribution days, breadth, RS leaders, intermarket, sentiment). BOA-023 showed distribution days have zero predictive value in rising trends (Bulkowski). The core question: what factors SHOULD market regime literally measure? Which current factors should stay, be replaced, or reweighted? Goal: a regime classification system grounded in what empirically predicts forward returns, not inherited assumptions.",
     "type": "regime-critical",
     "required_votes": "4/4",
@@ -67,7 +67,7 @@
       "current_factors": [
         "A: price_structure (QQQ vs 50/200DMA)",
         "B: distribution_days (BOA-023: zero predictive value in rising trends per Bulkowski)",
-        "C: breadth (pct_above_50dma — internally derived threshold)",
+        "C: breadth (pct_above_50dma \u2014 internally derived threshold)",
         "E: rs_leaders_count",
         "F: intermarket (VIX, yield curve)",
         "G: sentiment (VIX level)"
@@ -80,7 +80,7 @@
         "Price trend vs key MAs",
         "Breadth thrust/deterioration (A-D line, NH-NL)",
         "Volume behavior at index level (Wyckoff/Lowry accumulation vs distribution)",
-        "Credit & liquidity (HY spread, yield curve — Druckenmiller)"
+        "Credit & liquidity (HY spread, yield curve \u2014 Druckenmiller)"
       ],
       "not_yet_measured": [
         "A-D line rate of change",
@@ -93,8 +93,8 @@
     "id": "BOA-023",
     "date": "2026-06-15",
     "status": "CLOSED",
-    "title": "Distribution Regime Classification — Threshold Validation",
-    "question": "ระบบ A01 ใช้ pct_above_50dma > 60% และ distribution_days < 4 เป็นเงื่อนไข Markup — logic นี้ make sense มั้ย มาจากไหน calibrated จากข้อมูลจริงหรือเปล่า ควรแก้ยังไง",
+    "title": "Distribution Regime Classification \u2014 Threshold Validation",
+    "question": "\u0e23\u0e30\u0e1a\u0e1a A01 \u0e43\u0e0a\u0e49 pct_above_50dma > 60% \u0e41\u0e25\u0e30 distribution_days < 4 \u0e40\u0e1b\u0e47\u0e19\u0e40\u0e07\u0e37\u0e48\u0e2d\u0e19\u0e44\u0e02 Markup \u2014 logic \u0e19\u0e35\u0e49 make sense \u0e21\u0e31\u0e49\u0e22 \u0e21\u0e32\u0e08\u0e32\u0e01\u0e44\u0e2b\u0e19 calibrated \u0e08\u0e32\u0e01\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e08\u0e23\u0e34\u0e07\u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e1b\u0e25\u0e48\u0e32 \u0e04\u0e27\u0e23\u0e41\u0e01\u0e49\u0e22\u0e31\u0e07\u0e44\u0e07",
     "type": "regime-critical",
     "required_votes": "4/4",
     "result": "CONDITIONAL_APPROVED",
@@ -103,5 +103,22 @@
       "DEC-028",
       "DEC-029"
     ]
+  },
+  {
+    "boa_id": "BOA-028",
+    "title": "FORESIGHT Topping v12 \u2014 Real-Time Distribution Classifier \u2014 Production Certification",
+    "status": "CONDITIONAL_APPROVED",
+    "date_opened": "2026-10-25",
+    "type": "REGIME_CRITICAL",
+    "required_votes": "4/4",
+    "proposer": "CIO",
+    "description": "v12 Real-Time Distribution Classifier is currently active via CIO override (commit 6e16cd06). Signal applies size_modifier x0.85 on DIST days. BoA formal certification required to transition from CIO override to APPROVED production signal. Evidence: ALL 3 forward windows significant (fwd5d p=0.0088, fwd10d p<0.0001, fwd20d p<0.0001, N=29). Streak precision 4/5=80%. Exceeds Bottom signal p-value standard. 1 FA confirmed structural (Fed rate cut event, not filterable from price/breadth data).",
+    "signals_under_review": [
+      "v12_dist_state",
+      "size_modifier_v12"
+    ],
+    "current_wiring": "ACTIVE \u2014 scripts/pre_compute/market_regime.py + foresight_state_tracker.py",
+    "decision_ref": "DEC-032",
+    "date_closed": "2026-10-25"
   }
 ]

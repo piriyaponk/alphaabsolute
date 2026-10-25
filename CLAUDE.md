@@ -861,11 +861,15 @@ Architecture shift: instead of predicting a top (episode-based, N=8), classify E
 - fwd10d: DIST=−3.11% vs NORM=+0.86%, diff=−3.97pp, **p<0.0001 ✅**
 - fwd20d: DIST=−3.97% vs NORM=+1.65%, diff=−5.63pp, **p<0.0001 ✅**
 - 5 sustained streaks (3+ days): 4/5 correct on fwd10d. Curve range: 0.15–0.29.
-- 1 FA: 2026-09-16→23 (curve=0.27, fwd10d=+4.97%) — QQQ rallied, no macro trigger.
+- 1 FA: 2026-09-16→23 (curve=0.27, fwd10d=+4.97%) — Fed FOMC rate cut Sep 17, 2026 triggered QQQ squeeze 704→747 (+6%). uvr lags 15 days; T10Y2Y dipped further as Fed cut short end. Structural limit — no price/breadth filter can prevent Fed-policy-driven FAs. Consistent with v8-v9 OHLCV ceiling (~38%).
+- Quant independent verification (live DB, N=29): fwd10d Cohen's d = −0.99 (large effect). Score 15/20. All windows confirmed.
+- DOUBLE-APPLICATION RULE: CAUTION state (0.75) and DIST state (0.85) do NOT stack. v12 code applies only when state NOT IN (CAUTION, CAUTION_CONFIRM, WAIT). Worst case on CAUTION days: 0.75× only. This is intentional.
 
-Removing inverted-curve days upgraded ALL 3 windows to significant (was only fwd20d). Effect sizes doubled. Market_health.json: `v12_dist_state`, `v12_curve`. foresight_state.json: `v12_dist_active`, `size_modifier_reason="V12_DIST"`. CIO override bypassed BoA review — log as override trade if loss results.
+Removing inverted-curve days upgraded ALL 3 windows to significant (was only fwd20d). Effect sizes doubled. Market_health.json: `v12_dist_state`, `v12_curve`. foresight_state.json: `v12_dist_active`, `size_modifier_reason="V12_DIST"`.
 
-**Do NOT change predictive topping `size_modifier` (v7-v11 episode-based) without BoA approval AND precision ≥ 60% confirmed on real episodes. v12 concurrent overlay is separate — governed by CIO override log.**
+**BOA-028 DEC-032 (2026-10-25) — CONDITIONAL APPROVED 4/4 (regime-critical threshold met).** CIO override ratified by BoA. Full unconditional approval conditions: (1) N≥8 streaks with precision ≥70%; (2) FOMC calendar filter evaluated; (3) 6-month OOS review Apr 2027. See `data/board/decisions.json` DEC-032 and `data/board/action_items.json` BOA-028-A1 through A4.
+
+**Do NOT change predictive topping `size_modifier` (v7-v11 episode-based) without BoA approval AND precision ≥ 60% confirmed on real episodes. v12 concurrent overlay governed by BOA-028 DEC-032 conditions above.**
 
 ---
 
