@@ -10,8 +10,8 @@
 ## Classification Summary
 | State | N days | % of sample |
 |-------|--------|-------------|
-| DIST (2) | 38 | 6.6% |
-| WATCH (1) | 258 | 44.6% |
+| DIST (2) | 29 | 5.0% |
+| WATCH (1) | 267 | 46.2% |
 | NORMAL (0) | 282 | 48.8% |
 
 ## DIST Gate (AND logic)
@@ -23,9 +23,9 @@
 ### DIST vs NORMAL
 | Window | N(DIST) | N(NORM) | Mean DIST | Mean NORM | Diff | p-value | Cohen's d | Verdict |
 |--------|---------|---------|-----------|-----------|------|---------|-----------|---------|
-| fwd5d | 38 | 282 | +0.07% | +0.42% | -0.36pp | 0.5976 | -0.108 | ❌ |
-| fwd10d | 38 | 282 | -0.58% | +0.86% | -1.44pp | 0.1528 | -0.3 | ❌ |
-| fwd20d | 38 | 282 | -1.80% | +1.65% | -3.45pp | 0.0002 | -0.703 | ✅ SIG |
+| fwd5d | 29 | 282 | -1.33% | +0.42% | -1.75pp | 0.0088 | -0.592 | ✅ SIG |
+| fwd10d | 29 | 282 | -3.11% | +0.86% | -3.97pp | 0.0 | -1.046 | ❌ |
+| fwd20d | 29 | 282 | -3.97% | +1.65% | -5.63pp | 0.0 | -1.331 | ❌ |
 
 ## Threshold Sweep (fwd10d, N≥5)
 | Curve≤ | Warn≥ | N(DIST) | Mean DIST | Mean NORM | Diff | p-value |
@@ -52,10 +52,8 @@
 | 0.2 | 0.55 | 12 | +4.54% | +0.67% | +3.88pp | 0.034 ✅|
 
 ## Sustained DIST Streaks (3+ consecutive days)
-Total: 7 streaks
+Total: 5 streaks
 
-- 2024-08-02→2024-08-12 (6d): curve=-0.08 warn=0.64 fwd10d=+5.86%
-- 2024-09-06→2024-09-10 (3d): curve=0.06 warn=0.63 fwd10d=+7.52%
 - 2024-12-17→2024-12-20 (4d): curve=0.15 warn=0.53 fwd10d=-4.77%
 - 2025-02-12→2025-02-14 (3d): curve=0.26 warn=0.58 fwd10d=-5.31%
 - 2025-02-21→2025-03-05 (9d): curve=0.23 warn=0.65 fwd10d=-6.52%

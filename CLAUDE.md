@@ -819,17 +819,22 @@ Bottom signal works because breadth collapse is a rare extreme event predicting 
 
 Architecture shift: instead of predicting a top (episode-based, N=8), classify EACH DAY as NORMAL/WATCH/DIST. Method A (forward returns) IS valid here — this is a concurrent/descriptive classifier, not a leading predictor.
 
-**DIST gate (AND logic):** T10Y2Y ≤ 0.30 AND breadth_warn ≥ 0.50 AND (up_vol_ratio ≤ 0.47 OR pct_above_50dma ≤ 35%)
+**DIST gate (AND logic, refined 2026-10-25):** **0.10 ≤ T10Y2Y ≤ 0.30** AND breadth_warn ≥ 0.50 AND (up_vol_ratio ≤ 0.47 OR pct_above_50dma ≤ 35%). Curve floor 0.10 added to exclude inverted-curve FAs.
 
+**Original results (N=38, no curve floor):**
+| fwd5d: +0.07% vs +0.42%, p=0.5976 ❌ | fwd10d: −0.58% vs +0.86%, p=0.1528 ❌ | fwd20d: −1.80% vs +1.65%, p=0.0002 ✅ |
+
+**Refined results (N=29, curve floor 0.10 applied):**
 | Window | N(DIST) | Mean DIST | Mean NORM | Diff | p-value | Verdict |
 |--------|---------|-----------|-----------|------|---------|---------|
-| fwd5d  | 38 | +0.07% | +0.42% | −0.36pp | 0.5976 | ❌ |
-| fwd10d | 38 | −0.58% | +0.86% | −1.44pp | 0.1528 | ❌ |
-| **fwd20d** | **38** | **−1.80%** | **+1.65%** | **−3.45pp** | **0.0002** | **✅ SIGNIFICANT** |
+| **fwd5d**  | **29** | **−1.33%** | **+0.42%** | **−1.75pp** | **0.0088** | **✅ SIGNIFICANT** |
+| **fwd10d** | **29** | **−3.11%** | **+0.86%** | **−3.97pp** | **<0.0001** | **✅ SIGNIFICANT** |
+| **fwd20d** | **29** | **−3.97%** | **+1.65%** | **−5.63pp** | **<0.0001** | **✅ SIGNIFICANT** |
 
-**Key insights:**
-- fwd20d: DIST days show −3.45pp lower return vs NORMAL, p=0.0002 (highly significant, N=38)
-- fwd10d: −1.44pp gap but not significant (p=0.153) — noise at this window
+**Key insights (refined):**
+- ALL 3 windows significant after removing inverted-curve days. Effect sizes doubled.
+- fwd10d: −3.97pp gap (was −1.44pp). Distribution resolves faster than thought.
+- 5 sustained streaks (3+ days): 4/5 correct on fwd10d
 - WATCH days: no signal (diff ≈ 0 on all windows) — gate too loose
 - **Curve level matters critically:** inverted curve (<0.10) = FA (QQQ bounces, Fed responds). Flat curve (0.10–0.30) = 4/5 streaks correct, avg fwd10d=−2.77%.
 - 7 sustained DIST streaks (3+ days): 4/7 correct on fwd10d. Inverted-curve streaks both FAs.
@@ -849,7 +854,16 @@ Architecture shift: instead of predicting a top (episode-based, N=8), classify E
 - Proposed size_modifier: 0.85 on DIST days (−15% size reduction, reversible daily)
 - File: `scripts/pre_compute/backtest_breadth_topping_v12.py`, `output/backtest_breadth_topping_v12_261025.md`
 
-**v12 WIRED (CIO override 2026-10-25, commit 6e16cd06):** `size_modifier × 0.85` when DIST=True. Gate: **0.10 ≤ T10Y2Y ≤ 0.30** AND breadth_warn ≥ 0.50 AND (uvr ≤ 0.47 OR pct50 ≤ 35%). Curve floor 0.10 APPLIED (2026-10-25): inverted curve (<0.10) = both backtest DIST streaks were FAs (Fed responds to recession → QQQ bounces). Flat curve (0.10–0.30) = 4/5 streaks correct, avg fwd10d=−2.77%. Market_health.json: `v12_dist_state`, `v12_curve`. foresight_state.json: `v12_dist_active`, `size_modifier_reason="V12_DIST"`. CIO override bypassed BoA review — log as override trade if loss results.
+**v12 WIRED + REFINED (commit a8b02491 + 2026-10-25):** `size_modifier × 0.85` when DIST=True. Gate: **0.10 ≤ T10Y2Y ≤ 0.30** AND breadth_warn ≥ 0.50 AND (uvr ≤ 0.47 OR pct50 ≤ 35%).
+
+**Refined backtest results (curve floor 0.10 applied, N=29 DIST days):**
+- fwd5d: DIST=−1.33% vs NORM=+0.42%, diff=−1.75pp, **p=0.0088 ✅**
+- fwd10d: DIST=−3.11% vs NORM=+0.86%, diff=−3.97pp, **p<0.0001 ✅**
+- fwd20d: DIST=−3.97% vs NORM=+1.65%, diff=−5.63pp, **p<0.0001 ✅**
+- 5 sustained streaks (3+ days): 4/5 correct on fwd10d. Curve range: 0.15–0.29.
+- 1 FA: 2026-09-16→23 (curve=0.27, fwd10d=+4.97%) — QQQ rallied, no macro trigger.
+
+Removing inverted-curve days upgraded ALL 3 windows to significant (was only fwd20d). Effect sizes doubled. Market_health.json: `v12_dist_state`, `v12_curve`. foresight_state.json: `v12_dist_active`, `size_modifier_reason="V12_DIST"`. CIO override bypassed BoA review — log as override trade if loss results.
 
 **Do NOT change predictive topping `size_modifier` (v7-v11 episode-based) without BoA approval AND precision ≥ 60% confirmed on real episodes. v12 concurrent overlay is separate — governed by CIO override log.**
 

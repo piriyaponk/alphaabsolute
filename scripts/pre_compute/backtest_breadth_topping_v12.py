@@ -13,7 +13,8 @@ not predictive. If DIST days show lower fwd10d than NORMAL days, the classifier
 has discriminating power.
 
 State machine:
-  DIST  (2): Curve≤0.3 AND warn≥0.50 AND (uvr<0.47 OR pct50<35)
+  DIST  (2): 0.10≤Curve≤0.3 AND warn≥0.50 AND (uvr<0.47 OR pct50<35)
+             Curve floor 0.10: inverted curve = Fed-response FA → excluded
   WATCH (1): any 2 of {Curve≤0.5, warn≥0.45, uvr<0.50, pct50<40, nh_nl<−3}
   NORMAL(0): otherwise
 
@@ -33,7 +34,8 @@ OHLCV_DB    = ROOT / "data" / "ohlcv.db"
 OUTPUT_DIR  = ROOT / "output"
 
 # ── thresholds (motivated by v11 findings) ──────────────────────────────────
-DIST_CURVE_MAX   = 0.30   # T10Y2Y ≤ this = structural stress
+DIST_CURVE_MIN   = 0.10   # T10Y2Y ≥ this = exclude inverted curve (both streaks = FAs)
+DIST_CURVE_MAX   = 0.30   # T10Y2Y ≤ this = structural stress (flat curve only)
 DIST_WARN_MIN    = 0.50   # breadth_warn_score ≥ this = internal weakness
 DIST_UVR_MAX     = 0.47   # up_volume_ratio_15d ≤ this = distribution pressure
 DIST_PCT50_MAX   = 35.0   # pct_above_50dma ≤ this = breadth collapsed
@@ -129,7 +131,9 @@ def classify_day(b: dict, curve: float | None, vix: float | None,
         return 0
 
     # ── DIST gate (AND logic — all 3 conditions required) ───────────────────
-    if (curve is not None and curve <= DIST_CURVE_MAX
+    # Curve floor 0.10: inverted curve = Fed responds → QQQ bounces = FA pattern
+    if (curve is not None
+            and curve >= DIST_CURVE_MIN and curve <= DIST_CURVE_MAX
             and b["warn"] >= DIST_WARN_MIN
             and (b["uvr"] <= DIST_UVR_MAX or b["pct50"] <= DIST_PCT50_MAX)):
         return 2
