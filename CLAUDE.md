@@ -780,6 +780,39 @@ Bottom signal works because breadth collapse is a rare extreme event predicting 
 
 **Do NOT change topping `size_modifier` without BoA approval AND precision ≥ 60% confirmed on real episodes.**
 
+**Backtest v9 — Real Breadth Ceiling (2026-10-23, `backtest_breadth_topping_v9.py`):**
+- Architecture: v8 AND-gate + real breadth data (1,731 tickers, W3 only — breadth_history starts Jun 2024)
+- Best result: **37.5% precision** (N=8, 3 TPs, p=0.8555) — below 60% gate
+- **OHLCV + real breadth ceiling ≈ 38%. Track A (OHLCV + breadth) is EXHAUSTED.**
+- Root cause: FAs vs TPs differ in macro state (yield curve, HY spread), not in breadth or price structure
+- Conclusion: breadth data adds no discriminating power beyond OHLCV alone
+
+**Backtest v10 — Macro Filter Discovery (2026-10-23, `backtest_breadth_topping_v10.py`):**
+- Architecture: v8 AND-gate + FRED macro filters (T10Y2Y yield curve, WarnScore, VIX, HY spread, 10Y yield)
+- **TOPS BUG (discovered in v11):** v10 `_find_tops()` returned 112 individual trading days instead of ~8 distinct events — every day of a sustained decline counted separately. B-ATH metric (8/112) was meaningless. Episode precision was still valid.
+- Best filter found: **T10Y2Y ≤ 0.3** → 80% precision (N=5, p=0.1875) — tops bug inflated result
+- Key insight: FLAT curve (0–0.3) = structural stress. INVERTED = recession fear → Fed responds → bounce. STEEP = risk-on → buyable dip.
+- WarnScore ≥ 0.55: 80% precision (N=5, p=0.1875) — same inflated result
+
+**Backtest v11 — Tops Deduplication Fix (2026-10-23, `backtest_breadth_topping_v11.py`):**
+- **CORRECTED TOPS:** `_find_tops()` now clusters consecutive qualifying days into distinct events with `TOP_SEP_DAYS=30`. 112 raw days → 8 distinct correction events.
+- **Best result confirmed: T10Y2Y ≤ 0.3 = 60.0% precision, N=5, p=0.5000**
+  - 3 TPs: Jan 2025 (tariff start), Feb 2025, Jun 2026 (all flat curve from inversion recovery)
+  - 2 FAs: Jan 2026 (curve=0.28, QQQ kept going), Oct 2026 (curve=0.33, borderline)
+- WarnScore ≥ 0.55: dropped to 40% precision after tops fix — unreliable
+- **At precision gate (≥60%) but data-insufficient: N=5 << N≥10 required, p=0.5000 >> p<0.05**
+- No further signal extraction possible from current data. OHLCV+breadth ceiling confirmed ~38%.
+- **Track B: accumulate live episodes. Est. 5–7 more Curve≤0.3 episodes needed → Feb–Apr 2027**
+- Status: DEFERRED. Check monthly whether N≥10 Curve≤0.3 episodes have accumulated.
+- Backtest files: `scripts/pre_compute/backtest_breadth_topping_v{9,10,11}.py`, `output/backtest_breadth_topping_v{10,11}_261023.md`
+
+**Updated activation path (post-v11):**
+- Phase 2 trigger: T10Y2Y ≤ 0.3 precision ≥ 60% AND **N≥10** AND **p<0.05** AND BoA review
+- N≥10 alone is NOT sufficient — both N≥10 AND p<0.05 AND precision≥60% required simultaneously
+- Wiring UNCHANGED: size_modifier=1.0 (log-only). No changes until activation path met.
+
+**Do NOT change topping `size_modifier` without BoA approval AND precision ≥ 60% confirmed on real episodes.**
+
 ---
 
 ## Model Portfolio + Backtesting
@@ -1257,6 +1290,23 @@ CIO พูดว่า "skip skill, answer directly" → override ได้ 1 re
 | **Paperclip** | GitHub: getpaperclipai/paperclip | agent orchestration, multi-agent workflow design, agent hiring/governance. Install: `npx tomevault install paperclipai/paperclip` |
 | **PPT Master** | GitHub: hugohe3/ppt-master | monthly performance deck, investor report, BoA presentation. Install: `npx skills add https://github.com/wentorai/research-claw --skill ppt-master` |
 | **VoiceMode** | GitHub: mbailey/voicemode | voice briefings, morning brief delivery by voice, `/voicemode:converse`. Install: `claude mcp add voice-mode -- uvx voice-mode` |
+| **skill-creator** | Anthropic (✅ enabled) | Create/improve/benchmark skills: use when building new AlphaAbsolute agent skills, optimizing skill descriptions, or running evals. Invoke `/skill-creator`. |
+| **pptx** | Anthropic (✅ enabled) | PowerPoint output: BoA presentation, investor deck, performance report as downloadable .pptx. Prefer over PPT Master for quick single-deck output. Invoke `/pptx`. |
+| **xlsx** | Anthropic (✅ enabled) | Excel output: trade log, screening results, backtest data, portfolio state as downloadable .xlsx. Invoke `/xlsx`. |
+| **marketing skill** | coreyhaines31 (install needed) | Marketing strategy + copywriting: campaign planning, positioning, copy creation. Use for AlphaAbsolute investor materials and firm marketing. Install: `/plugin marketplace add coreyhaines31/marketing-skills` |
+| **content strategist** | alirezarezvani (install needed) | Content strategy: editorial calendar, social copy, newsletter structure. Use for Alpha Pulse content distribution. Install: `/plugin marketplace add alirezarezvani/content-strategist` |
+| **browser-use** | browser-use (install needed) | Browser automation: web scraping, visual AI agents, automated data collection. Use for video research or data tasks requiring browser control. Install: `/plugin marketplace add browser-use/browser-use` |
+| **Hyperframes** | heygen-com (install needed) | AI avatar video generation: short-form video briefs, investor explainers via HeyGen. Use for Alpha Pulse video delivery. Install: `/plugin marketplace add heygen-com/hyperframes` |
+| **superpowers** | obra (install needed) | Extended Claude capabilities — advanced reasoning tools, enhanced agent behaviors. Use for complex multi-step research tasks. Install: `/plugin marketplace add obra/superpowers` |
+| **ponytail** | DietrichGebert (install needed) | Code documentation + diagramming. Use for generating architecture docs and visual flow from existing code. Install: `/plugin marketplace add DietrichGebert/ponytail` |
+| **ui-ux-pro-max** | nextlevelbuilder (install needed) | Advanced UI/UX design system — components, accessibility, responsive layouts. Use for Alpha Pulse dashboard and investor-facing UI. Install: `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` |
+| **gstack** | garrytan (install needed) | Full-stack development accelerator — project scaffolding, stack decisions, architecture patterns. Use when building new AlphaAbsolute web tooling. Install: `/plugin marketplace add garrytan/gstack` |
+| **caveman** | JuliusBrussee (install needed) | Simplified communication mode — converts complex analysis to plain language. Use for CIO summaries and investor-ready explanations. Install: `/plugin marketplace add JuliusBrussee/caveman` |
+| **agent-skills** | addyosmani (install needed) | Agent task orchestration — structured multi-agent workflows, task decomposition, output verification. Use for complex research pipelines. Install: `/plugin marketplace add addyosmani/agent-skills` |
+| **claude-mem** | thedotmack (install needed) | Extended memory management — persistent context across sessions, structured recall. Use as supplement to AlphaAbsolute memory/ system. Install: `/plugin marketplace add thedotmack/claude-mem` |
+| **humanizer** | blader (install needed) | Converts technical output to human-readable prose. Use for Alpha Pulse Daily Thai narrative and investor communications. Install: `/plugin marketplace add blader/humanizer` |
+| **notebooklm-skill** | PleasePrompto (install needed) | NotebookLM integration — source-grounded research synthesis. Use for deep-dive research on new themes or macro topics. Install: `/plugin marketplace add PleasePrompto/notebooklm-skill` |
+| **frontend-design** | Anthropic (claude.com plugin) | Frontend design system — UI components, design tokens, layout patterns. Use for AlphaAbsolute web dashboard. Install: visit claude.com/plugins/frontend-design |
 
 ---
 
