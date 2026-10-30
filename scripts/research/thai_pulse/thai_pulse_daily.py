@@ -124,11 +124,15 @@ def _compute_rs_from_ohlcv(tickers: list, as_of_date: str) -> dict:
 
 
 def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
-    """Compute multi-window RS (1W/4W/3M) for FULL universe and return momentum fields.
+    """Compute multi-window RS (1W/4W/3M) + relative drawdown vs SET for FULL universe.
 
-    Returns {ticker: {rs_1w, rs_4w, rs_3m, accel_1w_4w, accel_4w_3m}}
-    accel_1w_4w > 0 means 1-week RS is higher than 4-week RS → accelerating short-term.
-    accel_4w_3m > 0 means 4-week RS is higher than 3-month RS → trend improving.
+    Returns {ticker: {rs_1w, rs_4w, rs_3m, accel_1w_4w, accel_4w_3m,
+                       dd_1m_pct, dd_3m_pct, dd_ratio_1m, dd_ratio_3m}}
+
+    dd_ratio = stock_max_drawdown / SET_max_drawdown (same window).
+    ratio < 1.0 = stock pulled back LESS than SET (outperforming on downside).
+    ratio > 2.5 = stock pulled back more than 2.5× SET → excluded from MSG 3.
+    SET drawdown floor: 0.5% to prevent division instability on flat markets.
     """
     if not _OHLCV_DB.exists():
         return {}
@@ -140,14 +144,40 @@ def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
             "WHERE date <= ? AND close > 0 ORDER BY ticker, date",
             (as_of_date,),
         ).fetchall()
+        idx_rows = conn.execute(
+            "SELECT date, close FROM set_index_history WHERE date <= ? ORDER BY date",
+            (as_of_date,),
+        ).fetchall()
         conn.close()
         if not rows:
             return {}
+
         df = pd.DataFrame(rows, columns=["ticker", "date", "close"])
         df["date"] = pd.to_datetime(df["date"])
 
+        # SET index drawdown reference
+        _DD_FLOOR = 0.005  # 0.5% floor
+        def _max_dd(series: pd.Series, n: int):
+            s = series.dropna().iloc[-n:]
+            if len(s) < n // 2:
+                return None
+            peak = s.expanding().max()
+            return float(((s - peak) / peak).min())
+
+        set_dd_1m = set_dd_3m = None
+        if idx_rows:
+            idx_s = pd.Series(
+                [r[1] for r in idx_rows],
+                index=pd.to_datetime([r[0] for r in idx_rows]),
+            ).sort_index()
+            set_dd_1m = _max_dd(idx_s, 21)
+            set_dd_3m = _max_dd(idx_s, 63)
+        set_dd_1m_f = min(set_dd_1m, -_DD_FLOOR) if set_dd_1m else -_DD_FLOOR
+        set_dd_3m_f = min(set_dd_3m, -_DD_FLOOR) if set_dd_3m else -_DD_FLOOR
+
         WINDOWS = {"1w": 5, "4w": 21, "3m": 63}
         rets: dict = {}
+        dds: dict = {}
         for tkr, grp in df.groupby("ticker"):
             grp = grp.sort_values("date")
             n = len(grp)
@@ -159,6 +189,9 @@ def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
                 lb = grp.iloc[max(0, n - days)]["close"]
                 r[name] = (latest / lb - 1) * 100 if lb > 0 else 0.0
             rets[tkr] = r
+            dd1 = _max_dd(grp["close"], 21)
+            dd3 = _max_dd(grp["close"], 63)
+            dds[tkr] = (dd1, dd3)
 
         if not rets:
             return {}
@@ -176,14 +209,22 @@ def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
 
         result = {}
         for t in rets:
+            dd1, dd3 = dds.get(t, (None, None))
+            ratio_1m = round((dd1 / set_dd_1m_f), 2) if dd1 is not None else None
+            ratio_3m = round((dd3 / set_dd_3m_f), 2) if dd3 is not None else None
             result[t] = {
-                "rs_1w":       rs1w.get(t, 0.0),
-                "rs_4w":       rs4w.get(t, 0.0),
-                "rs_3m":       rs3m.get(t, 0.0),
-                "accel_1w_4w": round(rs1w.get(t, 0.0) - rs4w.get(t, 0.0), 1),
-                "accel_4w_3m": round(rs4w.get(t, 0.0) - rs3m.get(t, 0.0), 1),
+                "rs_1w":        rs1w.get(t, 0.0),
+                "rs_4w":        rs4w.get(t, 0.0),
+                "rs_3m":        rs3m.get(t, 0.0),
+                "accel_1w_4w":  round(rs1w.get(t, 0.0) - rs4w.get(t, 0.0), 1),
+                "accel_4w_3m":  round(rs4w.get(t, 0.0) - rs3m.get(t, 0.0), 1),
+                "dd_1m_pct":    round(dd1 * 100, 2) if dd1 is not None else None,
+                "dd_3m_pct":    round(dd3 * 100, 2) if dd3 is not None else None,
+                "dd_ratio_1m":  ratio_1m,
+                "dd_ratio_3m":  ratio_3m,
             }
-        print(f"[rs_momentum] Computed multi-window RS for {len(result)} tickers")
+        print(f"[rs_momentum] Computed multi-window RS+DD for {len(result)} tickers "
+              f"(SET ref: 1M={set_dd_1m_f*100:.2f}%, 3M={set_dd_3m_f*100:.2f}%)")
         return result
     except Exception as e:
         print(f"[rs_momentum] Failed: {e}")
@@ -893,39 +934,57 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
         def _in_set100(t: str) -> bool:
             return (not _set100) or (t in _set100)  # fallback: show all if no membership data
 
+        def _dd_ok(d: dict) -> bool:
+            """True if both 1M and 3M drawdown ratio vs SET ≤ 2.5 (or data missing)."""
+            r1 = d.get("dd_ratio_1m")
+            r3 = d.get("dd_ratio_3m")
+            if r1 is None or r3 is None:
+                return True  # no data → don't exclude
+            return r1 <= 2.5 and r3 <= 2.5
+
+        def _dd_str(d: dict) -> str:
+            r3 = d.get("dd_ratio_3m")
+            if r3 is None:
+                return ""
+            return f"  dd={r3:.1f}x"
+
         # Early Reversal: rs_3m < 50 (was weak) but accel_1w_4w > 20 (picking up fast)
+        # + dd_ratio ≤ 2.5 (not falling harder than SET)
         early_rev = [
             (t, d) for t, d in rs_momentum_map.items()
-            if _in_set100(t) and d["accel_1w_4w"] > 20 and d["accel_4w_3m"] > 10
+            if _in_set100(t) and _dd_ok(d)
+            and d["accel_1w_4w"] > 20 and d["accel_4w_3m"] > 10
             and d["rs_3m"] < 50 and d["rs_1w"] > 35
         ]
         early_rev.sort(key=lambda x: -x[1]["accel_1w_4w"])
 
         # Strong leaders still accelerating: rs_1w > 70 and accel_1w_4w > 10
+        # + dd_ratio ≤ 2.5
         strong_accel = [
             (t, d) for t, d in rs_momentum_map.items()
-            if _in_set100(t) and d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
+            if _in_set100(t) and _dd_ok(d)
+            and d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
         ]
-        strong_accel.sort(key=lambda x: -x[1]["rs_1w"])
+        strong_accel.sort(key=lambda x: x[1].get("dd_ratio_3m") or 99)
 
         msg3_lines = [
             f"<b>[TH] RS Momentum | {date_str}</b>",
-            "<i>SET100 only | accel = RS_1W − RS_4W (>0 = accelerating)</i>",
+            "<i>SET100 | accel=RS1W−RS4W | dd=drawdown÷SET (≤2.5x pass)</i>",
         ]
 
         if early_rev:
-            msg3_lines += ["", "📈 <b>Early Reversal</b> (rs_3m&lt;50, accel↑)"]
+            msg3_lines += ["", "📈 <b>Early Reversal</b> (rs_3m&lt;50, accel↑, dd≤2.5x)"]
             for t, d in early_rev[:6]:
                 p = price_map.get(t)
                 p_str = f"฿{p:.2f} " if p and p > 0 else ""
                 msg3_lines.append(
                     f"  {t}  {p_str}"
                     f"1W={d['rs_1w']:.0f}% 4W={d['rs_4w']:.0f}% 3M={d['rs_3m']:.0f}%"
-                    f"  accel=+{d['accel_1w_4w']:.0f}"
+                    f"  accel=+{d['accel_1w_4w']:.0f}{_dd_str(d)}"
                 )
 
         if strong_accel:
-            msg3_lines += ["", "🔥 <b>Leaders + Accelerating</b> (rs_1w&gt;70)"]
+            msg3_lines += ["", "🔥 <b>Leaders Accelerating</b> (rs_1w&gt;70, dd≤2.5x, best dd first)"]
             for t, d in strong_accel[:6]:
                 p = price_map.get(t)
                 p_str = f"฿{p:.2f} " if p and p > 0 else ""
@@ -933,7 +992,7 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
                 msg3_lines.append(
                     f"  {t}  {p_str}"
                     f"1W={d['rs_1w']:.0f}% 4W={d['rs_4w']:.0f}% 3M={d['rs_3m']:.0f}%"
-                    f"  accel={sign}{d['accel_1w_4w']:.0f}"
+                    f"  accel={sign}{d['accel_1w_4w']:.0f}{_dd_str(d)}"
                 )
 
         if early_rev or strong_accel:
