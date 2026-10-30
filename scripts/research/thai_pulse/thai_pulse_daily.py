@@ -123,6 +123,73 @@ def _compute_rs_from_ohlcv(tickers: list, as_of_date: str) -> dict:
 
 
 
+def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
+    """Compute multi-window RS (1W/4W/3M) for FULL universe and return momentum fields.
+
+    Returns {ticker: {rs_1w, rs_4w, rs_3m, accel_1w_4w, accel_4w_3m}}
+    accel_1w_4w > 0 means 1-week RS is higher than 4-week RS → accelerating short-term.
+    accel_4w_3m > 0 means 4-week RS is higher than 3-month RS → trend improving.
+    """
+    if not _OHLCV_DB.exists():
+        return {}
+    try:
+        import scipy.stats as _stats
+        conn = sqlite3.connect(str(_OHLCV_DB))
+        rows = conn.execute(
+            "SELECT ticker, date, close FROM thai_ohlcv "
+            "WHERE date <= ? AND close > 0 ORDER BY ticker, date",
+            (as_of_date,),
+        ).fetchall()
+        conn.close()
+        if not rows:
+            return {}
+        df = pd.DataFrame(rows, columns=["ticker", "date", "close"])
+        df["date"] = pd.to_datetime(df["date"])
+
+        WINDOWS = {"1w": 5, "4w": 21, "3m": 63}
+        rets: dict = {}
+        for tkr, grp in df.groupby("ticker"):
+            grp = grp.sort_values("date")
+            n = len(grp)
+            if n < 30:
+                continue
+            latest = grp["close"].iloc[-1]
+            r: dict = {}
+            for name, days in WINDOWS.items():
+                lb = grp.iloc[max(0, n - days)]["close"]
+                r[name] = (latest / lb - 1) * 100 if lb > 0 else 0.0
+            rets[tkr] = r
+
+        if not rets:
+            return {}
+
+        def _pct(window: str) -> dict:
+            tks = list(rets.keys())
+            vals = [rets[t][window] for t in tks]
+            ranks = _stats.rankdata(vals)
+            n = len(vals)
+            return {t: round(float(r / n * 100), 1) for t, r in zip(tks, ranks)}
+
+        rs1w = _pct("1w")
+        rs4w = _pct("4w")
+        rs3m = _pct("3m")
+
+        result = {}
+        for t in rets:
+            result[t] = {
+                "rs_1w":       rs1w.get(t, 0.0),
+                "rs_4w":       rs4w.get(t, 0.0),
+                "rs_3m":       rs3m.get(t, 0.0),
+                "accel_1w_4w": round(rs1w.get(t, 0.0) - rs4w.get(t, 0.0), 1),
+                "accel_4w_3m": round(rs4w.get(t, 0.0) - rs3m.get(t, 0.0), 1),
+            }
+        print(f"[rs_momentum] Computed multi-window RS for {len(result)} tickers")
+        return result
+    except Exception as e:
+        print(f"[rs_momentum] Failed: {e}")
+        return {}
+
+
 def _load_prices_from_ohlcv(tickers: list, as_of_date: str) -> dict:
     """Load latest close price from thai_ohlcv.db for each ticker.
     Returns {ticker: close_price} — only populated tickers returned.
@@ -455,6 +522,9 @@ def run_screen(quality_sigs: list[dict], target_date: str | None = None) -> dict
         rs = data["rs_map"].get(tkr, 0)
         print(f"  {tkr}: {sc['breadth']}/{data['n_quality_families']} ({sc['breadth_pct']:.1f}%)  avg_h5={sc['avg_h5']:.1f}%  RS={rs:.0f}")
 
+    # RS momentum: 1W / 4W / 3M percentiles + acceleration (additive — does not affect existing rs_map)
+    rs_momentum_map = _compute_rs_momentum_from_ohlcv(str(data["price_date"]))
+
     return {
         "date":                   str(data["price_date"]),
         "n_quality":              data["n_quality_families"],
@@ -462,6 +532,7 @@ def run_screen(quality_sigs: list[dict], target_date: str | None = None) -> dict
         "ticker_hits":            ticker_hits,
         "pulse_scores":           pulse_scores,
         "rs_map":                 data["rs_map"],
+        "rs_momentum_map":        rs_momentum_map,
         "price_map":              data.get("price_map", {}),
         "schema_drift_pct":       data["schema_drift_pct"],
         "universe_coverage_pct":  data["universe_coverage_pct"],
@@ -645,6 +716,61 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
         line2 = f"   {price_str}  RS={rs:.0f}%  h5={h5_str}%{sig_str}"
         return f"{line1}\n{line2}"
 
+    # FORESIGHT CAUTION alert (US market signal relevant for TH DRs and overnight read)
+    foresight_msg = None
+    try:
+        mh = json.loads((ROOT / "data" / "regime" / "market_health.json").read_text(encoding="utf-8"))
+        if mh.get("foresight_caution"):
+            days   = mh.get("foresight_days_below_ma20", 0)
+            mod    = mh.get("foresight_size_modifier", 0.75)
+            regime = mh.get("regime", "")
+            regime_note = f" | {regime}" if regime else ""
+            # caution_score from foresight_state.json
+            score = 0.0
+            try:
+                fs = json.loads((ROOT / "data" / "regime" / "foresight_state.json").read_text(encoding="utf-8"))
+                score = float(fs.get("caution_score", 0))
+            except Exception:
+                pass
+            score_note = f" | severity={score:.0f}/100" if score > 0 else ""
+            foresight_msg = "\n".join([
+                f"⚠️ <b>FORESIGHT CAUTION</b> — QQQ Day {days}/10{regime_note}",
+                f"→ US new entries: {mod*100:.0f}% size today{score_note}",
+                "→ Signal: v6 ACTIVATE (T1=0.0, cond_edge=+30pp)",
+            ])
+        else:
+            # RECOVERY or RECOVERY_WATCH state
+            try:
+                fs = json.loads((ROOT / "data" / "regime" / "foresight_state.json").read_text(encoding="utf-8"))
+                fs_state = fs.get("state", "NORMAL")
+                import datetime as _dt
+                _today_str = _dt.date.today().isoformat()
+                recov_event = bool(fs.get("recovery_event_today", False)) and (fs.get("recovery_event_date", "") == _today_str)
+                recov_n     = int(fs.get("recovery_count", 0))
+                if recov_event:
+                    bot_n = 0
+                    try:
+                        bot = json.loads((ROOT / "data" / "regime" / "foresight_bottom_events.json").read_text(encoding="utf-8"))
+                        bot_n = int(bot.get("aggregate", {}).get("n_recovery_events", 0))
+                    except Exception:
+                        pass
+                    act = "ACTIVE" if bot_n >= 10 else f"HYPOTHESIS N={bot_n}/10"
+                    foresight_msg = "\n".join([
+                        "🟢 <b>FORESIGHT RECOVERY</b> — US breadth all-clear",
+                        "→ CAUTION episode ended | size restored to 100%",
+                        f"→ Bottom signal: {act} (N<10 = no size bonus)",
+                    ])
+                elif fs_state == "RECOVERY_WATCH":
+                    foresight_msg = "\n".join([
+                        "🟡 <b>FORESIGHT RECOVERY_WATCH</b> — confirming all-clear",
+                        "→ breadth_warn dropped | 1-day confirmation pending",
+                        "→ Still 75% size until confirmed",
+                    ])
+            except Exception:
+                pass
+    except Exception:
+        pass
+
     # MSG 1 \u2014 Header + grouped Focus List
     msg1_lines = [
         f"<b>[TH] PULSE-TH Daily | {date_str}</b>",
@@ -757,7 +883,63 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
     if not top5:
         msg2_lines.append("No tickers fired any quality signal today.")
     msg2 = "\n".join(msg2_lines)
-    return [msg1, msg2]
+    # MSG 3 — RS Momentum Acceleration (1W vs 4W vs 3M)
+    rs_momentum_map = result.get("rs_momentum_map", {})
+    msg3 = None
+    if rs_momentum_map:
+        # Early Reversal: rs_3m < 50 (was weak) but accel_1w_4w > 20 (picking up fast)
+        early_rev = [
+            (t, d) for t, d in rs_momentum_map.items()
+            if d["accel_1w_4w"] > 20 and d["accel_4w_3m"] > 10
+            and d["rs_3m"] < 50 and d["rs_1w"] > 35
+        ]
+        early_rev.sort(key=lambda x: -x[1]["accel_1w_4w"])
+
+        # Strong leaders still accelerating: rs_1w > 70 and accel_1w_4w > 10
+        strong_accel = [
+            (t, d) for t, d in rs_momentum_map.items()
+            if d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
+        ]
+        strong_accel.sort(key=lambda x: -x[1]["rs_1w"])
+
+        msg3_lines = [
+            f"<b>[TH] RS Momentum | {date_str}</b>",
+            "<i>accel = RS_1W − RS_4W (>0 = accelerating)</i>",
+        ]
+
+        if early_rev:
+            msg3_lines += ["", "📈 <b>Early Reversal</b> (rs_3m&lt;50, accel↑)"]
+            for t, d in early_rev[:6]:
+                p = price_map.get(t)
+                p_str = f"฿{p:.2f} " if p and p > 0 else ""
+                msg3_lines.append(
+                    f"  {t}  {p_str}"
+                    f"1W={d['rs_1w']:.0f}% 4W={d['rs_4w']:.0f}% 3M={d['rs_3m']:.0f}%"
+                    f"  accel=+{d['accel_1w_4w']:.0f}"
+                )
+
+        if strong_accel:
+            msg3_lines += ["", "🔥 <b>Leaders + Accelerating</b> (rs_1w&gt;70)"]
+            for t, d in strong_accel[:6]:
+                p = price_map.get(t)
+                p_str = f"฿{p:.2f} " if p and p > 0 else ""
+                sign = "+" if d["accel_1w_4w"] >= 0 else ""
+                msg3_lines.append(
+                    f"  {t}  {p_str}"
+                    f"1W={d['rs_1w']:.0f}% 4W={d['rs_4w']:.0f}% 3M={d['rs_3m']:.0f}%"
+                    f"  accel={sign}{d['accel_1w_4w']:.0f}"
+                )
+
+        if early_rev or strong_accel:
+            msg3 = "\n".join(msg3_lines)
+
+    # Prepend foresight CAUTION alert as first message when active
+    out = [msg1, msg2]
+    if msg3:
+        out.append(msg3)
+    if foresight_msg:
+        out = [foresight_msg] + out
+    return out
 
 
 
@@ -825,6 +1007,12 @@ def main():
         out["pulse_scores"] = {k: {kk: float(vv) if hasattr(vv, 'item') else vv
                                     for kk, vv in v.items()}
                                 for k, v in result["pulse_scores"].items()}
+        # rs_momentum_map: convert numpy types if any
+        out["rs_momentum_map"] = {
+            k: {kk: round(float(vv), 1) if hasattr(vv, 'item') else vv
+                for kk, vv in v.items()}
+            for k, v in result.get("rs_momentum_map", {}).items()
+        }
         json.dump(out, f, indent=2, default=str)
     print(f"\nSaved → {OUT_PATH}")
 
