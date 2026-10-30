@@ -161,6 +161,44 @@ STEPS: list[dict] = [
         "modes":    ["premarket"],
     },
     {
+        "id":       "foresight_state",
+        "layer":    "0-Foundation",
+        "name":     "FORESIGHT State Tracker",
+        "module":   "scripts.pre_compute.foresight_state_tracker",
+        "func":     "run",
+        "output":   "data/regime/foresight_state.json",
+        "desc":     "FORESIGHT caution state machine + 1-day confirmation buffer (v6 ACTIVATE)",
+        "critical": False,
+        "modes":    ["premarket"],
+        "depends_on": ["market_regime"],
+    },
+    {
+        "id":       "foresight_episodes",
+        "layer":    "0-Foundation",
+        "name":     "FORESIGHT Episode Analyzer",
+        "module":   "scripts.pre_compute.foresight_episode_analyzer",
+        "func":     "run",
+        "output":   "data/regime/foresight_episodes.json",
+        "desc":     "Reconstruct CAUTION episodes from timing_records.csv — hit rates + outcomes",
+        "critical": False,
+        "modes":    ["premarket"],
+        "day_filter": [0, 1, 2, 3, 4],
+        "depends_on": ["foresight_state"],
+    },
+    {
+        "id":       "foresight_bottom",
+        "layer":    "0-Foundation",
+        "name":     "FORESIGHT Bottom Analyzer",
+        "module":   "scripts.pre_compute.foresight_bottom_analyzer",
+        "func":     "run",
+        "output":   "data/regime/foresight_bottom_events.json",
+        "desc":     "Reconstruct RECOVERY events from timing_records.csv — bottoming signal N tracker",
+        "critical": False,
+        "modes":    ["premarket"],
+        "day_filter": [0, 1, 2, 3, 4],
+        "depends_on": ["foresight_episodes"],
+    },
+    {
         "id":       "fundamentals_fetch",
         "layer":    "1-RS",
         "name":     "Fundamentals Fetch (incremental)",
@@ -240,6 +278,73 @@ STEPS: list[dict] = [
         "desc":     "Daily RS diff — climbers and droppers",
         "critical": False,
         "modes":    ["premarket"],
+    },
+
+    # ── Layer 2: Curation ──────────────────────────────────────────────────
+    {
+        "id":         "a06",
+        "layer":      "2-Curation",
+        "name":       "Leadership Curator (Trend Template Screen)",
+        "module":     "scripts.pre_compute.trend_template_screener",
+        "func":       "run",
+        "output":     "data/leadership/top30_watchlist.json",
+        "desc":       "5-gate Minervini SEPA screen -> top30 watchlist + top10 active",
+        "critical":   False,
+        "modes":      ["premarket"],
+        "depends_on": ["a03"],
+    },
+
+    {
+        "id":         "a07",
+        "layer":      "2-Curation",
+        "name":       "Monster Scout (Early-Stage Breakout)",
+        "module":     "scripts.pre_compute.monster_scout",
+        "func":       "run",
+        "output":     "data/bigshot/candidates.json",
+        "desc":       "Theme-driven 63d-high breakout candidates (max 5)",
+        "critical":   False,
+        "modes":      ["premarket"],
+        "depends_on": ["a03"],
+    },
+
+    # ── Layer 3: Execution ─────────────────────────────────────────────────
+    {
+        "id":         "a08",
+        "layer":      "3-Execution",
+        "name":       "Setup Scanner (Entry/Stop/RR)",
+        "module":     "scripts.pre_compute.setup_scanner",
+        "func":       "run",
+        "output":     "data/setups/setups_today.json",
+        "desc":       "8 setup types, grade A/B/C, entry/stop/target/RR for watchlist + bigshot",
+        "critical":   False,
+        "modes":      ["premarket"],
+        "depends_on": ["a06", "a07"],
+    },
+
+    # ── Layer 4: Output ────────────────────────────────────────────────────
+    {
+        "id":         "a11",
+        "layer":      "4-Output",
+        "name":       "Report Writer (Daily Brief + Telegram)",
+        "module":     "scripts.output.report_writer",
+        "func":       "run",
+        "output":     "output/daily_brief_YYMMDD.md",
+        "desc":       "Synthesise all pipeline outputs -> daily brief + Telegram push",
+        "critical":   False,
+        "modes":      ["premarket"],
+        "depends_on": ["a08"],
+    },
+    {
+        "id":         "alpha_screen",
+        "layer":      "4-Output",
+        "name":       "Alpha Screen Daily (US/Thai/DR Top 15)",
+        "module":     "scripts.research.alpha_screen_daily",
+        "func":       "run",
+        "output":     "data/research/alpha_screen_today.json",
+        "desc":       "Separate RS+signal screen -- top 15 US, Thai, DR via Telegram",
+        "critical":   False,
+        "modes":      ["premarket"],
+        "depends_on": ["a08"],
     },
 
     {
@@ -472,6 +577,19 @@ STEPS: list[dict] = [
         "day_filter":  [0, 1, 2, 3, 4],  # Mon-Fri
         "depends_on":  ["thai_pulse_daily"],
     },
+    {
+        "id":       "build_timing_tables",
+        "layer":    "0-Foundation",
+        "name":     "FORESIGHT Timing Table Builder",
+        "module":   "scripts.pre_compute.build_timing_tables",
+        "func":     "run",
+        "output":   "data/regime/timing_tables.json",
+        "desc":     "Rebuild FORESIGHT probability tables from ohlcv.db — monthly (Sunday only)",
+        "critical": False,
+        "modes":    ["premarket"],
+        "day_filter": [6],
+        "depends_on": ["ohlcv_update"],
+    },
 ]
 
 
@@ -526,7 +644,10 @@ def _resolve_output(step: dict) -> Path | None:
     """Return the output path — handle both files and directories. None = no output file."""
     if not step.get("output"):
         return None
-    p = BASE_DIR / step["output"]
+    out = step["output"]
+    if "YYMMDD" in out:
+        out = out.replace("YYMMDD", date.today().strftime("%y%m%d"))
+    p = BASE_DIR / out
     return p
 
 
@@ -685,6 +806,9 @@ _REQUIRED_DIRS = [
     "data/runner_logs", "data/health", "data/quality",
     "data/paper_trading", "data/ohlcv_cache",
     "data/research", "data/research/thai_pulse", "data/research/pulse_us", "data/research/dr",
+    "data/leadership",   # A06 Leadership Curator output
+    "data/bigshot",      # A07 Monster Scout output
+    "data/setups",       # A08 Setup Scanner output
     "output",
 ]
 
