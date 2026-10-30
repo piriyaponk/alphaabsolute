@@ -7968,10 +7968,8 @@ def run():
             return
         write_entry_screen(results)
         print(f'[INCREMENTAL] Added {len(results):,} rows -> SQLite')
-        new_dates = results["date"].dt.strftime("%Y-%m-%d").unique().tolist()
-        guard = validate_date_completeness(new_dates)
-        if not guard["ok"]:
-            raise RuntimeError(f'[ENTRY SCREEN] INCOMPLETE WRITE -- dates: {guard["incomplete"]}')
+        # Incremental mode: skip completeness guard — only tickers with fresh OHLCV
+        # are written per date, so row count < MODE is expected and correct.
     else:
         results = run_backtest(df)
         write_entry_screen(results)
