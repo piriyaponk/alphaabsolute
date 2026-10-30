@@ -883,14 +883,20 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
     if not top5:
         msg2_lines.append("No tickers fired any quality signal today.")
     msg2 = "\n".join(msg2_lines)
-    # MSG 3 — RS Momentum Acceleration (1W vs 4W vs 3M)
+    # MSG 3 — RS Momentum Acceleration (1W vs 4W vs 3M) — SET100 only
     rs_momentum_map = result.get("rs_momentum_map", {})
     msg3 = None
     if rs_momentum_map:
+        # Filter to SET100 universe (SET50 ⊂ SET100 ⊂ full universe)
+        _mbr = _load_index_membership()
+        _set100 = _mbr.get("SET50", set()) | _mbr.get("SET100", set())
+        def _in_set100(t: str) -> bool:
+            return (not _set100) or (t in _set100)  # fallback: show all if no membership data
+
         # Early Reversal: rs_3m < 50 (was weak) but accel_1w_4w > 20 (picking up fast)
         early_rev = [
             (t, d) for t, d in rs_momentum_map.items()
-            if d["accel_1w_4w"] > 20 and d["accel_4w_3m"] > 10
+            if _in_set100(t) and d["accel_1w_4w"] > 20 and d["accel_4w_3m"] > 10
             and d["rs_3m"] < 50 and d["rs_1w"] > 35
         ]
         early_rev.sort(key=lambda x: -x[1]["accel_1w_4w"])
@@ -898,13 +904,13 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
         # Strong leaders still accelerating: rs_1w > 70 and accel_1w_4w > 10
         strong_accel = [
             (t, d) for t, d in rs_momentum_map.items()
-            if d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
+            if _in_set100(t) and d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
         ]
         strong_accel.sort(key=lambda x: -x[1]["rs_1w"])
 
         msg3_lines = [
             f"<b>[TH] RS Momentum | {date_str}</b>",
-            "<i>accel = RS_1W − RS_4W (>0 = accelerating)</i>",
+            "<i>SET100 only | accel = RS_1W − RS_4W (>0 = accelerating)</i>",
         ]
 
         if early_rev:
