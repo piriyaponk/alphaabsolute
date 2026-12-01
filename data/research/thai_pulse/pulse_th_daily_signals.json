@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "n_quality": 42,
   "n_quality_signals": 83,
   "ticker_hits": {},
@@ -16,12 +16,11 @@
     "COM7.BK": 0.0,
     "CPALL.BK": 0.0,
     "CPN.BK": 0.0,
-    "EGCO.BK": 0.0,
     "HANA.BK": 0.0,
     "KBANK.BK": 0.0,
     "KCE.BK": 0.0,
     "KTB.BK": 0.0,
-    "MEGA.BK": 0.0,
+    "MINT.BK": 0.0,
     "OSP.BK": 0.0,
     "PLANB.BK": 0.0,
     "PR9.BK": 0.0,
@@ -29,6 +28,7 @@
     "SCB.BK": 0.0,
     "SPRC.BK": 0.0,
     "TISCO.BK": 0.0,
+    "TRUE.BK": 0.0,
     "TU.BK": 0.0
   },
   "price_map": {},

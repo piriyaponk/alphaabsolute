@@ -513,5 +513,26 @@
       "CHG.BK",
       "CBG.BK"
     ]
+  },
+  {
+    "date": "2026-11-30",
+    "nav": 994574.0,
+    "set_nav": 972579.0,
+    "daily_ret": 0.9,
+    "set_daily": 0.0,
+    "holdings": [
+      "OSP.BK",
+      "BCH.BK",
+      "BEM.BK",
+      "CPALL.BK",
+      "BDMS.BK",
+      "TIDLOR.BK",
+      "MINT.BK",
+      "EA.BK",
+      "CHG.BK",
+      "CBG.BK"
+    ],
+    "sells": [],
+    "buys": []
   }
 ]

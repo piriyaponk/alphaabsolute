@@ -1,5 +1,5 @@
 {
-  "nav": 985750.1931690573,
+  "nav": 994573.5062566254,
   "set_nav": 972579.3212409972,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
@@ -33,8 +33,8 @@
   },
   "last_rebal": 2931,
   "inception": "2026-09-02",
-  "last_update": "2026-11-28",
-  "last_db_date": "2026-11-27",
+  "last_update": "2026-12-01",
+  "last_db_date": "2026-11-30",
   "trade_count": 30,
   "daily_log": [
     {
@@ -481,6 +481,27 @@
         "CHG.BK",
         "CBG.BK"
       ]
+    },
+    {
+      "date": "2026-11-30",
+      "nav": 994574.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.9,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ],
+      "sells": [],
+      "buys": []
     }
   ]
 }
