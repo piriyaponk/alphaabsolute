@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-30",
-  "weekly_mode": true,
+  "date": "2026-12-01",
+  "weekly_mode": false,
   "regime": "Distribution",
   "th_candidates": [],
   "us_candidates": [],
