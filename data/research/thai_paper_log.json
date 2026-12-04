@@ -576,5 +576,30 @@
     ],
     "sells": [],
     "buys": []
+  },
+  {
+    "date": "2026-12-03",
+    "nav": 1001741.0,
+    "set_nav": 972579.0,
+    "daily_ret": -0.08,
+    "set_daily": 0.0,
+    "holdings": [
+      "OSP.BK",
+      "BCH.BK",
+      "BEM.BK",
+      "CPALL.BK",
+      "BDMS.BK",
+      "MINT.BK",
+      "EA.BK",
+      "CHG.BK",
+      "CBG.BK",
+      "HANA.BK"
+    ],
+    "sells": [
+      "TIDLOR.BK"
+    ],
+    "buys": [
+      "HANA.BK"
+    ]
   }
 ]

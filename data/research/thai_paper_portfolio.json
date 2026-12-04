@@ -1,5 +1,5 @@
 {
-  "nav": 1002836.9007502727,
+  "nav": 1001741.0125769449,
   "set_nav": 972579.3212409972,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
@@ -13,11 +13,11 @@
     "BEM.BK",
     "CPALL.BK",
     "BDMS.BK",
-    "TIDLOR.BK",
     "MINT.BK",
     "EA.BK",
     "CHG.BK",
-    "CBG.BK"
+    "CBG.BK",
+    "HANA.BK"
   ],
   "entry_prices": {
     "OSP.BK": 19.1,
@@ -25,17 +25,17 @@
     "BEM.BK": 6.62,
     "CPALL.BK": 50.25,
     "BDMS.BK": 20.6,
-    "TIDLOR.BK": 16.85,
     "MINT.BK": 21.4,
     "EA.BK": 2.5,
     "CHG.BK": 1.72,
-    "CBG.BK": 57.0
+    "CBG.BK": 57.0,
+    "HANA.BK": 47.1
   },
   "last_rebal": 2931,
   "inception": "2026-09-02",
-  "last_update": "2026-12-03",
-  "last_db_date": "2026-12-02",
-  "trade_count": 30,
+  "last_update": "2026-12-04",
+  "last_db_date": "2026-12-03",
+  "trade_count": 32,
   "daily_log": [
     {
       "date": "2026-09-18",
@@ -544,6 +544,31 @@
       ],
       "sells": [],
       "buys": []
+    },
+    {
+      "date": "2026-12-03",
+      "nav": 1001741.0,
+      "set_nav": 972579.0,
+      "daily_ret": -0.08,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK",
+        "HANA.BK"
+      ],
+      "sells": [
+        "TIDLOR.BK"
+      ],
+      "buys": [
+        "HANA.BK"
+      ]
     }
   ]
 }
