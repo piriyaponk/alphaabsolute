@@ -601,5 +601,32 @@
     "buys": [
       "HANA.BK"
     ]
+  },
+  {
+    "date": "2026-12-04",
+    "nav": 1007524.0,
+    "set_nav": 972579.0,
+    "daily_ret": 0.64,
+    "set_daily": 0.0,
+    "holdings": [
+      "OSP.BK",
+      "BEM.BK",
+      "CPALL.BK",
+      "BDMS.BK",
+      "MINT.BK",
+      "EA.BK",
+      "CHG.BK",
+      "HANA.BK",
+      "TU.BK",
+      "LH.BK"
+    ],
+    "sells": [
+      "BCH.BK",
+      "CBG.BK"
+    ],
+    "buys": [
+      "TU.BK",
+      "LH.BK"
+    ]
   }
 ]

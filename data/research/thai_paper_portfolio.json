@@ -1,5 +1,5 @@
 {
-  "nav": 1001741.0125769449,
+  "nav": 1007524.2278729688,
   "set_nav": 972579.3212409972,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
@@ -9,33 +9,33 @@
   },
   "holdings": [
     "OSP.BK",
-    "BCH.BK",
     "BEM.BK",
     "CPALL.BK",
     "BDMS.BK",
     "MINT.BK",
     "EA.BK",
     "CHG.BK",
-    "CBG.BK",
-    "HANA.BK"
+    "HANA.BK",
+    "TU.BK",
+    "LH.BK"
   ],
   "entry_prices": {
     "OSP.BK": 19.1,
-    "BCH.BK": 11.3,
     "BEM.BK": 6.62,
     "CPALL.BK": 50.25,
     "BDMS.BK": 20.6,
     "MINT.BK": 21.4,
     "EA.BK": 2.5,
     "CHG.BK": 1.72,
-    "CBG.BK": 57.0,
-    "HANA.BK": 47.1
+    "HANA.BK": 47.1,
+    "TU.BK": 14.1,
+    "LH.BK": 3.66
   },
-  "last_rebal": 2931,
+  "last_rebal": 2936,
   "inception": "2026-09-02",
-  "last_update": "2026-12-04",
-  "last_db_date": "2026-12-03",
-  "trade_count": 32,
+  "last_update": "2026-12-05",
+  "last_db_date": "2026-12-04",
+  "trade_count": 36,
   "daily_log": [
     {
       "date": "2026-09-18",
@@ -568,6 +568,33 @@
       ],
       "buys": [
         "HANA.BK"
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "nav": 1007524.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.64,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "HANA.BK",
+        "TU.BK",
+        "LH.BK"
+      ],
+      "sells": [
+        "BCH.BK",
+        "CBG.BK"
+      ],
+      "buys": [
+        "TU.BK",
+        "LH.BK"
       ]
     }
   ]
