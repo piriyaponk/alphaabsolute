@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-06",
-  "built_at": "2026-12-06T00:01:13.822675",
+  "date": "2026-12-07",
+  "built_at": "2026-12-07T00:01:12.969449",
   "summary": {
     "th_pulse_count": 0,
     "th_set100_count": 100,
@@ -215,7 +215,7 @@
         "conviction": "WATCH",
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
-        "rs_pct": 55.3
+        "rs_pct": 55.8
       },
       "top_signals": []
     },
@@ -264,17 +264,6 @@
       "top_signals": []
     },
     {
-      "ticker": "WHA.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 42.9
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "MINT.BK",
       "label": {
         "source": "AA",
@@ -282,6 +271,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 0.0
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "WHA.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 42.9
       },
       "top_signals": []
     },
@@ -385,17 +385,6 @@
       "top_signals": []
     },
     {
-      "ticker": "TISCO.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 74.8
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "TIDLOR.BK",
       "label": {
         "source": "AA",
@@ -403,6 +392,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 15.5
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "TISCO.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 74.8
       },
       "top_signals": []
     },
@@ -440,17 +440,6 @@
       "top_signals": []
     },
     {
-      "ticker": "STA.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 12.8
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "OSP.BK",
       "label": {
         "source": "AA",
@@ -469,6 +458,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 0.0
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "STA.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 12.8
       },
       "top_signals": []
     },
@@ -539,29 +539,18 @@
       "top_signals": []
     },
     {
-      "ticker": "BJC.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 0.0
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "RATCH.BK",
       "label": {
         "source": "AA",
         "conviction": "WATCH",
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
-        "rs_pct": 53.5
+        "rs_pct": 54.0
       },
       "top_signals": []
     },
     {
-      "ticker": "TU.BK",
+      "ticker": "BJC.BK",
       "label": {
         "source": "AA",
         "conviction": "WATCH",
@@ -579,6 +568,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 23.5
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "TU.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 0.0
       },
       "top_signals": []
     },
@@ -682,17 +682,6 @@
       "top_signals": []
     },
     {
-      "ticker": "TASCO.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 46.9
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "WHAUP.BK",
       "label": {
         "source": "AA",
@@ -700,6 +689,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 23.0
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "TASCO.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 46.9
       },
       "top_signals": []
     },
@@ -765,7 +765,7 @@
         "conviction": "WATCH",
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
-        "rs_pct": 52.7
+        "rs_pct": 53.1
       },
       "top_signals": []
     },
@@ -781,17 +781,6 @@
       "top_signals": []
     },
     {
-      "ticker": "AP.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 0.0
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "BTS.BK",
       "label": {
         "source": "AA",
@@ -799,6 +788,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 19.0
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "AP.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 0.0
       },
       "top_signals": []
     },
@@ -825,6 +825,17 @@
       "top_signals": []
     },
     {
+      "ticker": "BCPG.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 34.5
+      },
+      "top_signals": []
+    },
+    {
       "ticker": "SPCG.BK",
       "label": {
         "source": "AA",
@@ -843,17 +854,6 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 69.5
-      },
-      "top_signals": []
-    },
-    {
-      "ticker": "BCPG.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 34.5
       },
       "top_signals": []
     },
@@ -897,7 +897,7 @@
         "conviction": "WATCH",
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
-        "rs_pct": 53.1
+        "rs_pct": 53.5
       },
       "top_signals": []
     },
@@ -924,17 +924,6 @@
       "top_signals": []
     },
     {
-      "ticker": "DOHOME.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 43.4
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "GFPT.BK",
       "label": {
         "source": "AA",
@@ -942,6 +931,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 47.8
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "DOHOME.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 43.4
       },
       "top_signals": []
     },
@@ -968,17 +968,6 @@
       "top_signals": []
     },
     {
-      "ticker": "FORTH.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 7.1
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "QH.BK",
       "label": {
         "source": "AA",
@@ -986,6 +975,17 @@
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
         "rs_pct": 62.8
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "FORTH.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 7.1
       },
       "top_signals": []
     },
@@ -1023,17 +1023,6 @@
       "top_signals": []
     },
     {
-      "ticker": "THCOM.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 24.3
-      },
-      "top_signals": []
-    },
-    {
       "ticker": "SIS.BK",
       "label": {
         "source": "AA",
@@ -1067,6 +1056,28 @@
       "top_signals": []
     },
     {
+      "ticker": "SAPPE.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 41.2
+      },
+      "top_signals": []
+    },
+    {
+      "ticker": "M.BK",
+      "label": {
+        "source": "AA",
+        "conviction": "WATCH",
+        "pulse_h3_hit_rate_pct": 0,
+        "pulse_breadth": 0,
+        "rs_pct": 57.5
+      },
+      "top_signals": []
+    },
+    {
       "ticker": "TPIPL.BK",
       "label": {
         "source": "AA",
@@ -1089,24 +1100,13 @@
       "top_signals": []
     },
     {
-      "ticker": "SAPPE.BK",
+      "ticker": "MOSHI.BK",
       "label": {
         "source": "AA",
         "conviction": "WATCH",
         "pulse_h3_hit_rate_pct": 0,
         "pulse_breadth": 0,
-        "rs_pct": 41.2
-      },
-      "top_signals": []
-    },
-    {
-      "ticker": "M.BK",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0,
-        "pulse_breadth": 0,
-        "rs_pct": 57.5
+        "rs_pct": 33.2
       },
       "top_signals": []
     }
