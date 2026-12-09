@@ -1,5 +1,5 @@
 {
-  "nav": 1007524.2278729688,
+  "nav": 1013256.703554386,
   "set_nav": 972579.3212409972,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
@@ -33,8 +33,8 @@
   },
   "last_rebal": 2936,
   "inception": "2026-09-02",
-  "last_update": "2026-12-05",
-  "last_db_date": "2026-12-04",
+  "last_update": "2026-12-09",
+  "last_db_date": "2026-12-08",
   "trade_count": 36,
   "daily_log": [
     {
@@ -596,6 +596,27 @@
         "TU.BK",
         "LH.BK"
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "nav": 1013257.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.57,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "HANA.BK",
+        "TU.BK",
+        "LH.BK"
+      ],
+      "sells": [],
+      "buys": []
     }
   ]
 }
