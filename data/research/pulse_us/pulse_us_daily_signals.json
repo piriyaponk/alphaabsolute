@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "market_context": {
     "n_universe": 1798,
     "n_rs70": 446,
@@ -7,26 +7,25 @@
     "pct_rs70": 24.8
   },
   "n_quality": 195,
-  "total_hits": 38,
-  "unique_tickers": 9,
+  "total_hits": 22,
+  "unique_tickers": 6,
   "pulse_scores": {
     "AMC": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    "AMPL": {
       "breadth": 0,
       "breadth_pct": 0.0,
       "avg_h3": 0.0,
       "n_signals_fired": 0,
       "top_signals": []
-    },
-    "AMPL": {
-      "breadth": 2,
-      "breadth_pct": 11.8,
-      "avg_h3": 74.3,
-      "n_signals_fired": 3,
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70",
-        "F8_rs90_res15_sr15_OR"
-      ]
     },
     "ANDG": {
       "breadth": 0,
@@ -50,15 +49,11 @@
       "top_signals": []
     },
     "AZTA": {
-      "breadth": 2,
-      "breadth_pct": 11.8,
-      "avg_h3": 81.5,
-      "n_signals_fired": 10,
-      "top_signals": [
-        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
-        "F_REC_ddr25_ATH3_bt70_vc75",
-        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
-      ]
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
     },
     "CAKE": {
       "breadth": 0,
@@ -93,14 +88,11 @@
       "top_signals": []
     },
     "CMBT": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
-      ]
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
     },
     "CRSR": {
       "breadth": 0,
@@ -176,14 +168,14 @@
       "top_signals": []
     },
     "MRNA": {
-      "breadth": 2,
-      "breadth_pct": 11.8,
-      "avg_h3": 75.1,
-      "n_signals_fired": 5,
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 72.8,
+      "n_signals_fired": 3,
       "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
         "F8_rs95_res15_sr15_OR",
-        "F_REC_ddr25_ATH5_bt70"
+        "F8_rs90_res15_sr15_OR",
+        "F8_rs95_res15_sr15_ddr10"
       ]
     },
     "NTAP": {
@@ -194,14 +186,11 @@
       "top_signals": []
     },
     "OKTA": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
-      ]
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
     },
     "PLTR": {
       "breadth": 0,
@@ -218,13 +207,14 @@
       "top_signals": []
     },
     "QLYS": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
+      "breadth": 2,
+      "breadth_pct": 11.8,
+      "avg_h3": 74.3,
+      "n_signals_fired": 3,
       "top_signals": [
         "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
+        "F_REC_ddr25_ATH5_bt70",
+        "F8_rs90_res15_sr15_OR"
       ]
     },
     "SNOW": {
@@ -275,36 +265,17 @@
     }
   },
   "ticker_hits": {
-    "AMPL": [
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70",
-      "F8_rs90_res15_sr15_OR"
-    ],
-    "AZTA": [
-      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
-      "F_REC_ddr25_ATH3_bt70_vc75",
-      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
-      "F_REC_ddr30_ATH3_bt70_vc75",
-      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70",
-      "F8_rs90_res15_sr15_OR",
-      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
-      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
-    ],
     "CDNA": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70",
       "F8_rs90_res15_sr15_OR"
     ],
-    "MRNA": [
+    "QLYS": [
       "F_REC_ddr30_ATH5_bt70",
-      "F8_rs95_res15_sr15_OR",
       "F_REC_ddr25_ATH5_bt70",
-      "F8_rs90_res15_sr15_OR",
-      "F8_rs95_res15_sr15_ddr10"
+      "F8_rs90_res15_sr15_OR"
     ],
-    "CMBT": [
+    "AMC": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
@@ -312,13 +283,10 @@
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "OKTA": [
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70"
-    ],
-    "QLYS": [
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70"
+    "MRNA": [
+      "F8_rs95_res15_sr15_OR",
+      "F8_rs90_res15_sr15_OR",
+      "F8_rs95_res15_sr15_ddr10"
     ],
     "U": [
       "F_BASE_bt60_bp85_rs90_vc70_ATH5",

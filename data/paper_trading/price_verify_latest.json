@@ -1,122 +1,122 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "results": [
     {
       "ticker": "MRNA",
-      "tiingo": 256.68,
-      "tv": 256.68,
+      "tiingo": 250.36,
+      "tv": 250.36,
       "diff_pct": 0.0,
       "cost_basis": 178.0276,
       "status": "OK"
     },
     {
       "ticker": "MXL",
-      "tiingo": 41.77,
-      "tv": 41.77,
+      "tiingo": 44.9,
+      "tv": 44.9,
       "diff_pct": 0.0,
       "cost_basis": 90.3777,
       "status": "OK"
     },
     {
       "ticker": "TWST",
-      "tiingo": 114.19,
-      "tv": 114.19,
+      "tiingo": 110.51,
+      "tv": 110.51,
       "diff_pct": 0.0,
       "cost_basis": 127.43000030517578,
       "status": "OK"
     },
     {
       "ticker": "TXG",
-      "tiingo": 62.47,
-      "tv": 62.47,
+      "tiingo": 63.43,
+      "tv": 63.43,
       "diff_pct": 0.0,
       "cost_basis": 59.69,
       "status": "OK"
     },
     {
       "ticker": "DELL",
-      "tiingo": 341.99,
-      "tv": 341.99,
+      "tiingo": 354.01,
+      "tv": 354.01,
       "diff_pct": 0.0,
       "cost_basis": 490.8857,
       "status": "OK"
     },
     {
       "ticker": "NBIS",
-      "tiingo": 92.535,
-      "tv": 92.535,
+      "tiingo": 100.11,
+      "tv": 100.11,
       "diff_pct": 0.0,
       "cost_basis": 236.0569,
       "status": "OK"
     },
     {
       "ticker": "INTC",
-      "tiingo": 55.35,
-      "tv": 55.35,
+      "tiingo": 57.55,
+      "tv": 57.55,
       "diff_pct": 0.0,
       "cost_basis": 120.3202,
       "status": "OK"
     },
     {
       "ticker": "ALAB",
-      "tiingo": 181.2,
-      "tv": 181.2,
+      "tiingo": 192.18,
+      "tv": 192.18,
       "diff_pct": 0.0,
       "cost_basis": 356.237,
       "status": "OK"
     },
     {
       "ticker": "MRVL",
-      "tiingo": 146.79,
-      "tv": 146.79,
+      "tiingo": 153.88,
+      "tv": 153.88,
       "diff_pct": 0.0,
       "cost_basis": 264.4082,
       "status": "OK"
     },
     {
       "ticker": "SIMO",
-      "tiingo": 148.42,
-      "tv": 148.42,
+      "tiingo": 155.48,
+      "tv": 155.48,
       "diff_pct": 0.0,
       "cost_basis": 280.21,
       "status": "OK"
     },
     {
       "ticker": "BE",
-      "tiingo": 188.74,
-      "tv": 188.74,
+      "tiingo": 193.59,
+      "tv": 193.59,
       "diff_pct": 0.0,
       "cost_basis": 277.1877,
       "status": "OK"
     },
     {
       "ticker": "VICR",
-      "tiingo": 134.0,
-      "tv": 134.0,
+      "tiingo": 132.81,
+      "tv": 132.81,
       "diff_pct": 0.0,
       "cost_basis": 289.1567,
       "status": "OK"
     },
     {
       "ticker": "AMD",
-      "tiingo": 418.96,
-      "tv": 418.96,
+      "tiingo": 437.85,
+      "tv": 437.85,
       "diff_pct": 0.0,
       "cost_basis": 612.2188,
       "status": "OK"
     },
     {
       "ticker": "STX",
-      "tiingo": 513.79,
-      "tv": 513.79,
+      "tiingo": 537.92,
+      "tv": 537.92,
       "diff_pct": 0.0,
       "cost_basis": 817.5077,
       "status": "OK"
     },
     {
       "ticker": "UMC",
-      "tiingo": 13.34,
-      "tv": 13.34,
+      "tiingo": 13.63,
+      "tv": 13.63,
       "diff_pct": 0.0,
       "cost_basis": 24.5084,
       "status": "OK"
