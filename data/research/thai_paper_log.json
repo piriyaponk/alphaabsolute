@@ -670,5 +670,26 @@
     ],
     "sells": [],
     "buys": []
+  },
+  {
+    "date": "2026-12-11",
+    "nav": 994096.0,
+    "set_nav": 972579.0,
+    "daily_ret": -1.76,
+    "set_daily": 0.0,
+    "holdings": [],
+    "sells": [
+      "CHG.BK",
+      "CPALL.BK",
+      "EA.BK",
+      "BEM.BK",
+      "HANA.BK",
+      "OSP.BK",
+      "BDMS.BK",
+      "MINT.BK",
+      "LH.BK",
+      "TU.BK"
+    ],
+    "buys": []
   }
 ]
