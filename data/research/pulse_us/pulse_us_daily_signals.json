@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "market_context": {
     "n_universe": 1798,
     "n_rs70": 446,
@@ -128,12 +128,11 @@
     "HAE": {
       "breadth": 1,
       "breadth_pct": 5.9,
-      "avg_h3": 78.3,
-      "n_signals_fired": 4,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
       "top_signals": [
-        "F_REC_ddr25_ATH3_bt70_vc75",
-        "F_REC_ddr30_ATH3_bt70_vc75",
-        "F_REC_ddr30_ATH5_bt70"
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
       ]
     },
     "HPE": {
@@ -223,12 +222,12 @@
     "U": {
       "breadth": 1,
       "breadth_pct": 5.9,
-      "avg_h3": 81.3,
-      "n_signals_fired": 7,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
       "top_signals": [
         "F_BASE_bt60_bp85_rs90_vc70_ATH5",
-        "F_BASE_bt60_bp80_rs90_vc70_ATH5",
-        "F_BASE_bt60_bp90_rs90_vc70_ATH5"
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
       ]
     },
     "UMC": {
@@ -259,14 +258,14 @@
       "F_REC_ddr25_ATH5_bt70"
     ],
     "HAE": [
-      "F_REC_ddr25_ATH3_bt70_vc75",
-      "F_REC_ddr30_ATH3_bt70_vc75",
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
     "U": [
       "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
       "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
       "F_BASE_bt60_bp90_rs90_vc70_ATH5",
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70",
