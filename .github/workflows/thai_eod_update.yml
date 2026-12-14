@@ -84,6 +84,15 @@ jobs:
           urllib.request.urlopen(req, context=ctx, timeout=10)
           " || true
 
+      - name: Update Thai Index Membership
+        id: index_membership
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          cd scripts/research/thai_pulse
+          python -X utf8 update_index_membership.py 2>&1 | tail -10
+
       - name: Run Thai Entry Screen
         id: entry_screen
         continue-on-error: true
@@ -130,6 +139,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/research/thai_ohlcv.db 2>/dev/null || true
           git add data/research/thai_pulse/pulse_th_daily_signals.json 2>/dev/null || true
+          git add data/research/thai_pulse/th_index_membership.json 2>/dev/null || true
           git add data/research/shortlist_today.json 2>/dev/null || true
           git diff --staged --quiet || \
             git commit -m "th-eod: SET index + PULSE-TH update $(date -u +%Y-%m-%d)"
