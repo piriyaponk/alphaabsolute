@@ -84,13 +84,55 @@ jobs:
           urllib.request.urlopen(req, context=ctx, timeout=10)
           " || true
 
+      - name: Run Thai Entry Screen
+        id: entry_screen
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+          TVREMIX_API_KEY: ${{ secrets.TVREMIX_API_KEY }}
+        run: |
+          cd scripts/research
+          python -X utf8 thai_entry_screen.py 2>&1 | tail -20
+
+      - name: Run PULSE-TH Daily Screener
+        id: pulse_th
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+          TVREMIX_API_KEY: ${{ secrets.TVREMIX_API_KEY }}
+        run: |
+          cd scripts/research/thai_pulse
+          python -X utf8 thai_pulse_daily.py 2>&1 | tail -20
+
+      - name: Alert on PULSE-TH failure
+        if: steps.pulse_th.outcome == 'failure'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 -c "
+          import os, urllib.request, json, ssl
+          token = os.environ['TELEGRAM_BOT_TOKEN']
+          chat  = os.environ['TELEGRAM_CHAT_ID']
+          msg   = '<b>[TH] PULSE-TH FAILED</b>\nEntry screen หรือ pulse_daily crash — check GH Actions logs.'
+          ctx = ssl.create_default_context(); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE
+          payload = json.dumps({'chat_id': chat, 'text': msg, 'parse_mode': 'HTML'}).encode()
+          req = urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',
+                data=payload, headers={'Content-Type': 'application/json'})
+          urllib.request.urlopen(req, context=ctx, timeout=10)
+          " || true
+
       - name: Commit updated DB
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/research/thai_ohlcv.db 2>/dev/null || true
+          git add data/research/thai_pulse/pulse_th_daily_signals.json 2>/dev/null || true
+          git add data/research/shortlist_today.json 2>/dev/null || true
           git diff --staged --quiet || \
-            git commit -m "th-eod: SET index update $(date -u +%Y-%m-%d)"
+            git commit -m "th-eod: SET index + PULSE-TH update $(date -u +%Y-%m-%d)"
           git fetch origin
           git rebase origin/main -X ours || (git rebase --abort && echo "REBASE_FAILED" && exit 1)
           git push origin HEAD:main
