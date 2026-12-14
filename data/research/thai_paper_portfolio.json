@@ -1,5 +1,5 @@
 {
-  "nav": 1000000.0,
+  "nav": 994095.7756038147,
   "set_nav": 972579.3212409972,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
@@ -9,11 +9,11 @@
   },
   "holdings": [],
   "entry_prices": {},
-  "last_rebal": 0,
+  "last_rebal": 2936,
   "inception": "2026-09-02",
-  "last_update": "2026-10-16",
-  "last_db_date": "2026-10-15",
-  "trade_count": 0,
+  "last_update": "2026-12-12",
+  "last_db_date": "2026-12-11",
+  "trade_count": 46,
   "daily_log": [
     {
       "date": "2026-09-18",
@@ -113,6 +113,529 @@
       "set_daily": 0.0,
       "holdings": [],
       "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-19",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-20",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-21",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-22",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-26",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-27",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-28",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-29",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-10-30",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-02",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-03",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-04",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-05",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-06",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-09",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-10",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-11",
+      "nav": 1000000.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-12",
+      "nav": 998500.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [
+        "BDMS.BK",
+        "PLANB.BK",
+        "BGRIM.BK",
+        "CPALL.BK",
+        "OSP.BK",
+        "MINT.BK",
+        "AOT.BK",
+        "WHA.BK",
+        "AWC.BK",
+        "TRUE.BK"
+      ],
+      "sells": [],
+      "buys": [
+        "BDMS.BK",
+        "PLANB.BK",
+        "BGRIM.BK",
+        "CPALL.BK",
+        "OSP.BK",
+        "MINT.BK",
+        "AOT.BK",
+        "WHA.BK",
+        "AWC.BK",
+        "TRUE.BK"
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": -0.98,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [
+        "BDMS.BK",
+        "CPALL.BK",
+        "MINT.BK",
+        "TRUE.BK",
+        "PLANB.BK",
+        "WHA.BK",
+        "AOT.BK",
+        "BGRIM.BK",
+        "AWC.BK",
+        "OSP.BK"
+      ],
+      "buys": []
+    },
+    {
+      "date": "2026-11-16",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-17",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-18",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-19",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-20",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-23",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-24",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-25",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-26",
+      "nav": 987231.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-11-27",
+      "nav": 985750.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ],
+      "sells": [],
+      "buys": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "nav": 994574.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.9,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-01",
+      "nav": 1002553.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.8,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-02",
+      "nav": 1002837.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.03,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "TIDLOR.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK"
+      ],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-03",
+      "nav": 1001741.0,
+      "set_nav": 972579.0,
+      "daily_ret": -0.08,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BCH.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "CBG.BK",
+        "HANA.BK"
+      ],
+      "sells": [
+        "TIDLOR.BK"
+      ],
+      "buys": [
+        "HANA.BK"
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "nav": 1007524.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.64,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "HANA.BK",
+        "TU.BK",
+        "LH.BK"
+      ],
+      "sells": [
+        "BCH.BK",
+        "CBG.BK"
+      ],
+      "buys": [
+        "TU.BK",
+        "LH.BK"
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "nav": 1013257.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.57,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "HANA.BK",
+        "TU.BK",
+        "LH.BK"
+      ],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-09",
+      "nav": 1013391.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.01,
+      "set_daily": 0.0,
+      "holdings": [
+        "OSP.BK",
+        "BEM.BK",
+        "CPALL.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "EA.BK",
+        "CHG.BK",
+        "HANA.BK",
+        "TU.BK",
+        "LH.BK"
+      ],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-11",
+      "nav": 994096.0,
+      "set_nav": 972579.0,
+      "daily_ret": -1.76,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [
+        "CHG.BK",
+        "CPALL.BK",
+        "EA.BK",
+        "BEM.BK",
+        "HANA.BK",
+        "OSP.BK",
+        "BDMS.BK",
+        "MINT.BK",
+        "LH.BK",
+        "TU.BK"
+      ],
       "buys": []
     }
   ]
