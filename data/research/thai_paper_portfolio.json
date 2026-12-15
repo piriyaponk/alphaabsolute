@@ -11,8 +11,8 @@
   "entry_prices": {},
   "last_rebal": 2936,
   "inception": "2026-09-02",
-  "last_update": "2026-12-12",
-  "last_db_date": "2026-12-11",
+  "last_update": "2026-12-15",
+  "last_db_date": "2026-12-14",
   "trade_count": 46,
   "daily_log": [
     {
@@ -636,6 +636,16 @@
         "LH.BK",
         "TU.BK"
       ],
+      "buys": []
+    },
+    {
+      "date": "2026-12-14",
+      "nav": 994096.0,
+      "set_nav": 972579.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
       "buys": []
     }
   ]

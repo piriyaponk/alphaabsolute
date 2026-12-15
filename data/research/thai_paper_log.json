@@ -691,5 +691,15 @@
       "TU.BK"
     ],
     "buys": []
+  },
+  {
+    "date": "2026-12-14",
+    "nav": 994096.0,
+    "set_nav": 972579.0,
+    "daily_ret": 0.0,
+    "set_daily": 0.0,
+    "holdings": [],
+    "sells": [],
+    "buys": []
   }
 ]
