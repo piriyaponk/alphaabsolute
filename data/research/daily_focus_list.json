@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-17",
-  "built_at": "2026-12-17T00:01:10.831545",
+  "date": "2026-12-18",
+  "built_at": "2026-12-18T00:01:14.736801",
   "summary": {
     "th_pulse_count": 0,
     "th_set100_count": 100,
@@ -1235,6 +1235,21 @@
   ],
   "pulse_us": [
     {
+      "ticker": "ANF",
+      "label": {
+        "source": "PULSE",
+        "conviction": "MEDIUM",
+        "pulse_h3_hit_rate_pct": 81.3,
+        "pulse_breadth": 1,
+        "rs_pct": 93.1
+      },
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp90_rs90_vc70_ATH5"
+      ]
+    },
+    {
       "ticker": "AZTA",
       "label": {
         "source": "PULSE",
@@ -1308,17 +1323,6 @@
         "pulse_h3_hit_rate_pct": 0.0,
         "pulse_breadth": 0,
         "rs_pct": 90.0
-      },
-      "top_signals": []
-    },
-    {
-      "ticker": "ANF",
-      "label": {
-        "source": "AA",
-        "conviction": "WATCH",
-        "pulse_h3_hit_rate_pct": 0.0,
-        "pulse_breadth": 0,
-        "rs_pct": 93.1
       },
       "top_signals": []
     },
