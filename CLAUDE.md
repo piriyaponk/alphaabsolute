@@ -654,6 +654,14 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### Pipeline Exit Code — sys.exit(1) on Failures
 **Rule:** `pre_market_runner.py` exits with `sys.exit(1)` when `result["failed"] > 0`. This causes GitHub Actions to mark the workflow run as **failed** (red X), making failures visible in the Actions tab without needing to read logs. File: `scripts/runners/pre_market_runner.py` `__main__` block.
 
+### Thai EOD — tvremix Removed, Yahoo Only in CI (2026-12-19)
+**Symptom:** `thai_eod_update.yml` was cancelled every run from 2026-12-12 at exactly 30 min (`timeout-minutes`); `thai_ohlcv.db` froze at 2026-12-14 and the DB never got committed.
+**Root cause:** tvremix shut down (HTTP 410). `fetch_stock` tried it first for every ticker; its circuit breaker only tripped on 429, so each of ~220 tickers burned ~10-15s in `tvremix_client` retries before reaching Yahoo → >30 min.
+**Fix:** `scripts/research/thai_data_layer.py` — `fetch_stock` calls Yahoo directly; `update_set_index_history` uses Yahoo `^SET.BK`; workflow drops `TVREMIX_API_KEY` and gives the stock-update step `timeout-minutes: 15`. Other tvremix code paths (`thai_paper_trader.py`, `tvremix_us_prescreen`) are NOT yet cleaned.
+**TradingView MCP:** usable only from a Claude session (not CI). Plan quota is per-day (Premium = 50 calls); use `get-symbol-data-batch` (50 symbols/call) for the latest bar, never one call per stock. Scheduled task `thai-eod-tradingview-update` (weekdays 17:15) appends the day's bars. TradingView's terms restrict bulk collection/storage; the CIO decided 2026-12-19 this is personal use.
+**Stale WAL trap:** an old `thai_ohlcv.db-wal` makes SQLite report "database disk image is malformed". Never delete it; move it aside. After writing, `PRAGMA wal_checkpoint(TRUNCATE)`.
+**Benchmark:** Thai RS monitor uses the real SET index (`^SET.BK`), not TDEX.
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.

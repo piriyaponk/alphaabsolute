@@ -117,7 +117,7 @@ SET_ALL_TICKERS = [
     "TCC.BK","SYNTEC.BK","AJ.BK",
     # Finance / Leasing
     "MTC.BK","SAWAD.BK","TIDLOR.BK","ASK.BK",
-    "THCOM.BK","SINGER.BK",
+    "GST.BK","SINGER.BK",
     # Real Estate  (PS.BK removed — 404 on Yahoo Finance)
     "AP.BK","LH.BK","QH.BK","SIRI.BK","SPALI.BK","SC.BK","ORI.BK",
     "LPN.BK","NOBLE.BK","EVER.BK","LALIN.BK","RML.BK","MJD.BK","ANAN.BK",
@@ -307,39 +307,14 @@ def fetch_yahoo(ticker: str, start: str, end: str) -> pd.DataFrame:
     raise last_exc
 
 
-# Circuit breaker: once tvremix returns 429 in a bulk run, skip it for all
-# remaining tickers in this process — avoids 60s sleep × N tickers.
-_tvremix_rate_limited = False
-
-
 def fetch_stock(ticker: str, start: str, end: str) -> pd.DataFrame:
-    """Fetch OHLCV — tvremix primary, Yahoo Finance fallback.
+    """Fetch OHLCV from Yahoo Finance (free).
 
-    Source 1: tvremix.xyz (TradingView WebSocket feed) — reliable, no auth issues
-    Source 2: Yahoo Finance query2 → query1 — fallback when tvremix unavailable
-
-    Circuit breaker: first 429 from tvremix sets _tvremix_rate_limited=True,
-    skipping tvremix for all remaining tickers in this run.
+    tvremix was removed 2026-12-19: the service returns HTTP 410 (shut down), and the
+    429-only circuit breaker never tripped, so every ticker burned ~10-15s in retries
+    and the EOD workflow hit its 30-minute timeout before committing the DB.
+    TradingView (MCP) is used only from a Claude session, never from CI.
     """
-    global _tvremix_rate_limited
-
-    if not _tvremix_rate_limited:
-        try:
-            import sys as _sys
-            _sys.path.insert(0, str(Path(__file__).resolve().parent))
-            from tvremix_client import fetch_tvremix, TvremixError
-            df = fetch_tvremix(ticker, start, end)
-            if len(df) > 0:
-                return df
-            # Empty result → fall through to Yahoo
-        except Exception as _tvr_err:
-            err_str = str(_tvr_err)
-            if "429" in err_str or "rate" in err_str.lower():
-                _tvremix_rate_limited = True
-                print(f"  [tvremix] circuit breaker tripped — switching to Yahoo Finance for all remaining tickers")
-            # Any tvremix error → silent fallback to Yahoo
-
-    # Fallback: Yahoo Finance
     return fetch_yahoo(ticker, start, end)
 
 
@@ -478,9 +453,9 @@ def _fetch_settrade_set_today() -> dict | None:
 
 
 def update_set_index_history(conn: sqlite3.Connection, backfill: bool = False) -> int:
-    """Sync set_index_history from tvremix (primary) with Settrade as same-day fallback.
+    """Sync set_index_history from Yahoo ^SET.BK (primary) with Settrade as same-day fallback.
 
-    tvremix returns real SET composite levels directly — no ratio conversion needed.
+    Yahoo returns real SET composite levels directly - no ratio conversion needed.
     300-bar limit covers ~15 months, more than enough for paper portfolio history.
 
     Returns number of new rows inserted.
@@ -488,36 +463,24 @@ def update_set_index_history(conn: sqlite3.Connection, backfill: bool = False) -
     today_str = date.today().strftime("%Y-%m-%d")
     inserted = 0
 
-    # ── Primary: tvremix SET:SET (real SET composite, always current) ─────────
+    # ── Primary: Yahoo ^SET.BK (real SET composite) ────────────────────────────
     try:
-        import sys as _sys, pathlib as _pl
-        _sys.path.insert(0, str(_pl.Path(__file__).parent))
-        from tvremix_client import fetch_set_index_tvremix, TvremixError
-        lookback = 400 if backfill else 10  # backfill = max history; daily = recent only
-        tv_df = fetch_set_index_tvremix(lookback_days=lookback)
-        if tv_df is not None and not tv_df.empty:
-            rows = []
-            for ts, row in tv_df.iterrows():
-                d_str = str(ts)[:10]
-                rows.append((
-                    d_str,
-                    round(float(row["close"]), 2),
-                    round(float(row["high"]),  2) if row.get("high") else round(float(row["close"]), 2),
-                    round(float(row["low"]),   2) if row.get("low")  else round(float(row["close"]), 2),
-                    "tvremix",
-                ))
-            if rows:
-                conn.executemany(
-                    "INSERT OR REPLACE INTO set_index_history (date,close,high,low,source) VALUES (?,?,?,?,?)",
-                    rows,
-                )
-                conn.commit()
-                inserted += len(rows)
-                first, last = rows[0][0], rows[-1][0]
-                print(f"  [SET] tvremix: {len(rows)} rows ({first} → {last}), latest close={rows[-1][1]:.2f}")
-                return inserted
+        lookback = 400 if backfill else 10
+        start = (date.today() - timedelta(days=lookback)).strftime("%Y-%m-%d")
+        y_df = fetch_yahoo("^SET.BK", start, today_str)
+        if y_df is not None and not y_df.empty:
+            rows = [(str(ts)[:10], round(float(r["close"]), 2), round(float(r["high"]), 2),
+                     round(float(r["low"]), 2), "yahoo") for ts, r in y_df.iterrows()]
+            conn.executemany(
+                "INSERT OR REPLACE INTO set_index_history (date,close,high,low,source) VALUES (?,?,?,?,?)",
+                rows,
+            )
+            conn.commit()
+            inserted += len(rows)
+            print(f"  [SET] yahoo: {len(rows)} rows ({rows[0][0]} -> {rows[-1][0]}), latest close={rows[-1][1]:.2f}")
+            return inserted
     except Exception as e:
-        print(f"  [SET] tvremix failed ({e}) — falling back to Settrade")
+        print(f"  [SET] yahoo failed ({e}) - falling back to Settrade")
 
     # ── Fallback: Settrade API for today only ─────────────────────────────────
     st = _fetch_settrade_set_today()
