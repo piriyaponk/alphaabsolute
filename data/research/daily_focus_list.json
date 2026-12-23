@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-22",
-  "built_at": "2026-12-22T00:01:22.760388",
+  "date": "2026-12-23",
+  "built_at": "2026-12-23T00:01:13.515114",
   "summary": {
     "th_pulse_count": 0,
     "th_set100_count": 100,
@@ -1244,15 +1244,15 @@
       "ticker": "CDNA",
       "label": {
         "source": "PULSE",
-        "conviction": "HIGH",
-        "pulse_h3_hit_rate_pct": 79.5,
-        "pulse_breadth": 3,
+        "conviction": "MEDIUM",
+        "pulse_h3_hit_rate_pct": 77.3,
+        "pulse_breadth": 1,
         "rs_pct": 94.7
       },
       "top_signals": [
-        "F1_vt05_ddr15",
-        "F1_vt05_ddr12_res15",
-        "F1_vt05_ddr12_sr15"
+        "F1_vt05_ddr12_sr15",
+        "F1_vt05_ddr12",
+        "F1_vt05_ddr12_bp70"
       ]
     },
     {
@@ -1263,6 +1263,20 @@
         "pulse_h3_hit_rate_pct": 75.2,
         "pulse_breadth": 1,
         "rs_pct": 94.2
+      },
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    {
+      "ticker": "AZTA",
+      "label": {
+        "source": "PULSE",
+        "conviction": "MEDIUM",
+        "pulse_h3_hit_rate_pct": 75.2,
+        "pulse_breadth": 1,
+        "rs_pct": 91.5
       },
       "top_signals": [
         "F_REC_ddr30_ATH5_bt70",
@@ -1323,21 +1337,6 @@
       "top_signals": [
         "F_REC_ddr30_ATH5_bt70",
         "F_REC_ddr25_ATH5_bt70"
-      ]
-    },
-    {
-      "ticker": "AZTA",
-      "label": {
-        "source": "PULSE",
-        "conviction": "HIGH",
-        "pulse_h3_hit_rate_pct": 74.3,
-        "pulse_breadth": 2,
-        "rs_pct": 91.5
-      },
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70",
-        "F8_rs90_res15_sr15_OR"
       ]
     },
     {

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "market_context": {
     "n_universe": 1798,
     "n_rs70": 446,
@@ -7,7 +7,7 @@
     "pct_rs70": 24.8
   },
   "n_quality": 195,
-  "total_hits": 27,
+  "total_hits": 19,
   "unique_tickers": 9,
   "pulse_scores": {
     "AMC": {
@@ -49,14 +49,13 @@
       "top_signals": []
     },
     "AZTA": {
-      "breadth": 2,
-      "breadth_pct": 11.8,
-      "avg_h3": 74.3,
-      "n_signals_fired": 3,
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
       "top_signals": [
         "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70",
-        "F8_rs90_res15_sr15_OR"
+        "F_REC_ddr25_ATH5_bt70"
       ]
     },
     "CAKE": {
@@ -74,14 +73,14 @@
       "top_signals": []
     },
     "CDNA": {
-      "breadth": 3,
-      "breadth_pct": 17.6,
-      "avg_h3": 79.5,
-      "n_signals_fired": 10,
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 77.3,
+      "n_signals_fired": 3,
       "top_signals": [
-        "F1_vt05_ddr15",
-        "F1_vt05_ddr12_res15",
-        "F1_vt05_ddr12_sr15"
+        "F1_vt05_ddr12_sr15",
+        "F1_vt05_ddr12",
+        "F1_vt05_ddr12_bp70"
       ]
     },
     "CLMT": {
@@ -272,26 +271,18 @@
     }
   },
   "ticker_hits": {
-    "CDNA": [
-      "F1_vt05_ddr15",
-      "F1_vt05_ddr12_res15",
-      "F1_vt05_ddr12_sr15",
-      "F1_vt05_ddr12",
-      "F1_vt05_ddr12_bp70",
-      "F_REC_ddr30_ATH5_bt70",
-      "F1_vt05_ddr15_bp70",
-      "F_REC_ddr25_ATH5_bt70",
-      "F8_rs90_res15_sr15_OR",
-      "F1_vt05_ddr10_res15"
-    ],
-    "AZTA": [
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70",
-      "F8_rs90_res15_sr15_OR"
-    ],
     "AMPL": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
+    ],
+    "AZTA": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "CDNA": [
+      "F1_vt05_ddr12_sr15",
+      "F1_vt05_ddr12",
+      "F1_vt05_ddr12_bp70"
     ],
     "CMBT": [
       "F_REC_ddr30_ATH5_bt70",
