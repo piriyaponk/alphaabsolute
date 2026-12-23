@@ -1,6 +1,6 @@
 {
   "nav": 994095.7756038147,
-  "set_nav": 972579.3212409972,
+  "set_nav": 897766.4767853066,
   "set_inception_price": 1620.31,
   "set_synthetic_inception": {
     "ADVANC.BK": 349.0,
@@ -11,8 +11,8 @@
   "entry_prices": {},
   "last_rebal": 2936,
   "inception": "2026-09-02",
-  "last_update": "2026-12-16",
-  "last_db_date": "2026-12-15",
+  "last_update": "2026-12-23",
+  "last_db_date": "2026-12-22",
   "trade_count": 46,
   "daily_log": [
     {
@@ -654,6 +654,16 @@
       "set_nav": 972579.0,
       "daily_ret": 0.0,
       "set_daily": 0.0,
+      "holdings": [],
+      "sells": [],
+      "buys": []
+    },
+    {
+      "date": "2026-12-22",
+      "nav": 994096.0,
+      "set_nav": 897766.0,
+      "daily_ret": 0.0,
+      "set_daily": 0.24,
       "holdings": [],
       "sells": [],
       "buys": []

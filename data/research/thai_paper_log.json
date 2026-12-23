@@ -711,5 +711,15 @@
     "holdings": [],
     "sells": [],
     "buys": []
+  },
+  {
+    "date": "2026-12-22",
+    "nav": 994096.0,
+    "set_nav": 897766.0,
+    "daily_ret": 0.0,
+    "set_daily": 0.24,
+    "holdings": [],
+    "sells": [],
+    "buys": []
   }
 ]
