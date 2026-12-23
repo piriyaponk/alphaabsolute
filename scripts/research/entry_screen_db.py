@@ -228,6 +228,52 @@ def get_max_date(db_path: Optional[Path] = None) -> Optional[str]:
     return row[0] if row and row[0] else None
 
 
+# ── Real-session detection (non-session / partial dates) ────────────────────────
+# Root cause (2026-12-23): on days SET is CLOSED (e.g. 2026-12-16) Yahoo still returns
+# zero-volume filler bars for a handful of illiquid .BK tickers (5 of 226 that day).
+# thai_ohlcv then holds a "date" with ~2% coverage; every rolling window that spans it
+# is NaN for the other ~220 tickers (ADTV 126d -> NaN -> 0 eligible), so the entry
+# screen wrote no rows for 126 trading days and thai_pulse_daily aborted as "stale".
+# A date counts as a real session only if it has >= SESSION_MIN_RATIO of the typical
+# ticker count of its neighbours.
+SESSION_MIN_RATIO  = 0.5
+SESSION_REF_WINDOW = 21     # trading dates (centered) used for the reference count
+
+
+def real_session_mask(counts: pd.Series) -> pd.Series:
+    """counts = rows per date (any order). True where the date is a real trading session."""
+    counts = counts.sort_index()
+    ref = counts.rolling(SESSION_REF_WINDOW, center=True, min_periods=1).median()
+    return counts >= SESSION_MIN_RATIO * ref
+
+
+def drop_non_session_dates(df: pd.DataFrame, date_col: str = "date") -> pd.DataFrame:
+    """Remove bars that belong to non-session / partially-fetched dates from an OHLCV frame."""
+    counts = df.groupby(date_col).size()
+    ok = real_session_mask(counts)
+    dropped = ok.index[~ok]
+    if len(dropped):
+        recent = [pd.Timestamp(d).strftime("%Y-%m-%d") for d in dropped[-5:]]
+        print(f"[session-filter] ignoring {len(dropped)} non-session/partial date(s) "
+              f"(far fewer tickers than neighbouring days); latest: {recent}")
+    return df[df[date_col].isin(ok.index[ok])]
+
+
+def latest_session_date(db_path: Optional[Path] = None) -> Optional[str]:
+    """Most recent date in thai_ohlcv that is a real trading session (not MAX(date))."""
+    conn = get_connection(db_path)
+    rows = conn.execute(
+        "SELECT date, COUNT(*) FROM thai_ohlcv GROUP BY date ORDER BY date DESC LIMIT 60"
+    ).fetchall()
+    conn.close()
+    if not rows:
+        return None
+    counts = pd.Series({r[0]: r[1] for r in rows}).sort_index()
+    ok = real_session_mask(counts)
+    good = ok.index[ok]
+    return str(good[-1]) if len(good) else None
+
+
 def get_row_count(db_path: Optional[Path] = None) -> int:
     init_tables(db_path)
     conn = get_connection(db_path)

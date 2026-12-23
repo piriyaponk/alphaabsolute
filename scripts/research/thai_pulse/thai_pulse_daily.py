@@ -37,7 +37,9 @@ OUT_PATH  = ROOT / "data" / "research" / "thai_pulse" / "pulse_th_daily_signals.
 INDEX_PATH = ROOT / "data" / "research" / "thai_pulse" / "th_index_membership.json"
 
 sys.path.insert(0, str(ROOT / "scripts" / "research"))
-from entry_screen_db import read_entry_screen, get_max_date as _db_max_date, init_tables as _es_init_tables
+from entry_screen_db import (read_entry_screen, get_max_date as _db_max_date,
+                             init_tables as _es_init_tables,
+                             latest_session_date as _latest_session_date)
 from pulse_db import upsert_pulse_signals, write_shortlist_json
 from constants import RS_LOOKBACK_DAYS, RS_MIN_PCT  # single source of truth for PULSE-TH RS
 
@@ -335,9 +337,10 @@ def load_signal_matrix(quality_sigs: list[dict], target_date: str | None = None)
     from datetime import date as _date
     days_old = (_date.today() - td.date()).days
     _es_max = _db_max_date()   # max date in entry_screen_signals (already imported)
-    _ohlcv_max = sqlite3.connect(str(_OHLCV_DB)).execute(
-        "SELECT MAX(date) FROM thai_ohlcv"
-    ).fetchone()[0]
+    # Compare against the latest REAL trading session, not MAX(date): on days SET is closed
+    # Yahoo returns filler bars for a few illiquid tickers, so MAX(date) can be a non-session
+    # date that thai_entry_screen (correctly) never processes -> false "stale" ABORT.
+    _ohlcv_max = _latest_session_date(_OHLCV_DB)
     _screen_ran = (_es_max is not None and _ohlcv_max is not None and _es_max >= _ohlcv_max)
     print(f"[screen] Date: {td.date()} | Tickers: {len(tickers)} | Days old: {days_old} | es_max={_es_max} | ohlcv_max={_ohlcv_max} | entry_screen_ran={_screen_ran}")
     if not _screen_ran:

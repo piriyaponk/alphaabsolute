@@ -45,6 +45,11 @@ def load_data():
         conn, parse_dates=["date"]
     )
     conn.close()
+    # Drop non-session / partially-fetched dates (e.g. 2026-12-16: SET closed, Yahoo gave
+    # filler bars for 5 of 226 tickers). A single such date NaN-poisons every 126-day ADTV
+    # window that spans it and the screen then emits zero rows. See entry_screen_db.py.
+    from entry_screen_db import drop_non_session_dates
+    df = drop_non_session_dates(df)
     df = df.sort_values(["ticker", "date"]).reset_index(drop=True)
     return df
 
