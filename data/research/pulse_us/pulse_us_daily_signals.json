@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "market_context": {
     "n_universe": 1798,
     "n_rs70": 446,
@@ -11,13 +11,6 @@
   "unique_tickers": 9,
   "pulse_scores": {
     "AMC": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "AMPL": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -27,6 +20,13 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
+    "AMPL": {
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
+    },
     "ANDG": {
       "breadth": 0,
       "breadth_pct": 0.0,
@@ -35,11 +35,14 @@
       "top_signals": []
     },
     "ANF": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
     "ASX": {
       "breadth": 0,
@@ -239,14 +242,11 @@
       "top_signals": []
     },
     "U": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
-      ]
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
     },
     "UMC": {
       "breadth": 0,
@@ -271,7 +271,11 @@
     }
   },
   "ticker_hits": {
-    "AMPL": [
+    "AMC": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "ANF": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
@@ -301,10 +305,6 @@
       "F_REC_ddr25_ATH5_bt70"
     ],
     "PLTR": [
-      "F_REC_ddr30_ATH5_bt70",
-      "F_REC_ddr25_ATH5_bt70"
-    ],
-    "U": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ]
