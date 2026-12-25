@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q -r requirements.txt pyyaml
-      - run: python -u probe/refresh_test.py
+      - run: python -u probe/mcap_test.py
