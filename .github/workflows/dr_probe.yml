@@ -1,0 +1,26 @@
+name: dr probe (temporary)
+on: {push: {branches: [claude/dr-probe]}}
+permissions: {contents: read}
+jobs:
+  rebalance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas numpy pyarrow requests --quiet
+      - run: python scripts/pre_compute/aa_us_universe.py && python scripts/pre_compute/aa_us_universe.py && python -c "import json,glob;d=json.load(open(glob.glob('data/universe/aa_us/*.json')[0]));print('ADDED',d['added']);print('REMOVED',d['removed']);print('KEPT',d['kept_without_cap'])"
+      - run: python -u probe/reb_test.py
+      - uses: actions/upload-artifact@v4
+        with: {name: universe, path: data/universe/aa_us}
+  backtest:
+    strategy: {matrix: {run: [1, 2]}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pyarrow pyyaml
+      - run: cd scripts/backtest/aa_us && python -u monthly_universe.py
