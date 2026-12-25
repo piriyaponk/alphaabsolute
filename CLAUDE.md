@@ -724,6 +724,14 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Fix:** RS, beta and history length now follow `scripts/backtest/02_compute_signals.py`; the extra gate is removed. Parity check: same 15/15 picks as the backtest on four dates. **Weekly rule added (CIO approved 2026-12-25):** after each completed week, exposure goes to 50% or back to 100% when IWM crosses its MA200 (`run_weekly_regime_check`).
 **Rule:** any change to live selection or sizing must be run through the backtest, and compared pick-for-pick, before it ships.
 
+### Backtests — Must Reproduce, and Must Use Only What Was Known Then (CIO rule, 2026-12-25)
+**Rule (CIO):** a backtest must give the same result when it is run again. If it cannot be rerun, its number is not a baseline.
+**How to meet it:** keep in git, together, the code, the exact ticker list with the date it was made, the expected output and the rerun steps. Price files are too large for git: record their hash and date range. Never delete these because "research is complete".
+**Point-in-time universe:** on each rebalance date, the list of names that MAY be bought must also come from that date (index members then, market cap then), not only the RS/MA/volume signals. A list made today and used for past years is hindsight.
+**Symptom:** AA-US showed CAGR 60.9%, but its scripts and data had been deleted (`26368d2`), so nobody could check it.
+**Finding:** the original scripts reproduce it (60.7%). The list was made on 2026-08-31 and used from 2017. Allowing only names that already qualified on each date gives 21.4% against QQQ 21.1%. Do not quote 60.9% or 65.7% without this.
+**Where:** `scripts/backtest/aa_us/README.md` (code, lists, results, limits).
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.
