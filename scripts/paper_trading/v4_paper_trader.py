@@ -1022,7 +1022,8 @@ def run_daily():
         lines.append(f'\nNext rebalance: {me_date}')
     lines.append(f'\n─ AlphaAbsolute-US ─')
 
-    tg_send('\n'.join(lines))
+    if os.environ.get('TELEGRAM_MUTE') != '1':
+        tg_send('\n'.join(lines))
     sh_str   = f'{sharpe:.2f}' if sharpe is not None else 'N/A'
     cagr_str2 = f'{cagr_pct:+.1f}%' if show_cagr else 'N/A'
     print(f'Daily done. NAV=${nav:,.0f} | {since_inc:+.1f}% since inception | CAGR={cagr_str2} | Sh={sh_str} | DD={max_dd:.1f}%')

@@ -162,6 +162,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONIOENCODING:   utf-8
+          TELEGRAM_MUTE: "1"   # sends only when there is a trade; status is in the morning message
         run: |
           python -X utf8 scripts/research/thai_paper_trader.py 2>&1
 

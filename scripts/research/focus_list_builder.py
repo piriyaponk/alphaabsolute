@@ -35,6 +35,8 @@ DR_SIGNALS   = ROOT / "data/research/dr/dr_daily_signals.json"
 DR_MAP_PATH  = ROOT / "data/research/dr/dr_map.json"
 RS_LATEST    = ROOT / "data/rs_universe/latest.json"
 SHORTLIST    = ROOT / "data/research/shortlist_today.json"
+US_STATE     = ROOT / "data/paper_trading/state.json"
+TH_PORTFOLIO = ROOT / "data/research/thai_paper_portfolio.json"
 OUT_PATH     = ROOT / "data/research/daily_focus_list.json"
 
 TH_SET100_MIN = 10   # min SET100-proxy tickers
@@ -584,12 +586,9 @@ def _send_telegram(text: str) -> bool:
         print("  [WARN] TELEGRAM creds not found — skipping push")
         return False
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = {"chat_id": chat_id, "text": text, "parse_mode": "Markdown"}
+    payload = {"chat_id": chat_id, "text": text}  # plain text: nothing to escape
     try:
         resp = requests.post(url, json=payload, timeout=10)
-        if resp.status_code == 400:
-            payload.pop("parse_mode")
-            resp = requests.post(url, json=payload, timeout=10)
         resp.raise_for_status()
         print(f"  [OK] Telegram sent ({len(text)} chars)")
         return True
@@ -598,76 +597,78 @@ def _send_telegram(text: str) -> bool:
         return False
 
 
+def _read_json(path: Path) -> dict:
+    """Missing or broken input must not stop the morning message; the gap is reported instead."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"  [WARN] cannot read {path.name}: {e}")
+        return {}
+
+
 def format_telegram(output: dict) -> str:
-    today = output["date"]
-    s = output["summary"]
-    lines = [f"📋 *Focus List* [{today}]"]
-    lines.append(f"Total: {s['total']} | TH-PULSE:{s['th_pulse_count']} SET100:{s['th_set100_count']} DR:{s['dr_count']} US:{s['pulse_us_count']}")
-    # US RS comes from latest.json, which can be months old on CI: say so in the message.
-    rs_date = ""
-    if RS_LATEST.exists():
-        rs_date = json.loads(RS_LATEST.read_text(encoding="utf-8")).get("date", "")
-    if not rs_date or (date.fromisoformat(today) - date.fromisoformat(rs_date)).days > 5:
-        lines.append(f"⚠️ US RS data is from {rs_date or 'an unknown date'} - treat US/DR names as stale")
-    lines.append("")
+    """The one morning message: portfolios first, then only names with a fired signal."""
+    today = date.fromisoformat(output["date"])
+    problems: list[str] = []
+    lines = [f"เช้า {today:%d/%m/%Y}", ""]
 
-    # TH-PULSE section — up to 5
-    th_pulse = output.get("th_pulse", [])
-    if th_pulse:
-        lines.append(f"🇹🇭 *TH PULSE* ({len(th_pulse)} active signals)")
-        for e in th_pulse[:5]:
-            lbl = e["label"]
-            cv  = "🔴" if lbl["conviction"] == "HIGH" else "🟡"
-            sig = e["top_signals"][0] if e.get("top_signals") else ""
-            lines.append(f"{cv} {e['ticker']} h3={lbl['pulse_h3_hit_rate_pct']:.0f}% brd={lbl['pulse_breadth']} rs={lbl['rs_pct']:.0f}")
-            if sig:
-                lines.append(f"   └ {sig}")
-        if len(th_pulse) > 5:
-            lines.append(f"   +{len(th_pulse)-5} more")
-    else:
-        lines.append("🇹🇭 *TH PULSE*: no active signals today")
-    lines.append("")
+    def check_date(label: str, value: str, max_age: int = 0):
+        if not value:
+            problems.append(f"{label}: ไม่มีข้อมูล")
+        elif (today - date.fromisoformat(value[:10])).days > max_age:
+            problems.append(f"{label}: ข้อมูลเก่า ({value[:10]})")
 
-    # TH-SET100 — show 10 tickers (PULSE-active first, then by liquidity)
-    th_set = output.get("th_set100", [])
-    pulse_in_set = [e for e in th_set if e["label"]["source"] == "PULSE"]
-    non_pulse    = [e for e in th_set if e["label"]["source"] != "PULSE"]
-    show10 = (pulse_in_set + non_pulse)[:10]
-    if show10:
-        lines.append(f"🇹🇭 *SET100* top10 ({len(pulse_in_set)} with active signal)")
-        for e in show10:
-            lbl = e["label"]
-            sym = e["ticker"].replace(".BK", "")
-            if lbl["source"] == "PULSE":
-                lines.append(f"🟡 {sym} h3={lbl['pulse_h3_hit_rate_pct']:.0f}% brd={lbl['pulse_breadth']}")
-            else:
-                lines.append(f"⚪ {sym}")
-    lines.append("")
-    lines.append("")
+    # US paper portfolio
+    st = _read_json(US_STATE)
+    held = set(st.get("positions", {}))
+    hist = st.get("nav_history", {})
+    days = sorted(hist)
+    if days:
+        nav = hist[days[-1]]
+        qqq = st.get("qqq_nav_history", {})
+        qd = sorted(qqq)
+        day = f"{(nav / hist[days[-2]] - 1) * 100:+.1f}% วันนี้" if len(days) > 1 else ""
+        qqq_day = f" (QQQ {(qqq[qd[-1]] / qqq[qd[-2]] - 1) * 100:+.1f}%)" if len(qd) > 1 else ""
+        lines.append(f"พอร์ต US ${nav:,.0f}  {day}{qqq_day}")
+        total = (nav / st.get("inception_nav", nav) - 1) * 100
+        qqq_total = f" (QQQ {(qqq[qd[-1]] / st['qqq_inception'] - 1) * 100:+.1f}%)" if qd and st.get("qqq_inception") else ""
+        lines.append(f"ตั้งแต่เริ่ม {total:+.1f}%{qqq_total} | ถือ {len(held)} ตัว")
+        if st.get("last_rebalance") == str(today):
+            lines.append("วันนี้ปรับพอร์ต ดูข้อความ Rebalance")
+    check_date("พอร์ต US", days[-1] if days else "")
 
-    # DR section
-    dr = output.get("dr", [])
-    if dr:
-        lines.append("🔗 *DR* (US→SET, top 5)")
-        for e in dr[:5]:
-            lbl = e["label"]
-            cv  = "🔴" if lbl["conviction"] == "HIGH" else ("🟡" if lbl["conviction"] == "MEDIUM" else "⚪")
-            set_sym = e.get("set_symbol") or "-"
-            lines.append(f"{cv} ${e['us_ticker']} → {set_sym} h3={lbl['pulse_h3_hit_rate_pct']:.0f}% brd={lbl['pulse_breadth']}")
-    lines.append("")
+    # Thai paper portfolio (built by its own workflow; yesterday's close is expected)
+    th = _read_json(TH_PORTFOLIO)
+    if th:
+        names = th.get("holdings", [])
+        lines.append(f"พอร์ตไทย ฿{th.get('nav', 0):,.0f} | " + (f"ถือ {', '.join(names)}" if names else "เงินสดทั้งหมด"))
+    check_date("พอร์ตไทย", str(th.get("last_update", "")), max_age=4)
 
-    # PULSE-US — active signals only
-    pulse_us = [e for e in output.get("pulse_us", []) if e["label"]["source"] == "PULSE"]
-    if pulse_us:
-        lines.append(f"🇺🇸 *PULSE-US* ({len(pulse_us)} active)")
-        for e in pulse_us[:5]:
-            lbl = e["label"]
-            cv  = "🔴" if lbl["conviction"] == "HIGH" else "🟡"
-            lines.append(f"{cv} ${e['ticker']} h3={lbl['pulse_h3_hit_rate_pct']:.0f}% brd={lbl['pulse_breadth']} rs={lbl['rs_pct']:.0f}")
-        if len(pulse_us) > 5:
-            more = " ".join(f"${e['ticker']}" for e in pulse_us[5:])
-            lines.append(f"   +more: {more}")
+    # US signals, with the Thai DR next to the name instead of a separate message
+    us = _read_json(US_SIGNALS)
+    rs = _read_json(RS_LATEST)
+    universe = rs.get("universe", {})
+    dr = _read_json(DR_SIGNALS)
+    dr_by = {p["us_ticker"]: p for p in dr.get("picks", [])}
+    scores = us.get("pulse_scores", {})
+    hits = sorted(us.get("ticker_hits", {}), key=lambda t: -scores.get(t, {}).get("avg_h3", 0))
+    shown = hits[:5] + [t for t in dr_by if t in hits[5:]]
+    lines += ["", f"สัญญาณ US ({len(hits)} ตัว)" if hits else "สัญญาณ US: ไม่มีวันนี้"]
+    for t in shown:
+        price = (universe.get(t) or {}).get("price_last")
+        line = f"- {t}" + (f" ${price:,.2f}" if price else "") + f"  HR {scores.get(t, {}).get('avg_h3', 0):.0f}%"
+        if t in dr_by:
+            line += f"  DR: {dr_by[t]['set_symbol']}" + (" (ซื้อขายน้อย)" if dr_by[t]["val_thb"] < 100_000 else "")
+        if t in held:
+            line += "  [ถืออยู่]"
+        lines.append(line)
+    check_date("PULSE-US", us.get("date", ""))
+    check_date("PULSE-DR", dr.get("date", ""))
+    check_date("RS US", rs.get("date", ""), max_age=5)
 
+    lines += ["", "สัญญาณไทยส่งรอบเย็น"]
+    lines.append("ระบบ: ปกติ" if not problems else "ต้องตรวจ:")
+    lines += [f"! {p}" for p in problems]
     return "\n".join(lines)
 
 

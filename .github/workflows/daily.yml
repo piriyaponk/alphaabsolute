@@ -45,6 +45,7 @@ jobs:
 
       - name: Run paper trader
         env:
+          TELEGRAM_MUTE: "1"   # daily summary is in the morning message; a rebalance still sends
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -133,6 +134,7 @@ jobs:
         id: pulse_daily
         if: steps.rs_check.outcome == 'success'
         env:
+          TELEGRAM_MUTE: "1"   # covered by the morning message
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -157,6 +159,7 @@ jobs:
         id: pulse_dr
         if: steps.pulse_daily.outcome == 'success'
         env:
+          TELEGRAM_MUTE: "1"   # covered by the morning message
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -194,8 +197,8 @@ jobs:
 
       - name: Build Daily Focus List (strategist universe)
         id: focus_list
+        if: always()   # this is the one morning message: send it even if a screen failed
         env:
-          TELEGRAM_MUTE: "1"   # file is still built; the message repeated the screens above
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |

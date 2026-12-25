@@ -1011,6 +1011,29 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
 
 
 
+def format_compact(result: dict, run_date: datetime) -> str:
+    """The one evening message: names with a fired signal and the fastest RS leaders."""
+    scores, rs_map = result["pulse_scores"], result["rs_map"]
+    prices = result.get("price_map", {})
+    hits = list(result["ticker_hits"].items())
+    lines = [f"<b>[TH] เย็น {run_date:%d/%m/%Y}</b>", ""]
+    lines.append(f"สัญญาณ ({len(hits)} ตัว)" if hits else "สัญญาณ: ไม่มีวันนี้")
+    for tkr, sc in hits[:5]:
+        price = prices.get(tkr)
+        price_str = f" ฿{price:.2f}" if price and price > 0 else ""
+        lines.append(f"- {tkr.replace('.BK', '')}{price_str}  HR {sc['avg_h5']:.0f}%  RS {rs_map.get(tkr, 0):.0f}")
+    members = _load_index_membership()
+    set100 = members.get("SET50", set()) | members.get("SET100", set())
+    movers = [(t, d) for t, d in result.get("rs_momentum_map", {}).items()
+              if (not set100 or t in set100) and d["rs_1w"] > 70 and d["accel_1w_4w"] > 10
+              and (d.get("dd_ratio_3m") is None or d["dd_ratio_3m"] <= 2.5)]
+    movers.sort(key=lambda x: -x[1]["accel_1w_4w"])
+    if movers:
+        lines += ["", "SET100 ที่ RS เร่ง: " + ", ".join(t.replace(".BK", "") for t, _ in movers[:5])]
+    lines.append(f"ข้อมูลราคาถึง {result['date']}")
+    return "\n".join(lines)
+
+
 def send_telegram(text: str) -> bool:
     if os.environ.get("TELEGRAM_MUTE") == "1":
         print("[Telegram] muted (duplicate screen)")
@@ -1054,6 +1077,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date",         default=None, help="YYYY-MM-DD (default: latest)")
     ap.add_argument("--no-telegram",  action="store_true")
+    ap.add_argument("--full",         action="store_true", help="long 3-message report")
     args = ap.parse_args()
 
     run_date = datetime.strptime(args.date, "%Y-%m-%d") if args.date else datetime.now()
@@ -1118,7 +1142,7 @@ def main():
     write_shortlist_json(today=date_str, meta=meta)
 
     if not args.no_telegram:
-        msgs = format_telegram(result, run_date)
+        msgs = format_telegram(result, run_date) if args.full else [format_compact(result, run_date)]
         for i, msg in enumerate(msgs):
             ok = send_telegram(msg)
             print(f"[Telegram] msg {i+1}: {'OK' if ok else 'FAIL'}")

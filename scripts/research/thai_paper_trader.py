@@ -649,14 +649,17 @@ def run_daily():
     mtd_set  = (set_nav / mtd_set_start - 1) * 100 if mtd_set_start else 0.0
     mtd_exc  = mtd_port - mtd_set
 
-    _send_telegram(
-        today=today.date(), nav=nav, nav_ret=nav_ret, set_ret_cum=set_ret_cum,
-        excess=excess, daily_ret=daily_ret_pct, set_daily=set_daily_pct,
-        holdings=new_holdings, sells=sells, buys=buys, bull=bool(new_holdings),
-        inception=inception, entry_prices=ep, cur_prices=cps,
-        mtd_port=mtd_port, mtd_set=mtd_set, mtd_exc=mtd_exc,
-    )
-    _send_focus_list(today=today.date(), focus=focus, holdings=set(new_holdings))
+    muted = os.environ.get("TELEGRAM_MUTE") == "1"
+    if sells or buys or not muted:
+        _send_telegram(
+            today=today.date(), nav=nav, nav_ret=nav_ret, set_ret_cum=set_ret_cum,
+            excess=excess, daily_ret=daily_ret_pct, set_daily=set_daily_pct,
+            holdings=new_holdings, sells=sells, buys=buys, bull=bool(new_holdings),
+            inception=inception, entry_prices=ep, cur_prices=cps,
+            mtd_port=mtd_port, mtd_set=mtd_set, mtd_exc=mtd_exc,
+        )
+    if not muted:
+        _send_focus_list(today=today.date(), focus=focus, holdings=set(new_holdings))
     # NOTE: PULSE Top 5 is now sent by thai_pulse_daily.py (canonical PULSE screener)
 
     print(f"\n[DONE] State saved → {STATE_PATH.name}")

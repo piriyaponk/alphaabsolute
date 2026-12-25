@@ -695,6 +695,9 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Fix:** `scripts/paper_trading/v4_paper_trader.py` — rebalance on the first weekday run where `last_rebalance` month < current month.
 **Testing trap:** the script does `os.chdir` to its own repo root at import, so running it "in a temp folder" still writes the real `data/paper_trading/state.json`. To dry-run, copy the script into the temp tree and import it from there.
 
+### Telegram Layout — One Morning Message, One Evening Message (2026-12-25)
+**Rule:** morning = `focus_list_builder.format_telegram` (last step of `daily.yml`, `if: always()`): both paper portfolios, US names with a fired signal (DR symbol inline), and a system line naming any missing or old input. Evening = `thai_pulse_daily.format_compact`. Extra messages only for a trade, a rebalance, or a failure. The individual screens are muted with `TELEGRAM_MUTE=1`; never pad a list with names that have no signal. `--full` gives the old long Thai report.
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.
