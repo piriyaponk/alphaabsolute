@@ -43,6 +43,24 @@ jobs:
       - name: Install dependencies
         run: pip install pandas numpy pyarrow requests --quiet
 
+      # Before the trader: it rebalances on the first weekday run of a month. No-op once the month's list exists.
+      - name: Rebuild the AA-US universe (first run of each month)
+        id: aa_us_universe
+        continue-on-error: true   # on failure the trader keeps last month's list
+        timeout-minutes: 5
+        run: python scripts/pre_compute/aa_us_universe.py
+
+      - name: Alert on AA-US universe failure
+        if: steps.aa_us_universe.outcome == 'failure'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS -o /dev/null --max-time 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=[US] AA-US stock list was not rebuilt this month. The last list stays in use. Check the Daily workflow in GitHub Actions."
+
       - name: Run paper trader
         env:
           TELEGRAM_MUTE: "1"   # daily summary is in the morning message; a rebalance still sends
@@ -264,6 +282,7 @@ jobs:
           # The PC publishes its own RS ranking; the CI copy is for this run only.
           git checkout -- data/rs_universe
           git add data/digest
+          if [ -d data/universe/aa_us ]; then git add data/universe/aa_us; fi
           for f in data/research/us_screens_daily.json data/research/thai_sector_map.json \
                    data/research/dr/aa_dr_signals.json data/paper_trading/dr_state.json; do
             if [ -f "$f" ]; then git add "$f"; fi
