@@ -120,6 +120,23 @@ def session_start():
     # System 4 Portfolio
     v4_state_file = ROOT / "data/paper_trading/state.json"
     v4 = load_json(v4_state_file)
+    # GitHub Actions owns this file. When "git pull" is blocked by local changes the local
+    # copy goes stale without any message, so read origin/main and use the newer one.
+    try:
+        import subprocess
+        remote = json.loads(subprocess.run(
+            ["git", "show", "origin/main:data/paper_trading/state.json"],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=10,
+            check=True).stdout)
+        remote_day = max(remote.get("nav_history", {}), default="")
+        local_day = max(v4.get("nav_history", {}), default="")
+        if remote_day > local_day:
+            lines.append(f"\n[!] Local portfolio file is stale ({local_day or 'none'}); "
+                         f"showing GitHub's ({remote_day}). git pull is not getting through.")
+            v4 = remote
+    except Exception as e:
+        lines.append(f"\n[!] Could not read GitHub's portfolio state ({type(e).__name__}); "
+                     f"showing the local file.")
     positions = v4.get("positions", {})
     if v4:
         nav       = float(v4.get("nav", 0))

@@ -112,6 +112,10 @@ def pick_dr_candidates(us_signals: dict, dr_map: dict) -> list[dict]:
             "source": "FocusList",
         })
 
+    # A pick is a signal, not a slot to fill: names with no signal fired (hit rate 0)
+    # were being shown to make up MAX_DR_PICKS.
+    candidates = [c for c in candidates if c["n_signals"] > 0]
+
     # Sort: h3_score DESC → breadth DESC → val_thb tiebreak
     # (breadth * h3_score) was wrong — it scores zero for high-h3 single-signal tickers
     candidates.sort(key=lambda x: (-x["h3_score"], -x["breadth"], -x["val_thb"]))
