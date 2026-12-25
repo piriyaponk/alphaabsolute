@@ -2,7 +2,7 @@ name: dr probe (temporary)
 on: {push: {branches: [claude/dr-probe]}}
 permissions: {contents: read}
 jobs:
-  weights:
+  bridge:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q -r requirements.txt pyyaml
-      - run: python -u probe/weights_test.py
+      - run: python -u probe/bridge_test.py
