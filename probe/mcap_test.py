@@ -2,18 +2,17 @@
 import json, time, requests, numpy as np, pandas as pd
 src = open('probe/refresh_test.py').read().split("ALL = [t for t in have")[0]; exec(src)
 base_w = None
-S = requests.Session(); S.headers['User-Agent'] = 'Mozilla/5.0'; S.get('https://fc.yahoo.com', timeout=15); cr = S.get('https://query2.finance.yahoo.com/v1/test/getcrumb', timeout=15).text.strip()
-ALL = sorted(t for t in have if t not in ('SPY', 'QQQ', 'IWM')); SH = {}
-for i in range(0, len(ALL), 100):
-    for _ in range(3):
-        r = S.get('https://query2.finance.yahoo.com/v7/finance/quote', params={'symbols': ','.join(ALL[i:i+100]), 'crumb': cr, 'fields': 'marketCap,regularMarketPrice'}, timeout=20)
-        if r.ok:
-            for z in r.json()['quoteResponse']['result']:
-                if z.get('marketCap') and z['symbol'] in C: SH[z['symbol']] = z['marketCap'] / float(F[z['symbol']].iloc[-1])
-            break
-        time.sleep(2)
-MC, b0 = g['MC'], g['base']; chk = [(SH[t] * b0[t]) / MC[t] for t in MC if t in SH]
-print(f'\nmarket cap for {len(SH)} of {len(ALL)} | vs the file of 2026-08-31: median ratio {np.median(chk):.2f}, 10-90% {np.percentile(chk,10):.2f}-{np.percentile(chk,90):.2f}')
+ALL = sorted(t for t in have if t not in ('SPY', 'QQQ', 'IWM')); SH = {}; J = {}
+for e in ('nasdaq', 'nyse', 'amex'):
+    for z in requests.get(f'https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/{e}/{e}_full_tickers.json', timeout=60).json():
+        try: m, q_ = float(z['marketCap'] or 0), float(z['lastsale'].strip('$').replace(',', ''))
+        except (ValueError, AttributeError): continue
+        if m > 0 and q_ > 0: J[z['symbol'].replace('/', '-')] = m / q_
+MC, b0 = g['MC'], g['base']; chk = np.array([J[t] * b0[t] / MC[t] for t in MC if t in J and t in have and b0[t] == b0[t]])
+for t in ALL:
+    if t in MC and b0[t] > 0: SH[t] = MC[t] / b0[t]
+    elif t in J: SH[t] = J[t]
+print(f'\nshares for {len(SH)} of {len(ALL)}, original list {len(set(OLD) & set(SH))} | cross-check vs the 2026-08-31 file on {len(chk)} names: median {np.median(chk):.2f}, 10-90% {np.percentile(chk,10):.2f}-{np.percentile(chk,90):.2f}')
 sh = pd.Series(SH); cap = lambda d: (C.loc[d, sh.index] * sh / 1e9)
 for t, d in (('TSLA', '2020-07-31'), ('APP', '2024-10-31'), ('GME', '2020-12-31'), ('QBTS', '2024-11-29'), ('RGTI', '2024-11-29'), ('NVDA', '2019-12-31')): print(t, d, f'est ${cap(pd.Timestamp(d)).get(t, np.nan):.1f}B')
 def big(d, pool): c = cap(d); return set(c.index[c >= 5]) & pool
