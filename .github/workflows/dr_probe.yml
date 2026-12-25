@@ -2,22 +2,6 @@ name: dr probe (temporary)
 on: {push: {branches: [claude/dr-probe]}}
 permissions: {contents: read}
 jobs:
-  original:
-    strategy: {fail-fast: false, matrix: {copy: [1, 2]}}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: pip install -q -r requirements.txt pyarrow
-      - run: mkdir -p probe/orig/data/backtest && python -u probe/orig_data.py
-      - name: run A
-        run: cd probe/orig && python scripts/backtest/02_compute_signals.py | tail -14 && python scripts/backtest/99b_yearly_results.py | tee /tmp/a.txt
-      - name: run B on the same data
-        run: cd probe/orig && rm data/backtest/signals.parquet && python scripts/backtest/02_compute_signals.py >/dev/null && python scripts/backtest/99b_yearly_results.py > /tmp/b.txt && cmp /tmp/a.txt /tmp/b.txt && echo "REPEAT identical" && sha256sum /tmp/a.txt
-      - uses: actions/upload-artifact@v4
-        with: {name: 'aa-us-prices-${{ matrix.copy }}', path: probe/orig/data/backtest/prices.parquet, retention-days: 90}
   fixes:
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -21,7 +21,7 @@ for y in range(2016, 2027):
         cur = (cur - {str(t) for t in (c.get('difference') or [])}) | {str(t) for t in (c.get('union') or [])}; NM.append((pd.Timestamp(str(d)), frozenset(map(nz, cur))))
 def ndx(d): return [x for a, x in NM if a <= d][-1]
 print('S&P file to', HM[-1][0].date(), len(HM[-1][1]), '| NDX last', NM[-1][0].date(), len(NM[-1][1]))
-L = pd.read_csv(io.StringIO(get(G + 'datasets/nasdaq-listings/main/data/nasdaq-listed-symbols.csv').text))
+L = pd.read_csv(io.StringIO(get(G + 'datasets/nasdaq-listings/main/data/nasdaq-listed-symbols.csv').text), keep_default_na=False)
 L = L[(L['ETF'] == 'N') & (L['Test Issue'] == 'N')]; bad = L['Security Name'].astype(str).str.contains(r'Warrant|Right|Unit|Preferred|Notes|Debenture', regex=True)
 NAS = {t for t in L.loc[~bad, 'Symbol'].astype(str) if re.fullmatch(r'[A-Z]{1,5}', t)}
 spever = set().union(*[x for a, x in HM if a >= pd.Timestamp('2016-12-01')], sph(pd.Timestamp('2017-01-31')))
