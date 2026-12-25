@@ -728,6 +728,7 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Symptom:** the US paper portfolio traded a different system from the one tested: 10-year backtest of the live rules gave CAGR 47.9% / Sharpe 1.09 / DD -32.8% against 65.7% / 1.29 / -29.2% for the tested rules.
 **Root cause:** `v4_paper_trader.py` summed daily returns for RS (over-ranks volatile names), added a second market-wide short-term RS gate, used beta against IWM, and fetched 310 calendar days, too few for the 252-day RS leg.
 **Fix:** RS, beta and history length now follow `scripts/backtest/02_compute_signals.py`; the extra gate is removed. Parity check: same 15/15 picks as the backtest on four dates. **Weekly rule added (CIO approved 2026-12-25):** after each completed week, exposure goes to 50% or back to 100% when IWM crosses its MA200 (`run_weekly_regime_check`).
+**Rebalance accounting (fixed 2026-12-25):** `run_rebalance` sized from the stored NAV of the previous run while trading at the latest prices, so the last session's P&L vanished, and it charged the cost on new names only. It now marks to market first and takes 0.075% of every dollar bought or sold out of NAV. If a held name has no price it raises and trades nothing. Invariant: NAV after = value before at the trade prices - cost.
 **Rule:** any change to live selection or sizing must be run through the backtest, and compared pick-for-pick, before it ships.
 
 ### Backtests — Must Reproduce, and Must Use Only What Was Known Then (CIO rule, 2026-12-25)

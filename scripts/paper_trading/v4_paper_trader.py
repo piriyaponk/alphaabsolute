@@ -508,9 +508,30 @@ def run_rebalance(init=False):
         realized_log   = []
     else:
         state          = load_state() or {}
-        nav            = float(state.get('nav', START_NAV))
         prev_positions = state.get('positions', {})
         realized_log   = list(state.get('realized_pnl', []))
+        # NAV before trading, at the prices used to trade. The stored NAV is the previous run's:
+        # sizing from it dropped the last session's P&L.
+        nav = float(state.get('cash', 0)) if prev_positions else float(state.get('nav', START_NAV))
+        no_price = [t for t in prev_positions if t not in data_dict]
+        if no_price:
+            data_dict.update(fetch_many(no_price, days=HISTORY_DAYS, min_len=2))
+        no_price = [t for t in prev_positions if t not in data_dict]
+        if no_price:
+            raise RuntimeError(f'[REBALANCE] no prices for held {no_price}; nothing traded, next run retries')
+        nav += sum(float(p['shares']) * float(data_dict[t][0].iloc[-1]) for t, p in prev_positions.items())
+
+    # Half the round-trip cost on every dollar bought or sold: new names, exits and resizes.
+    # The target sizes depend on NAV after the cost, so solve for both (converges in 2-3 steps).
+    fee = 0.0
+    if not init:
+        held_usd = {t: float(p['shares']) * float(data_dict[t][0].iloc[-1]) for t, p in prev_positions.items()}
+        w_new    = dict(zip(passed['ticker'], passed['weight'].astype(float)))
+        for _ in range(10):
+            traded = sum(abs(w_new.get(t, 0.0) * (nav - fee) - held_usd.get(t, 0.0)) for t in {*w_new, *held_usd})
+            fee    = COST_HALF * traded
+        print(f'NAV before trading ${nav:,.2f} | traded ${traded:,.0f} | cost ${fee:,.2f}')
+        nav -= fee
 
     new_positions = {}
     for _, row in passed.iterrows():
@@ -554,12 +575,8 @@ def run_rebalance(init=False):
         else:
             # New position
             # Init: no spread (backtest doesn't charge inception entry cost)
-            # Rebalance: pay half spread → fewer shares so NAV reflects cost
-            if init:
-                cost_basis = px
-            else:
-                cost_basis = round(px * (1 + COST_HALF), 4)
-                new_sh = round(alloc / cost_basis, 4)  # shares bought at spread price
+            # Rebalance: the cost is already out of NAV (fee above); cost basis includes it
+            cost_basis = px if init else round(px * (1 + COST_HALF), 4)
             entry_date = today
 
         new_positions[tkr] = {
