@@ -57,10 +57,12 @@ def tradable_dr(info: dict) -> str | None:
 
 def write_signals(px: pd.DataFrame, vol: pd.DataFrame, dr_map: dict) -> dict:
     """px/vol: US daily adjusted close and volume by date string, including SPY and IWM."""
+    if sum("traded_thb" in m for m in dr_map.values()) < len(dr_map) / 2:
+        raise RuntimeError("[AA-DR] DR map has no traded values (dr_refresh.py has not run) -- no signals written")
     iwm = px["IWM"].dropna()
     bull = iwm > iwm.rolling(200, min_periods=150).mean()
     weeks = pd.to_datetime(iwm.index).isocalendar()
-    week_ends = iwm.index[(weeks["week"] != weeks["week"].shift(-1)).values]
+    week_ends = iwm.index[weeks["week"].ne(weeks["week"].shift(-1)).fillna(True).to_numpy(bool)]
     now_week = tuple(datetime.now(BKK).isocalendar()[:2])
     done = [d for d in week_ends if tuple(datetime.fromisoformat(d).isocalendar()[:2]) < now_week
             or datetime.now(BKK).weekday() >= 5]
@@ -93,53 +95,67 @@ def write_signals(px: pd.DataFrame, vol: pd.DataFrame, dr_map: dict) -> dict:
 
 # ── Portfolio ────────────────────────────────────────────────────────────────
 
-def target_weights(sig: dict) -> dict:
+def rebalance_order(st: dict, sig: dict, today: str) -> dict:
     top = sig["passed"][:TOP_N]
-    if not top:
-        return {}
-    w = vp_weights(pd.DataFrame(top), 1.0 if sig["bull"] else 0.5)
-    return {r["dr"]: round(float(x), 5) for r, x in zip(top, w)}
+    held = {p["us"]: dr for dr, p in st["positions"].items()}   # keep the DR already held: a swap only costs
+    drs = [held.get(r["ticker"], r["dr"]) for r in top]
+    w = vp_weights(pd.DataFrame(top), 1.0 if sig["bull"] else 0.5) if top else []
+    return {"kind": "rebalance", "decided": today, "filled": [],
+            "weights": {dr: round(float(x), 5) for dr, x in zip(drs, w)},
+            "names": {dr: r["ticker"] for dr, r in zip(drs, top)}}
 
 
 def decide(st: dict, sig: dict, today: str, weekday: int) -> str | None:
     """Set st['pending'] when a rebalance or an exposure change is due. Returns what was decided."""
     anchor = st["last_rebalance"] or st["inception_date"]
     if weekday < 5 and anchor[:7] < today[:7]:
-        st["pending"] = {"kind": "rebalance", "decided": today, "weights": target_weights(sig),
-                         "names": {r["dr"]: r["ticker"] for r in sig["passed"][:TOP_N]}, "filled": []}
+        st["pending"] = rebalance_order(st, sig, today)
         st["last_rebalance"] = today
         st["exposure"] = 1.0 if sig["bull"] else 0.5
         return "rebalance"
     want = 1.0 if sig["week_bull"] else 0.5
-    if st["positions"] and not st["pending"] and sig["week_end"] >= st["last_rebalance"] and want != st["exposure"]:
+    if st["exposure"] and sig["week_end"] >= st["last_rebalance"] and want != st["exposure"]:
+        # An unfinished order list is replaced, not waited for: one DR that never trades must not
+        # keep the portfolio fully invested.
+        old = st["pending"]
+        weights = (old["weights"] if old else
+                   {s: p["shares"] * p["price"] / st["nav"] for s, p in st["positions"].items()})
         k = want / st["exposure"]
-        weights = {s: round(p["shares"] * p["price"] / st["nav"] * k, 5) for s, p in st["positions"].items()}
-        total = sum(weights.values())
-        if total > 1:
-            weights = {s: w / total for s, w in weights.items()}
-        st["pending"] = {"kind": "exposure", "decided": today, "weights": weights,
-                         "names": {s: p["us"] for s, p in st["positions"].items()}, "filled": []}
+        k = min(k, 1 / (sum(weights.values()) or 1))
+        st["pending"] = {"kind": "exposure", "decided": today, "filled": [],
+                         "weights": {s: round(w * k, 5) for s, w in weights.items()},
+                         "names": old["names"] if old else {s: p["us"] for s, p in st["positions"].items()}}
         st["exposure"] = want
         return "exposure"
     return None
 
 
+def adjust_splits(st: dict, bars: dict):
+    """Yahoo restates past closes after a split; shares and cost must follow."""
+    for s, p in st["positions"].items():
+        now = next((c for d, c, _ in bars.get(s) or [] if d == p["price_date"]), None)
+        if now and not 0.8 < p["price"] / now < 1.25:
+            k = p["price"] / now
+            print(f"[AA-DR] {s}: price restated {p['price']} -> {now}, shares x{k:.4f}")
+            p["shares"], p["cost"], p["price"] = p["shares"] * k, p["cost"] / k, now
+
+
 def fill(st: dict, bars: dict) -> list[dict]:
-    """Execute pending orders at the first close on or after the decision date. Sells go first."""
+    """Execute pending orders at the first close on or after the decision date.
+
+    Sells go first. While a sell still waits for a bar, a buy that cash cannot cover waits too, and then
+    fills no earlier than the sale that paid for it.
+    """
     pend, trades = st["pending"], []
     if not pend:
         return trades
     pos = st["positions"]
-    todo = [s for s in {**pend["weights"], **pos} if s not in pend["filled"]]
-    due = {s: next(((d, c) for d, c, v in bars.get(s) or [] if d >= pend["decided"] and v > 0), None) for s in todo}
     base = pend.setdefault("nav", st["nav"])     # one NAV for the whole order list, even if fills take days
-    orders = []
-    for s in todo:
-        if due[s]:
-            have = pos.get(s, {}).get("shares", 0.0)
-            orders.append((pend["weights"].get(s, 0) * base / due[s][1] - have, s))
-    for delta, s in sorted(orders):              # negative (sell) first
-        day, close = due[s]
+
+    def first_close(s, since):
+        return next(((d, c) for d, c, v in bars.get(s) or [] if d >= since and v > 0), None)
+
+    def trade(s, day, close, delta):
         p = pos.get(s, {"us": pend["names"].get(s), "shares": 0.0, "cost": 0.0, "entry": day})
         if delta < 0:
             st["cash"] += -delta * close * (1 - COST_SIDE)
@@ -147,19 +163,39 @@ def fill(st: dict, bars: dict) -> list[dict]:
                            "pnl_pct": round((close * (1 - COST_SIDE) / p["cost"] - 1) * 100, 2)})
         elif delta > 0:
             px = close * (1 + COST_SIDE)
-            delta = min(delta, max(st["cash"], 0) / px)
-            if delta > 0:
-                p["cost"] = round((p["shares"] * p["cost"] + delta * px) / (p["shares"] + delta), 4)
-                st["cash"] -= delta * px
-                trades.append({"date": day, "dr": s, "side": "buy", "price": close, "shares": round(delta, 2)})
-        p["shares"] = p["shares"] + delta
+            p["cost"] = round((p["shares"] * p["cost"] + delta * px) / (p["shares"] + delta), 4)
+            st["cash"] -= delta * px
+            trades.append({"date": day, "dr": s, "side": "buy", "price": close, "shares": round(delta, 2)})
+        p["shares"] += delta
         p["price"], p["price_date"] = close, day
-        if p["shares"] * close > 1:
-            pos[s] = p
-        else:
-            pos.pop(s, None)
+        pos[s] = p
+        if p["shares"] * close <= 1:
+            del pos[s]
         pend["filled"].append(s)
-    if len(orders) == len(todo):
+
+    todo = [s for s in {**pend["weights"], **pos} if s not in pend["filled"]]
+    waiting_sell, buys = False, []
+    for s in todo:
+        due, target = first_close(s, pend["decided"]), pend["weights"].get(s, 0) * base
+        have = pos[s]["shares"] if s in pos else 0.0
+        if have * (due[1] if due else pos[s]["price"] if have else 0) <= target:
+            buys.append((target, s))
+        elif due:
+            trade(s, *due, target / due[1] - have)
+            pend["paid_from"] = max(pend.get("paid_from", ""), due[0])
+        else:
+            waiting_sell = True
+    waiting_buy = False
+    for target, s in sorted(buys):
+        due = first_close(s, max(pend["decided"], pend.get("paid_from", "")))
+        if due:
+            delta = max(target / due[1] - (pos[s]["shares"] if s in pos else 0.0), 0.0)
+            affordable = max(st["cash"], 0) / (due[1] * (1 + COST_SIDE))
+            if delta <= affordable or not waiting_sell:
+                trade(s, *due, min(delta, affordable))
+                continue
+        waiting_buy = True
+    if not waiting_sell and not waiting_buy:
         st["pending"] = None
     st["trades"] += trades
     return trades
@@ -198,6 +234,7 @@ def main():
         # Today's bar is not a close yet (DRs trade until 02:45), so a daytime re-run must not use it.
         bars = {s: [b for b in rows if b[0] < today] for s, rows in zip(need, raw)}
     no_price = [s for s in need if not bars[s]]
+    adjust_splits(st, bars)
     trades = fill(st, bars)
     mark(st, bars)
 

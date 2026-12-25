@@ -30,7 +30,7 @@ from scripts.research.dr.dr_mapper import MAP_PATH, build_from_json
 from update_index_membership import _make_set_session
 
 LIST_URL   = "https://www.set.or.th/api/set/dr/list?lang=en&page=1&pageSize=2000"
-US_EXCH    = re.compile(r"nasdaq|new york|nyse", re.I)
+US_EXCH    = re.compile(r"the nasdaq|new york")   # "Nasdaq Copenhagen" (Novo Nordisk B) is not a US listing
 BKK        = timezone(timedelta(hours=7))
 FRESH_DAYS = 25
 MIN_ROWS   = 200     # 2026-12-25: about 330 DRs on US stocks
@@ -40,7 +40,7 @@ def us_rows(listed: list[dict]) -> list[dict]:
     """DR rows whose underlying is a US-listed common stock, keyed by the US ticker."""
     rows = []
     for x in listed:
-        if (not US_EXCH.search(x.get("underlyingExchange") or "")
+        if (not US_EXCH.search((x.get("underlyingExchange") or "").lower())
                 or x.get("underlyingClassName") != "Foreign Common Stock"):
             continue
         m = re.search(r"\(([^()]+)\)\s*$", x.get("underlyingName") or "")
@@ -89,9 +89,12 @@ def run(force: bool = False) -> dict:
     priced = sum(b is not None for b in bars)
     if priced < 0.8 * len(rows):
         raise RuntimeError(f"[DR] prices for only {priced}/{len(rows)} DRs -- keeping the old map")
+    old = json.loads(MAP_PATH.read_text(encoding="utf-8"))["map"] if MAP_PATH.exists() else {}
+    known = {s: v for m in old.values() for s, v in m.get("traded_thb", {}).items()}
     for x, b in zip(rows, bars):
         last = (b or [])[-20:]
-        x["val"] = round(sum(c * v for _, c, v in last) / len(last)) if last else 0
+        # A failed download is not "no trading": keep yesterday's figure.
+        x["val"] = round(sum(c * v for _, c, v in last) / len(last)) if last else known.get(x["s"], 0)
     build_from_json(rows)
     print(f"[DR] {len(listed)} DRs listed, {len(rows)} on US stocks, {len({x['u'] for x in rows})} stocks")
     return {"status": "refreshed", "rows": len(rows)}
