@@ -44,6 +44,8 @@ COST_HALF     = COST_RT / 2  # 0.075% per side
 RS_THRESH     = 80
 ADTV_MIN      = 10.0         # $M
 TOP_N         = 15
+MIN_BARS      = 253          # trading days needed for the 252-day RS leg
+HISTORY_DAYS  = 420          # calendar days fetched, comfortably more than MIN_BARS
 BASE_CAP      = 0.18
 BETA_CAP      = 0.12
 FETCH_THREADS = 8
@@ -191,48 +193,34 @@ def fetch_from_db(tickers, days=310, min_len=20):
 
 
 # ── SIGNALS COMPUTATION ───────────────────────────────────────────────────────
-def compute_signals(data_dict, spy_close, iwm_close):
+def compute_signals(data_dict, spy_close):
     """
     data_dict: {ticker: (close_series, volume_series)}
     Returns DataFrame with signals for each ticker.
     vol_trend = avg_volume_20d / avg_volume_60d  (VOLUME trend, not price vol)
     """
     rows = []
-    spy_ret = spy_close.pct_change()
 
     for ticker, (px, vol) in data_dict.items():
         if ticker in ('SPY', 'QQQ', 'IWM'):
             continue
-        if len(px) < 60:
+        if len(px) < MIN_BARS:
             continue
         try:
             aligned_px  = px.reindex(spy_close.index, method='ffill').dropna()
-            if len(aligned_px) < 60:
+            if len(aligned_px) < MIN_BARS:
                 continue
 
             close = float(aligned_px.iloc[-1])
-            ret   = aligned_px.pct_change()
 
-            # RS composite (20/60/126/252d excess vs SPY)
-            # NOTE: v4 RS methodology differs from rs_ranker.py by design:
-            #   Formula   : additive rolling sum of daily returns (SPY-benchmarked), not
-            #               multiplicative ratio used in rs_ranker.py. Additive is faster
-            #               to compute and sufficient for within-pool ranking.
-            #   Index     : SPY (S&P 500) here vs QQQ (Nasdaq) in rs_ranker.py.
-            #   Percentile: rs_pct = rank within screened pool each day, NOT market-wide.
-            #               RS_THRESH=80 means top 20% of TODAY's screened pool —
-            #               on thin-screen days (few stocks pass MA/vol gates), this
-            #               threshold is less selective than the market-wide 80th pct.
-            def er(lb, w):
-                sc = ret.rolling(lb, min_periods=int(lb*0.6)).sum()
-                bc = spy_ret.rolling(lb, min_periods=int(lb*0.6)).sum()
-                e  = sc - bc
-                v  = e.iloc[-1]
-                return float(v) * w if pd.notna(v) else None
-            parts = [er(20,0.1), er(60,0.2), er(126,0.3), er(252,0.4)]
-            if any(p is None for p in parts):
+            # RS composite, identical to the backtested system (scripts/backtest/
+            # 02_compute_signals.py): compounded return minus SPY's over 20/60/126/252 days.
+            # Summing daily returns instead over-ranks volatile names.
+            rs_raw = sum(
+                w * float(aligned_px.pct_change(lb).iloc[-1] - spy_close.pct_change(lb).iloc[-1])
+                for lb, w in ((20, 0.1), (60, 0.2), (126, 0.3), (252, 0.4)))
+            if pd.isna(rs_raw):
                 continue
-            rs_raw = sum(parts)
 
             # vol_trend = volume 20d avg / volume 60d avg  ← CORRECT signal
             if vol is not None and len(vol) > 60:
@@ -253,20 +241,13 @@ def compute_signals(data_dict, spy_close, iwm_close):
                 continue
             vs_ma200 = (close / float(ma200) - 1) * 100
 
-            # Beta vs IWM
-            iwm_al = iwm_close.reindex(aligned_px.index, method='ffill').dropna()
-            log_ret  = np.log(aligned_px / aligned_px.shift(1)).dropna()
-            iwm_ret  = np.log(iwm_al / iwm_al.shift(1)).dropna()
-            common   = log_ret.index.intersection(iwm_ret.index)
-            if len(common) > 60:
-                lr = log_ret.reindex(common)
-                ir = iwm_ret.reindex(common)
-                cov = float(lr.cov(ir))
-                var = float(ir.var())
-                beta = cov / var if var > 0 else 1.0
-            else:
-                beta = 1.0
-            beta = max(0.3, min(float(beta), 4.0))
+            # Beta vs SPY, 252 days (as backtested)
+            log_ret = np.log(aligned_px / aligned_px.shift(1)).dropna()
+            spy_lr  = np.log(spy_close / spy_close.shift(1)).dropna()
+            common  = log_ret.index.intersection(spy_lr.index)[-252:]
+            var  = float(spy_lr.reindex(common).var())
+            beta = float(log_ret.reindex(common).cov(spy_lr.reindex(common))) / var if var > 0 else 1.0
+            beta = max(0.3, min(beta if pd.notna(beta) else 1.0, 4.0))
 
             # Realized vol for vol-parity weighting
             rv = log_ret.rolling(63, min_periods=20).std().iloc[-1] * np.sqrt(252)
@@ -440,43 +421,13 @@ def run_init():
 
 
 
-# ── MARKET-WIDE RS LOADER (Option B: rs_composite_pct from rs_ranker.py output) ──
-RS_UNIVERSE_PATH = 'data/rs_universe/latest.json'
-
-def _load_mkt_rs() -> dict:
-    """
-    Load market-wide RS composite percentile from rs_ranker output.
-    Returns {ticker: rs_composite_pct} for the full 5000+ universe.
-    RS_THRESH=80 now means genuine market-wide 80th percentile, not within-pool.
-    Falls back gracefully if file is missing or stale.
-    """
-    p = Path(RS_UNIVERSE_PATH)
-    if not p.exists():
-        print('[RS] latest.json not found — falling back to within-pool RS ranking')
-        return {}
-    try:
-        d = json.loads(p.read_text(encoding='utf-8'))
-        universe = d.get('universe', {})
-        result = {}
-        for ticker, info in universe.items():
-            pct = info.get('rs_composite_pct')
-            if pct is not None:
-                result[ticker] = float(pct)
-        print(f'[RS] Market-wide RS loaded: {len(result)} tickers from {d.get("date", "unknown")}')
-        return result
-    except Exception as e:
-        print(f'[RS] Failed to load latest.json: {e} — falling back to within-pool RS ranking')
-        return {}
-
-
-# ── MODE: REBALANCE ───────────────────────────────────────────────────────────
 def run_rebalance(init=False):
     tickers = load_tickers()
     all_tickers = ['SPY', 'IWM', 'QQQ'] + tickers
 
     # Primary: read from ohlcv.db (no network, always available on Actions)
     print(f'Loading prices from ohlcv.db for {len(all_tickers)} tickers...')
-    data_dict = fetch_from_db(all_tickers, days=310)
+    data_dict = fetch_from_db(all_tickers, days=HISTORY_DAYS, min_len=MIN_BARS)
     db_count  = len(data_dict)
     print(f'  DB: {db_count}/{len(all_tickers)} tickers loaded')
 
@@ -484,7 +435,7 @@ def run_rebalance(init=False):
     missing = [t for t in all_tickers if t not in data_dict]
     if missing:
         print(f'  Yahoo fallback for {len(missing)} missing tickers...')
-        fallback = fetch_many(missing, days=310, threads=FETCH_THREADS)
+        fallback = fetch_many(missing, days=HISTORY_DAYS, threads=FETCH_THREADS)
         data_dict.update(fallback)
         print(f'  Yahoo: {len(fallback)}/{len(missing)} tickers loaded')
 
@@ -508,27 +459,12 @@ def run_rebalance(init=False):
     print(f'Regime: {regime} | vol_trend threshold: {vt}')
 
     print('Computing signals (volume-based vol_trend)...')
-    sig = compute_signals(data_dict, spy_close, iwm_close)
+    sig = compute_signals(data_dict, spy_close)
     if sig.empty:
         print('ERROR: No signals'); return None
 
-    # Option B: augment with market-wide RS percentile from rs_ranker output.
-    # Ensures RS_THRESH=80 means genuine market-wide 80th pct, not within-pool.
-    # Within-pool fallback applies for tickers absent from latest.json.
-    mkt_rs = _load_mkt_rs()
-    if mkt_rs:
-        sig['rs_mkt_pct'] = sig['ticker'].map(mkt_rs)
-        # Where market RS is missing, fall back to within-pool percentile
-        sig['rs_eff_pct'] = sig['rs_mkt_pct'].fillna(sig['rs_pct'])
-        n_mkt  = sig['rs_mkt_pct'].notna().sum()
-        n_fall = sig['rs_mkt_pct'].isna().sum()
-        print(f'[RS] Market-wide RS: {n_mkt} tickers mapped, {n_fall} fallback to within-pool')
-    else:
-        sig['rs_eff_pct'] = sig['rs_pct']  # pure within-pool fallback
-
     # Screens — fetch ADTV for top candidates
-    # rs_eff_pct = market-wide RS when available, within-pool fallback otherwise
-    mask   = ((sig['rs_eff_pct'] >= RS_THRESH) &
+    mask   = ((sig['rs_pct'] >= RS_THRESH) &
               (sig['vs_ma200_pct'] >= 0) &
               (sig['vol_trend'] >= vt))
     passed = sig[mask].nlargest(CANDIDATE_POOL, 'rs_pct')
@@ -790,6 +726,70 @@ def run_rebalance(init=False):
 
 
 # ── MODE: DAILY UPDATE ────────────────────────────────────────────────────────
+def run_weekly_regime_check(now=None):
+    """Once a week is complete, move exposure to 100% / 50% if IWM crossed its MA200.
+
+    Same rule as the backtest overlay (approved by CIO 2026-12-25). The current side is
+    read from actual exposure, so no extra state is kept and a re-run cannot trade twice.
+    """
+    state = load_state()
+    if not state or not state.get('positions'):
+        return
+    now = now or datetime.now(BKK)
+    positions = state['positions']
+    data = fetch_many(list(positions) + ['IWM'], days=HISTORY_DAYS, min_len=2)
+    missing = [t for t in list(positions) + ['IWM'] if t not in data]
+    if missing:
+        raise RuntimeError(f'[WEEKLY] no prices for {missing}; not changing exposure')
+
+    iwm = data['IWM'][0]
+    ma200 = iwm.rolling(200, min_periods=150).mean()
+    # Last close of a finished week: earlier weeks, or this week once it is the weekend.
+    iso_now = tuple(now.isocalendar()[:2])
+    done = [d for d in iwm.index if tuple(d.isocalendar()[:2]) < iso_now or now.weekday() >= 5]
+    if not done or done[-1].strftime('%Y-%m-%d') < state.get('last_rebalance', ''):
+        return
+    bull = bool(iwm[done[-1]] > ma200[done[-1]])
+
+    prices = {t: float(data[t][0].iloc[-1]) for t in positions}
+    mv = sum(float(p['shares']) * prices[t] for t, p in positions.items())
+    cash = float(state.get('cash', 0))
+    nav = mv + cash
+    was_bull = cash / nav < 0.25
+    if bull == was_bull:
+        return
+
+    today = now.strftime('%Y-%m-%d')
+    target = 1.0 if bull else 0.5
+    scale = min(target * nav / mv, (mv + cash / (1 + COST_HALF)) / mv)
+    log = list(state.get('realized_pnl', []))
+    for t, pos in positions.items():
+        old_sh, cost = float(pos['shares']), float(pos['cost_basis'])
+        new_sh = round(old_sh * scale, 4)
+        delta = new_sh - old_sh
+        if delta < 0:
+            exit_px = prices[t] * (1 - COST_HALF)
+            cash += -delta * exit_px
+            log.append({'date': today, 'ticker': t, 'shares_sold': round(-delta, 4), 'cost': cost,
+                        'exit_px': round(exit_px, 4), 'realized_usd': round(-delta * (exit_px - cost), 2),
+                        'pnl_pct': round((exit_px / cost - 1) * 100, 2), 'type': 'partial_sell'})
+        else:
+            buy_px = prices[t] * (1 + COST_HALF)
+            cash -= delta * buy_px
+            pos['cost_basis'] = round((old_sh * cost + delta * buy_px) / new_sh, 4)
+        pos['shares'] = new_sh
+
+    state['cash'] = round(cash, 2)
+    state['nav'] = round(cash + sum(float(p['shares']) * prices[t] for t, p in positions.items()), 2)
+    state['regime'] = 'BULL' if bull else 'BEAR'
+    state['realized_pnl'] = log
+    save_state(state)
+    action = 'ซื้อคืนเป็นลงทุน 100%' if bull else 'ขายครึ่งหนึ่ง เหลือลงทุน 50%'
+    tg_send(f'<b>[US] ปรับขนาดพอร์ต {today}</b>\n'
+            f'IWM {iwm[done[-1]]:.2f} {"เหนือ" if bull else "ต่ำกว่า"}เส้น 200 วัน ({ma200[done[-1]]:.2f})\n'
+            f'{action} ({len(positions)} ตัว) | NAV ${state["nav"]:,.0f}')
+
+
 def run_daily():
     state = load_state()
     if not state:
@@ -1063,4 +1063,5 @@ if __name__ == '__main__':
             print(f'Rebalance due for {this_month} (last: {last_rebalance or "never"}) — running at latest closes...')
             run_rebalance()
         else:
+            run_weekly_regime_check()
             run_daily()

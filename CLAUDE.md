@@ -698,6 +698,12 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 ### Telegram Layout — One Morning Message, One Evening Message (2026-12-25)
 **Rule:** morning = `focus_list_builder.format_telegram` (last step of `daily.yml`, `if: always()`): both paper portfolios, US names with a fired signal (DR symbol inline), and a system line naming any missing or old input. Evening = `thai_pulse_daily.format_compact`. Extra messages only for a trade, a rebalance, or a failure. The individual screens are muted with `TELEGRAM_MUTE=1`; never pad a list with names that have no signal. `--full` gives the old long Thai report.
 
+### v4 Paper Trader — Live Code Must Match the Backtested System (2026-12-25)
+**Symptom:** the US paper portfolio traded a different system from the one tested: 10-year backtest of the live rules gave CAGR 47.9% / Sharpe 1.09 / DD -32.8% against 65.7% / 1.29 / -29.2% for the tested rules.
+**Root cause:** `v4_paper_trader.py` summed daily returns for RS (over-ranks volatile names), added a second market-wide short-term RS gate, used beta against IWM, and fetched 310 calendar days, too few for the 252-day RS leg.
+**Fix:** RS, beta and history length now follow `scripts/backtest/02_compute_signals.py`; the extra gate is removed. Parity check: same 15/15 picks as the backtest on four dates. **Weekly rule added (CIO approved 2026-12-25):** after each completed week, exposure goes to 50% or back to 100% when IWM crosses its MA200 (`run_weekly_regime_check`).
+**Rule:** any change to live selection or sizing must be run through the backtest, and compared pick-for-pick, before it ships.
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.
