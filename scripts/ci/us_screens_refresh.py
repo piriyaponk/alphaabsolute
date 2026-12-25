@@ -119,6 +119,8 @@ def main():
     print(f"[us_screens] market date {market_date}: {len(current)}/{len(tickers)} tickers current")
     if len(current) < MIN_COVERAGE * len(tickers):
         sys.exit("[us_screens] coverage too low -- nothing written")
+    if "--check" in sys.argv:      # weekly.yml: only test that prices load for the list
+        return
     if px[["SPY", "IWM", *SECTOR_ETFS]].iloc[-1].isna().any():
         sys.exit("[us_screens] an index or sector ETF has no bar on the market date -- nothing written")
 

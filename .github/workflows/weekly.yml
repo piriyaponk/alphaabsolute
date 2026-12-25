@@ -51,7 +51,7 @@ jobs:
           PY
 
       - name: Check that prices load for the new list
-        run: python scripts/ci/us_screens_refresh.py
+        run: python scripts/ci/us_screens_refresh.py --check
 
       - name: Commit the list
         run: |
