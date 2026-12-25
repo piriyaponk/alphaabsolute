@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "n_quality": 42,
   "n_quality_signals": 83,
   "ticker_hits": {},
   "pulse_scores": {},
   "rs_map": {
     "AP.BK": 0.0,
-    "BA.BK": 0.0,
     "BAY.BK": 0.0,
+    "BCPG.BK": 0.0,
     "BDMS.BK": 0.0,
     "BEM.BK": 0.0,
     "BGRIM.BK": 0.0,
