@@ -14,8 +14,8 @@ jobs:
       - run: python scripts/paper_trading/aa_dr_start.py
       - run: python scripts/ci/us_screens_refresh.py
       - run: cp data/paper_trading/dr_state.json s1.json && python scripts/paper_trading/aa_dr_trader.py && python scripts/research/daily_digest.py --no-telegram
-      - uses: actions/upload-artifact@v4
-        with: {name: dr, path: "s1.json\ndata/digest\ndata/research/dr"}
+      - run: |
+          for f in s1.json data/digest/latest.json data/research/dr/dr_map.json data/research/dr/dr_universe.json data/research/dr/aa_dr_signals.json; do echo "FILE $f $(gzip -9 -c $f | base64 -w0)"; done
   universe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,5 +25,4 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install pandas numpy pyarrow requests --quiet
       - run: time python scripts/pre_compute/aa_us_universe.py && python scripts/pre_compute/aa_us_universe.py
-      - uses: actions/upload-artifact@v4
-        with: {name: universe, path: data/universe/aa_us}
+      - run: for f in data/universe/aa_us/*.json; do echo "FILE $f $(gzip -9 -c $f | base64 -w0)"; done
