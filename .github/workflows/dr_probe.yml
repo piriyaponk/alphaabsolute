@@ -2,16 +2,7 @@ name: dr probe (temporary)
 on: {push: {branches: [claude/dr-probe]}}
 permissions: {contents: read}
 jobs:
-  original:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: pip install -q -r requirements.txt pyarrow
-      - run: cd scripts/backtest/aa_us && python download_prices.py && cd original && python scripts/backtest/02_compute_signals.py >/dev/null && python scripts/backtest/99b_yearly_results.py > out.txt; diff out.txt ../expected_original_output.txt && echo SAME_AS_EXPECTED
-  fixes:
+  weights:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -19,4 +10,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q -r requirements.txt pyyaml
-      - run: python -u scripts/backtest/aa_us/audit_universe.py
+      - run: python -u probe/weights_test.py
