@@ -29,6 +29,7 @@ RS_PATH  = ROOT / "data" / "rs_universe" / "latest.json"
 
 LOOKBACK_DAYS = 420   # ~400 trading days + buffer
 MIN_TICKERS_RS = 90   # RS percentile threshold to include
+MAX_FAIL_RATIO = 0.1  # share of tickers that may fail before the step counts as failed
 
 
 # ── DB init ────────────────────────────────────────────────────────────────
@@ -206,7 +207,8 @@ def update(rs_min=MIN_TICKERS_RS):
 
     conn.close()
     print(f"\n[done] ok={ok}  err={err}  skipped={skipped}  db={DB_PATH}")
-    return err == 0
+    # One delisted or renamed ticker must not cancel the whole screen; a broad failure must.
+    return err <= MAX_FAIL_RATIO * len(tickers)
 
 
 def status():

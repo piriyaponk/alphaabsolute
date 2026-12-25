@@ -60,7 +60,23 @@ jobs:
         run: |
           python scripts/paper_trading/v4_price_verifier.py || true
 
+      # From here on, steps use !cancelled() so that a paper-trader failure does not
+      # also stop the screens, the morning message and the daily file.
+      - name: Refresh US RS, Minervini and sector RS (no PC needed)
+        id: us_screens
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # on failure the committed ranking stays; the message says it is old
+        timeout-minutes: 8
+        run: python scripts/ci/us_screens_refresh.py
+
+      - name: Refresh Thai sector labels (set.or.th)
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # on failure the committed map stays
+        timeout-minutes: 3
+        run: python scripts/ci/thai_sector_map.py
+
       - name: Restore PULSE-US OHLCV cache
+        if: ${{ !cancelled() }}
         uses: actions/cache@v4
         with:
           path: data/research/pulse_us/pulse_us_ohlcv.db
@@ -69,6 +85,8 @@ jobs:
             pulse-us-ohlcv-${{ runner.os }}-
 
       - name: Update PULSE-US OHLCV data
+        id: us_prices
+        if: ${{ !cancelled() }}
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
         run: |
@@ -76,6 +94,7 @@ jobs:
 
       - name: Check RS data freshness
         id: rs_check
+        if: ${{ !cancelled() && steps.us_prices.outcome == 'success' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -111,7 +130,7 @@ jobs:
 
       - name: Run PULSE-US Best Final screen
         id: pulse_best_final
-        if: steps.rs_check.outcome == 'success'
+        if: ${{ !cancelled() && steps.rs_check.outcome == 'success' }}
         run: |
           python scripts/research/pulse_us/pulse_us_best_final.py --no-telegram
 
@@ -132,7 +151,7 @@ jobs:
 
       - name: Run PULSE-US Daily (multi-signal)
         id: pulse_daily
-        if: steps.rs_check.outcome == 'success'
+        if: ${{ !cancelled() && steps.rs_check.outcome == 'success' }}
         env:
           TELEGRAM_MUTE: "1"   # covered by the morning message
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -157,7 +176,7 @@ jobs:
 
       - name: Run PULSE-DR Daily
         id: pulse_dr
-        if: steps.pulse_daily.outcome == 'success'
+        if: ${{ !cancelled() && steps.pulse_daily.outcome == 'success' }}
         env:
           TELEGRAM_MUTE: "1"   # covered by the morning message
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -195,17 +214,21 @@ jobs:
                             json={'chat_id':c,'text':'[DR] PULSE-DR Daily FAILED — check GitHub Actions logs'},timeout=10)
           " || true
 
-      - name: Build Daily Focus List (strategist universe)
-        id: focus_list
-        if: always()   # this is the one morning message: send it even if a screen failed
+      - name: Build Daily Focus List (file for strategist agents, no message)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/research/focus_list_builder.py
+
+      - name: Morning message and daily file
+        id: digest
+        if: ${{ !cancelled() }}   # this is the one morning message: send it even if a screen failed
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          python scripts/research/focus_list_builder.py
+        run: python scripts/research/daily_digest.py
 
-      - name: Alert on Focus List failure
-        if: failure() && steps.focus_list.outcome == 'failure'
+      - name: Alert on morning message failure
+        if: failure() && steps.digest.outcome == 'failure'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -216,7 +239,7 @@ jobs:
           c = os.environ.get('TELEGRAM_CHAT_ID')
           if t and c:
               requests.post(f'https://api.telegram.org/bot{t}/sendMessage',
-                            json={'chat_id':c,'text':'[FOCUS] Focus List Builder FAILED -- daily_focus_list.json not updated. Check GitHub Actions logs.'},timeout=10)
+                            json={'chat_id':c,'text':'Morning message FAILED -- check GitHub Actions logs (daily_digest.py)'},timeout=10)
           " || true
 
       - name: Monthly DR universe refresh (1st of month only)
@@ -238,9 +261,24 @@ jobs:
           "
 
       - name: Commit state update
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "AlphaAbsolute Bot"
           git config user.email "bot@alphaabsolute.local"
-          git add data/paper_trading/state.json data/paper_trading/price_verify_latest.json data/research/pulse_us/pulse_us_best_final_signals.json data/research/pulse_us/pulse_us_daily_signals.json data/research/dr/dr_daily_signals.json data/research/dr/dr_map.json data/research/dr/dr_universe.json data/research/daily_focus_list.json
-          git diff --staged --quiet || git commit -m "paper: state $(date -u +%Y-%m-%d)"
-          git push
+          # The PC publishes its own RS ranking; the CI copy is for this run only.
+          git checkout -- data/rs_universe
+          git add data/digest
+          for f in data/research/us_screens_daily.json data/research/thai_sector_map.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          git add -u   # every other tracked change; a dirty tree makes rebase refuse to run
+          git diff --staged --quiet && exit 0
+          git commit -m "paper: state $(date -u +%Y-%m-%d)"
+          # The Thai workflow starts at the same minute and also pushes to main.
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1

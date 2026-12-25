@@ -12,6 +12,7 @@ Output:
   pulse_signals.db `focus_list` table  — SQL queryable by downstream agents
 
 Run: after thai_pulse_daily.py + dr_daily_screen.py complete
+The morning Telegram message is scripts/research/daily_digest.py.
 """
 import json
 import os
@@ -19,8 +20,6 @@ import sqlite3
 import sys
 from datetime import date, datetime
 from pathlib import Path
-
-import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -35,8 +34,6 @@ DR_SIGNALS   = ROOT / "data/research/dr/dr_daily_signals.json"
 DR_MAP_PATH  = ROOT / "data/research/dr/dr_map.json"
 RS_LATEST    = ROOT / "data/rs_universe/latest.json"
 SHORTLIST    = ROOT / "data/research/shortlist_today.json"
-US_STATE     = ROOT / "data/paper_trading/state.json"
-TH_PORTFOLIO = ROOT / "data/research/thai_paper_portfolio.json"
 OUT_PATH     = ROOT / "data/research/daily_focus_list.json"
 
 TH_SET100_MIN = 10   # min SET100-proxy tickers
@@ -567,116 +564,6 @@ def run():
     return output
 
 
-def _send_telegram(text: str) -> bool:
-    if os.environ.get("TELEGRAM_MUTE") == "1":
-        print("[Telegram] muted (duplicate screen)")
-        return True
-    token   = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
-    if not token or not chat_id:
-        # Try .env file
-        env_path = ROOT / ".env"
-        if env_path.exists():
-            for line in env_path.read_text(encoding="utf-8").splitlines():
-                if line.startswith("TELEGRAM_BOT_TOKEN=") and not token:
-                    token = line.split("=", 1)[1].strip()
-                elif line.startswith("TELEGRAM_CHAT_ID=") and not chat_id:
-                    chat_id = line.split("=", 1)[1].strip()
-    if not token or not chat_id:
-        print("  [WARN] TELEGRAM creds not found — skipping push")
-        return False
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = {"chat_id": chat_id, "text": text}  # plain text: nothing to escape
-    try:
-        resp = requests.post(url, json=payload, timeout=10)
-        resp.raise_for_status()
-        print(f"  [OK] Telegram sent ({len(text)} chars)")
-        return True
-    except Exception as e:
-        print(f"  [ERROR] Telegram failed: {e}")
-        return False
-
-
-def _read_json(path: Path) -> dict:
-    """Missing or broken input must not stop the morning message; the gap is reported instead."""
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
-        print(f"  [WARN] cannot read {path.name}: {e}")
-        return {}
-
-
-def format_telegram(output: dict) -> str:
-    """The one morning message: portfolios first, then only names with a fired signal."""
-    today = date.fromisoformat(output["date"])
-    problems: list[str] = []
-    lines = [f"เช้า {today:%d/%m/%Y}", ""]
-
-    def check_date(label: str, value: str, max_age: int = 0):
-        if not value:
-            problems.append(f"{label}: ไม่มีข้อมูล")
-        elif (today - date.fromisoformat(value[:10])).days > max_age:
-            problems.append(f"{label}: ข้อมูลเก่า ({value[:10]})")
-
-    # US paper portfolio
-    st = _read_json(US_STATE)
-    held = set(st.get("positions", {}))
-    hist = st.get("nav_history", {})
-    days = sorted(hist)
-    if days:
-        nav = hist[days[-1]]
-        qqq = st.get("qqq_nav_history", {})
-        qd = sorted(qqq)
-        day = f"{(nav / hist[days[-2]] - 1) * 100:+.1f}% วันนี้" if len(days) > 1 else ""
-        qqq_day = f" (QQQ {(qqq[qd[-1]] / qqq[qd[-2]] - 1) * 100:+.1f}%)" if len(qd) > 1 else ""
-        lines.append(f"พอร์ต US ${nav:,.0f}  {day}{qqq_day}")
-        total = (nav / st.get("inception_nav", nav) - 1) * 100
-        qqq_total = f" (QQQ {(qqq[qd[-1]] / st['qqq_inception'] - 1) * 100:+.1f}%)" if qd and st.get("qqq_inception") else ""
-        lines.append(f"ตั้งแต่เริ่ม {total:+.1f}%{qqq_total} | ถือ {len(held)} ตัว")
-        if st.get("last_rebalance") == str(today):
-            lines.append("วันนี้ปรับพอร์ต ดูข้อความ Rebalance")
-    check_date("พอร์ต US", days[-1] if days else "")
-
-    # Thai paper portfolio (built by its own workflow; yesterday's close is expected)
-    th = _read_json(TH_PORTFOLIO)
-    if th:
-        names = th.get("holdings", [])
-        lines.append(f"พอร์ตไทย ฿{th.get('nav', 0):,.0f} | " + (f"ถือ {', '.join(names)}" if names else "เงินสดทั้งหมด"))
-    check_date("พอร์ตไทย", str(th.get("last_update", "")), max_age=4)
-
-    # US signals, with the Thai DR next to the name instead of a separate message
-    us = _read_json(US_SIGNALS)
-    rs = _read_json(RS_LATEST)
-    universe = rs.get("universe", {})
-    dr = _read_json(DR_SIGNALS)
-    dr_by = {p["us_ticker"]: p for p in dr.get("picks", [])}
-    scores = us.get("pulse_scores", {})
-    hits = sorted(us.get("ticker_hits", {}), key=lambda t: -scores.get(t, {}).get("avg_h3", 0))
-    shown = hits[:5] + [t for t in dr_by if t in hits[5:]]
-    lines += ["", f"สัญญาณ US ({len(hits)} ตัว)" if hits else "สัญญาณ US: ไม่มีวันนี้"]
-    for t in shown:
-        price = (universe.get(t) or {}).get("price_last")
-        line = f"- {t}" + (f" ${price:,.2f}" if price else "") + f"  HR {scores.get(t, {}).get('avg_h3', 0):.0f}%"
-        if t in dr_by:
-            line += f"  DR: {dr_by[t]['set_symbol']}" + (" (ซื้อขายน้อย)" if dr_by[t]["val_thb"] < 100_000 else "")
-        if t in held:
-            line += "  [ถืออยู่]"
-        lines.append(line)
-    check_date("PULSE-US", us.get("date", ""))
-    check_date("PULSE-DR", dr.get("date", ""))
-    check_date("RS US", rs.get("date", ""), max_age=5)
-
-    lines += ["", "สัญญาณไทยส่งรอบเย็น"]
-    lines.append("ระบบ: ปกติ" if not problems else "ต้องตรวจ:")
-    lines += [f"! {p}" for p in problems]
-    return "\n".join(lines)
-
-
 if __name__ == "__main__":
     result = run()
     print(f"\nSummary: {result['summary']}")
-    msg = format_telegram(result)
-    print("\n--- Telegram preview ---")
-    print(msg)
-    print("------------------------")
-    _send_telegram(msg)

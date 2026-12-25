@@ -696,7 +696,19 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Testing trap:** the script does `os.chdir` to its own repo root at import, so running it "in a temp folder" still writes the real `data/paper_trading/state.json`. To dry-run, copy the script into the temp tree and import it from there.
 
 ### Telegram Layout — One Morning Message, One Evening Message (2026-12-25)
-**Rule:** morning = `focus_list_builder.format_telegram` (last step of `daily.yml`, `if: always()`): both paper portfolios, US names with a fired signal (DR symbol inline), and a system line naming any missing or old input. Evening = `thai_pulse_daily.format_compact`. Extra messages only for a trade, a rebalance, or a failure. The individual screens are muted with `TELEGRAM_MUTE=1`; never pad a list with names that have no signal. `--full` gives the old long Thai report.
+**Rule:** morning = `scripts/research/daily_digest.py` (last step of `daily.yml`, runs even if a screen failed): (1) both paper portfolios, (2) one Top Pick list merged from PULSE, Minervini and RS for US and Thai names, tagged with the screens passed, most screens first, (3) sectors to look at / avoid from sector RS, then any missing or old input. Evening = `thai_pulse_daily.format_compact`. Extra messages only for a trade, a rebalance, or a failure. The individual screens are muted with `TELEGRAM_MUTE=1`. `--full` gives the old long Thai report.
+**Daily file:** the same content is written to `data/digest/latest.json`, `data/digest/YYYY-MM-DD.json` and `data/digest/index.json` (list of dates) for an artifact page to read.
+**RRG:** sector picks are RS only. The in-house RRG awaits CIO approval; the message says so. Do not wire an RRG in, or remove that line, before approval.
+**Tag counts overlap:** PULSE, Minervini and RS all select on relative strength, so "3 screens" is not three independent confirmations. Not backtested as a ranking.
+
+### US RS on CI — Computed There, Not Taken From the PC (2026-12-25)
+**Symptom:** with the PC off, CI ranked US names from a 72-day-old `latest.json`, and there was no Minervini or RS screen on CI at all.
+**Fix:** `scripts/ci/us_screens_refresh.py` downloads the whole active universe from Yahoo (~1 min), cuts stocks and QQQ at the same completed session, and rebuilds the percentile distribution and `latest.json` for that run only (not committed; the PC publishes its own). It writes nothing if under 80% of tickers are current, and the message then reports old data.
+**CI and PC values differ:** same prices, but the PC maps returns onto a weekly distribution (2026-12-18 when checked), which put its median 1M percentile at 33 instead of ~50. CI rebuilds the distribution on the same date as the prices.
+**Minervini on CI has no fundamental gate** (EPS/revenue live only in the PC's ohlcv.db). About 20% of liquid US names pass, so names on that screen alone are cut to the 15 highest RS per market.
+
+### Thai Sector Labels (2026-12-25)
+`thai_ohlcv.db` has no sector column. `scripts/ci/thai_sector_map.py` writes `data/research/thai_sector_map.json` from set.or.th every morning, with coverage and unlabelled names. mai stocks have an industry group but no sector at SET: they are labelled `mai-<industry>` and left out of the sector ranking. A sector needs at least 3 liquid stocks to be ranked.
 
 ### v4 Paper Trader — Live Code Must Match the Backtested System (2026-12-25)
 **Symptom:** the US paper portfolio traded a different system from the one tested: 10-year backtest of the live rules gave CAGR 47.9% / Sharpe 1.09 / DD -32.8% against 65.7% / 1.29 / -29.2% for the tested rules.
