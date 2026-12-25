@@ -591,19 +591,8 @@ def _get_index_closes(period_days: int = 290) -> list:
     RS formula: stock_price_ratio / index_price_ratio
     e.g. stock +5%, NASDAQ +2% → 1.05/1.02 = 1.0294 → RS = +2.94%
     """
-    cache = DATA_DIR / "_index_cache.json"
-    today = date.today().isoformat()
-    if cache.exists():
-        try:
-            c = json.loads(cache.read_text())
-            if c.get("date") == today and c.get("ticker") == "QQQ":
-                return c["closes"]
-        except Exception:
-            pass
-    closes = _fetch_closes("QQQ", period_days)
-    if closes:
-        cache.write_text(json.dumps({"date": today, "ticker": "QQQ", "closes": closes}), encoding="utf-8")
-    return closes
+    # No date-keyed file cache: it served closes that ended days before the stock data.
+    return _fetch_closes("QQQ", period_days)
 
 
 def _rs_ratio(stock_closes: list, index_closes: list, days: int):

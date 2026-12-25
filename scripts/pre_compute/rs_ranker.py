@@ -18,6 +18,7 @@ Cost: $0 (pure Python formulas on price data -- no LLM calls)
 """
 
 import json
+import sqlite3
 import os
 import sys
 from datetime import datetime, date, timedelta
@@ -225,28 +226,51 @@ def fetch_ohlcv(ticker: str, period_days: int = 280) -> dict:
     return {}
 
 
-def get_index_closes(period_days: int = 280) -> list:
+# A date counts as complete when it has >= 90% of the median ticker count of recent dates.
+MIN_COVERAGE_RATIO = 0.9
+
+
+def latest_complete_date(db_path: Path = None) -> str:
+    """Newest ohlcv date that holds (nearly) the whole universe, not just a few ETF rows."""
+    db_path = db_path or BASE_DIR / "data" / "ohlcv.db"
+    with sqlite3.connect(str(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT date, COUNT(*) FROM ohlcv WHERE close IS NOT NULL "
+            "GROUP BY date ORDER BY date DESC LIMIT 20").fetchall()
+    if not rows:
+        raise RuntimeError("[RS Ranker] ohlcv.db has no price rows")
+    median = sorted(n for _, n in rows)[len(rows) // 2]
+    return next(d for d, n in rows if n >= MIN_COVERAGE_RATIO * median)
+
+
+def _db_ohlcv(ticker: str, period_days: int, as_of: str) -> dict:
+    """Bars from ohlcv.db up to and including as_of; {} when the DB has too few."""
+    sys.path.insert(0, str(BASE_DIR))
+    from scripts.utils.ohlcv_store import OHLCVStore
+    data = OHLCVStore().get_ohlcv(ticker, days=period_days + 30)
+    if not data:
+        return {}
+    keep = [i for i, d in enumerate(data["dates"]) if str(d)[:10] <= as_of][-period_days:]
+    if len(keep) < 30:
+        return {}
+    return {k: [data[k][i] for i in keep] for k in ("dates", "close", "volume")}
+
+
+def get_index_closes(period_days: int, market_date: str) -> list:
     """
-    Cache QQQ (NASDAQ) closes for the session.
+    QQQ (NASDAQ) closes ending exactly on market_date, read from ohlcv.db.
     Index: QQQ — same index used by rs_benchmark.py for the distribution.
     Formula: RS = (1 + stock_ret) / (1 + qqq_ret) - 1
+    No cache: an index ending on another date than the stocks corrupts every RS value,
+    so that case raises instead of ranking.
     """
-    cache_file = DATA_DIR / "_index_cache.json"
-    today_str = date.today().isoformat()
-
-    if cache_file.exists():
-        try:
-            c = json.loads(cache_file.read_text())
-            if c.get("date") == today_str and c.get("ticker") == "QQQ":
-                return c["closes"]
-        except Exception:
-            pass
-
-    data = fetch_ohlcv("QQQ", period_days)
-    closes = data.get("close", [])
-    if closes:
-        cache_file.write_text(json.dumps({"date": today_str, "ticker": "QQQ", "closes": closes}), encoding="utf-8")
-    return closes
+    data = _db_ohlcv("QQQ", period_days, market_date)
+    dates = data.get("dates") or []
+    last = str(dates[-1])[:10] if dates else None
+    if last != market_date:
+        raise RuntimeError(
+            f"[RS Ranker] QQQ ends {last} but stock prices end {market_date} -- not ranking")
+    return data["close"]
 
 
 # ─── RS Calculation ───────────────────────────────────────────────────────────
@@ -603,7 +627,9 @@ def run():
             pass  # corrupted file — proceed with rebuild
 
     # 1. Fetch QQQ (NASDAQ) as index benchmark
-    index_closes = get_index_closes(280)
+    market_date = latest_complete_date()
+    print(f"[RS Ranker] Market date: {market_date}")
+    index_closes = get_index_closes(280, market_date)
     if len(index_closes) < 30:
         print("[RS Ranker] ERROR: Cannot fetch QQQ (NASDAQ) data -- aborting.")
         return
@@ -620,7 +646,8 @@ def run():
     # 3. Fetch all tickers
     raw_data = {}   # ticker -> {rs_1w, rs_2w, ..., price_fields}
     for ticker in universe:
-        data = fetch_ohlcv(ticker, 400)   # 400 days = enough for 1.5Y high + 200D MA
+        # 400 days = enough for 1.5Y high + 200D MA; cut at market_date to match the index
+        data = _db_ohlcv(ticker, 400, market_date) or fetch_ohlcv(ticker, 400)
         closes  = data.get("close", [])
         volumes = data.get("volume", [])
         if len(closes) < 25:
@@ -882,19 +909,9 @@ def run():
     try:
         from scripts.utils.ohlcv_store import OHLCVStore
         store = OHLCVStore()
-        # Use the last actual trading date from OHLCV, not today's calendar date.
-        # When rs_ranker runs on a weekend, today's date is not a trading day and
-        # would create phantom non-trading rows in rs_daily.
-        _market_date = None
-        try:
-            import sqlite3 as _sqlite3
-            _db_path = str(BASE_DIR / "data" / "ohlcv.db")
-            with _sqlite3.connect(_db_path) as _conn:
-                _row = _conn.execute("SELECT MAX(date) FROM ohlcv WHERE close IS NOT NULL").fetchone()
-                _market_date = _row[0] if _row and _row[0] else None
-        except Exception:
-            pass
-        today_iso = _market_date if _market_date else date.today().isoformat()
+        # Label rows with the date the prices end on, never with today's calendar date
+        # and never with a date that only has a few benchmark rows.
+        today_iso = market_date
         if today_iso != date.today().isoformat():
             print(f"  [rs_daily] Using last market date {today_iso} (today={date.today().isoformat()})")
         rs_rows = []
