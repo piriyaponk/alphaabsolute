@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "market_context": {
     "n_universe": 1798,
     "n_rs70": 446,
@@ -7,8 +7,8 @@
     "pct_rs70": 24.8
   },
   "n_quality": 195,
-  "total_hits": 19,
-  "unique_tickers": 9,
+  "total_hits": 30,
+  "unique_tickers": 10,
   "pulse_scores": {
     "AMC": {
       "breadth": 1,
@@ -37,11 +37,12 @@
     "ANF": {
       "breadth": 1,
       "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
+      "avg_h3": 78.3,
+      "n_signals_fired": 4,
       "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_REC_ddr30_ATH3_bt70_vc75",
+        "F_REC_ddr30_ATH5_bt70"
       ]
     },
     "ASX": {
@@ -196,11 +197,12 @@
     "OKTA": {
       "breadth": 1,
       "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
       "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
       ]
     },
     "PLTR": {
@@ -242,11 +244,14 @@
       "top_signals": []
     },
     "U": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
     "UMC": {
       "breadth": 0,
@@ -276,6 +281,8 @@
       "F_REC_ddr25_ATH5_bt70"
     ],
     "ANF": [
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_REC_ddr30_ATH3_bt70_vc75",
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
@@ -301,10 +308,21 @@
       "F_REC_ddr25_ATH5_bt70"
     ],
     "OKTA": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "PLTR": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "PLTR": [
+    "U": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ]
