@@ -143,7 +143,8 @@ jobs:
           TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONIOENCODING:   utf-8
         run: |
-          python -X utf8 scripts/research/thai_pulse/thai_pulse_daily.py 2>&1
+          # --no-telegram: the 17:30 EOD run already sent this same screen.
+          python -X utf8 scripts/research/thai_pulse/thai_pulse_daily.py --no-telegram 2>&1
 
       - name: Alert on PULSE-TH failure
         if: failure() && steps.pulse_th.outcome == 'failure'

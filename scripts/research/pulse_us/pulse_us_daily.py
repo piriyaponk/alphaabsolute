@@ -728,18 +728,21 @@ def format_telegram(result, mkt, run_date):
 
 
 def send_telegram(text, token, chat_id):
+    if os.environ.get("TELEGRAM_MUTE") == "1":
+        print("[Telegram] muted (duplicate screen)")
+        return True
     # Telegram hard limit: 4096 chars per message
     if len(text) > 4000:
         text = text[:3970] + '\n... [truncated]'
     url = f'https://api.telegram.org/bot{token}/sendMessage'
     try:
         r = requests.post(url, json={'chat_id': chat_id, 'text': text, 'parse_mode': 'HTML'},
-                          verify=False, timeout=10)
+                          timeout=10)
         if r.ok:
             return True
         if r.status_code == 400:
             r2 = requests.post(url, json={'chat_id': chat_id, 'text': text},
-                               verify=False, timeout=10)
+                               timeout=10)
             return r2.ok
         return False
     except Exception as e:

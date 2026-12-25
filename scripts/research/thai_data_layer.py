@@ -92,7 +92,7 @@ SET_ALL_TICKERS = [
 
     # ── Large Cap / SET50 ─────────────────────────────────────────────────────
     # Banks
-    "KBANK.BK","BBL.BK","SCB.BK","KTB.BK","BAY.BK","TISCO.BK","KKP.BK","CIMBT.BK",
+    "KBANK.BK","BBL.BK","SCB.BK","KTB.BK","BAY.BK","TISCO.BK","KKP.BK",
     # Energy / Petrochem
     "PTT.BK","PTTEP.BK","PTTGC.BK","TOP.BK","IRPC.BK","BCP.BK","BAFS.BK","SPRC.BK",
     "SUSCO.BK",

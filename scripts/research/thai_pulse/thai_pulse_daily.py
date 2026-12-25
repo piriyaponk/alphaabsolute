@@ -1012,6 +1012,9 @@ def format_telegram(result: dict, run_date: datetime) -> list[str]:
 
 
 def send_telegram(text: str) -> bool:
+    if os.environ.get("TELEGRAM_MUTE") == "1":
+        print("[Telegram] muted (duplicate screen)")
+        return True
     token = os.getenv("TELEGRAM_BOT_TOKEN", "")
     chat  = os.getenv("TELEGRAM_CHAT_ID", "")
     if not token or not chat:
@@ -1033,7 +1036,7 @@ def send_telegram(text: str) -> bool:
         if parse_mode:
             payload["parse_mode"] = parse_mode
         try:
-            r = requests.post(url, json=payload, timeout=10, verify=False)
+            r = requests.post(url, json=payload, timeout=10)
             if r.status_code == 200:
                 return True
             if r.status_code == 400 and parse_mode:

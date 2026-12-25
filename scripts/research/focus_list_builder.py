@@ -566,6 +566,9 @@ def run():
 
 
 def _send_telegram(text: str) -> bool:
+    if os.environ.get("TELEGRAM_MUTE") == "1":
+        print("[Telegram] muted (duplicate screen)")
+        return True
     token   = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
     if not token or not chat_id:
@@ -583,10 +586,10 @@ def _send_telegram(text: str) -> bool:
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = {"chat_id": chat_id, "text": text, "parse_mode": "Markdown"}
     try:
-        resp = requests.post(url, json=payload, timeout=10, verify=False)
+        resp = requests.post(url, json=payload, timeout=10)
         if resp.status_code == 400:
             payload.pop("parse_mode")
-            resp = requests.post(url, json=payload, timeout=10, verify=False)
+            resp = requests.post(url, json=payload, timeout=10)
         resp.raise_for_status()
         print(f"  [OK] Telegram sent ({len(text)} chars)")
         return True

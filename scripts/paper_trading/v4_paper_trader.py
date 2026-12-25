@@ -396,14 +396,14 @@ def tg_send(text):
     try:
         r = requests.post(url, json={
             'chat_id': TELEGRAM_CHAT, 'text': text, 'parse_mode': 'HTML'
-        }, verify=False, timeout=10)
+        }, timeout=10)
         if r.ok:
             print('[Telegram] Sent OK')
         elif r.status_code == 400:
             # HTML parse error — retry as plain text (unescaped chars safe in plain mode)
             r2 = requests.post(url, json={
                 'chat_id': TELEGRAM_CHAT, 'text': text
-            }, verify=False, timeout=10)
+            }, timeout=10)
             print('[Telegram] Sent (plain fallback)' if r2.ok else f'[Telegram] Error (plain): {r2.text}')
         else:
             print(f'[Telegram] Error {r.status_code}: {r.text}')

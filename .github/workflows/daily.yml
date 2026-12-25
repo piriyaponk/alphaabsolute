@@ -195,6 +195,7 @@ jobs:
       - name: Build Daily Focus List (strategist universe)
         id: focus_list
         env:
+          TELEGRAM_MUTE: "1"   # file is still built; the message repeated the screens above
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
