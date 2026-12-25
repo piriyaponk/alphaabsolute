@@ -831,6 +831,16 @@ def main():
     chat_id = os.getenv('TELEGRAM_CHAT_ID')
     messages = format_telegram(result, mkt, run_date)
 
+    # latest.json is produced on the CIO's machine; the CI copy can be months old.
+    # Say so inside the message -- the header date is the run date, not the RS date.
+    with open(RS_PATH, encoding="utf-8") as f:
+        rs_date = json.load(f).get('date', '')
+    rs_age = (run_date - datetime.strptime(rs_date, '%Y-%m-%d')).days if rs_date else None
+    if messages and (rs_age is None or rs_age > 5):
+        messages[0] = (f"⚠️ <b>STALE DATA</b>: RS ranking is from {rs_date or 'an unknown date'} "
+                       f"({rs_age if rs_age is not None else '?'} days old). "
+                       f"Do not act on this list.\n\n" + messages[0])
+
     if args.no_telegram or not token or not chat_id:
         if not args.no_telegram and (not token or not chat_id):
             print("[WARN] Telegram not configured — signals not sent. "

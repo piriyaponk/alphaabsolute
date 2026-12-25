@@ -111,10 +111,9 @@ def _compute_rs_from_ohlcv(tickers: list, as_of_date: str) -> dict:
         if not returns:
             return {}
         # Percentile rank across full universe, return only requested tickers
-        import scipy.stats as _stats
         vals = list(returns.values())
         all_tickers = list(returns.keys())
-        ranks = _stats.rankdata(vals)
+        ranks = pd.Series(vals).rank().to_numpy()  # ties averaged; no scipy (not installed in CI)
         n = len(vals)
         universe_rs = {t: round(float(r / n * 100), 1) for t, r in zip(all_tickers, ranks)}
         print(f"[rs_compute] Ranked {n} tickers from full universe")
@@ -139,7 +138,6 @@ def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
     if not _OHLCV_DB.exists():
         return {}
     try:
-        import scipy.stats as _stats
         conn = sqlite3.connect(str(_OHLCV_DB))
         rows = conn.execute(
             "SELECT ticker, date, close FROM thai_ohlcv "
@@ -201,7 +199,7 @@ def _compute_rs_momentum_from_ohlcv(as_of_date: str) -> dict:
         def _pct(window: str) -> dict:
             tks = list(rets.keys())
             vals = [rets[t][window] for t in tks]
-            ranks = _stats.rankdata(vals)
+            ranks = pd.Series(vals).rank().to_numpy()
             n = len(vals)
             return {t: round(float(r / n * 100), 1) for t, r in zip(tks, ranks)}
 
@@ -377,8 +375,9 @@ def load_signal_matrix(quality_sigs: list[dict], target_date: str | None = None)
             rs_map = {t: db_rs.get(t, 0.0) for t in tickers}
             print(f"[rs] Fallback: loaded RS from pulse_signals.db for {sum(1 for v in db_rs.values() if v > 0)}/{len(tickers)} tickers")
         else:
-            rs_map = {t: 0.0 for t in tickers}
-            print("[WARN] No RS data available — RS will show as 0 in focus list")
+            # RS=0 for everyone drops every ticker at the RS floor and sends "0 hits"
+            # as if it were a market result. Fail so the workflow alerts instead.
+            raise RuntimeError("[ABORT] no RS data could be computed. Will not send an empty screen.")
 
     # ── Secondary RS floor — defend against stale CSV ────────────────────────────
     # thai_entry_screen.py may have written the CSV with an old RS window (e.g. 21d)

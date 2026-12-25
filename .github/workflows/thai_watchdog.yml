@@ -38,13 +38,8 @@ jobs:
       - name: Install dependencies
         run: pip install pandas numpy requests
 
-      - name: Restore thai_ohlcv.db from cache
-        uses: actions/cache@v4
-        with:
-          path: data/research/thai_ohlcv.db
-          key: thai-ohlcv-db-${{ runner.os }}-${{ hashFiles('scripts/research/thai_data_layer.py') }}
-          restore-keys: |
-            thai-ohlcv-db-${{ runner.os }}-
+      # No actions/cache here: an old cache replaced the committed thai_ohlcv.db, so the
+      # watchdog reported on a copy whose entry signals ended 2026-10-09.
 
       - name: Update thai_ohlcv.db
         env:

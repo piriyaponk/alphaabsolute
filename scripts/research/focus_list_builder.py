@@ -600,6 +600,12 @@ def format_telegram(output: dict) -> str:
     s = output["summary"]
     lines = [f"📋 *Focus List* [{today}]"]
     lines.append(f"Total: {s['total']} | TH-PULSE:{s['th_pulse_count']} SET100:{s['th_set100_count']} DR:{s['dr_count']} US:{s['pulse_us_count']}")
+    # US RS comes from latest.json, which can be months old on CI: say so in the message.
+    rs_date = ""
+    if RS_LATEST.exists():
+        rs_date = json.loads(RS_LATEST.read_text(encoding="utf-8")).get("date", "")
+    if not rs_date or (date.fromisoformat(today) - date.fromisoformat(rs_date)).days > 5:
+        lines.append(f"⚠️ US RS data is from {rs_date or 'an unknown date'} - treat US/DR names as stale")
     lines.append("")
 
     # TH-PULSE section — up to 5
