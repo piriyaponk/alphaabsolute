@@ -689,6 +689,12 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Telegram volume:** screens that GitHub Actions already sends are muted locally (`_DUPLICATE_SENDERS` in the runner, `TELEGRAM_MUTE=1` in senders); the CI focus list is muted and the 07:00 Thai run no longer resends PULSE-TH.
 **TLS:** the runner injects `truststore` (Windows store) so WARP works with verification on; main Telegram senders no longer pass `verify=False`. Data fetches still do in many files.
 
+### v4 Paper Trader — A Missed Month Must Not Stop Rebalancing (2026-12-25)
+**Symptom:** US paper portfolio held the same 15 names from 2026-10-01; no rebalance in November or December.
+**Root cause:** the daily mode rebalanced only if `last_rebalance` was in the PREVIOUS month and `day <= 3`. After one missed month the first condition could never be true again.
+**Fix:** `scripts/paper_trading/v4_paper_trader.py` — rebalance on the first weekday run where `last_rebalance` month < current month.
+**Testing trap:** the script does `os.chdir` to its own repo root at import, so running it "in a temp folder" still writes the real `data/paper_trading/state.json`. To dry-run, copy the script into the temp tree and import it from there.
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.

@@ -1049,16 +1049,17 @@ if __name__ == '__main__':
         last_reb_month = last_rebalance[:7] if last_rebalance else ''   # 'YYYY-MM'
         this_month     = bkk_dt.strftime('%Y-%m')
         prev_month     = (bkk_dt.replace(day=1) - timedelta(days=1)).strftime('%Y-%m')
-        # Fire if: day <= 3 AND we haven't rebalanced this month yet AND it's a weekday
-        is_first_trading_day = (
-            bkk_dt.day <= 3 and
+        # Fire on the first weekday run that finds no rebalance for this month yet.
+        # Requiring last_reb_month == prev_month (and day <= 3) stopped rebalancing
+        # for good after one missed month.
+        rebalance_due = (
             bkk_dt.weekday() < 5 and          # Mon–Fri
-            last_reb_month == prev_month       # haven't done this month yet
+            last_reb_month < this_month        # covers missed months too
         )
         if state is None:
             run_init()
-        elif is_first_trading_day:
-            print(f'First trading day of {this_month} — running rebalance (using {prev_month} closes)...')
+        elif rebalance_due:
+            print(f'Rebalance due for {this_month} (last: {last_rebalance or "never"}) — running at latest closes...')
             run_rebalance()
         else:
             run_daily()
