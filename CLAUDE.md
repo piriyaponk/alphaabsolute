@@ -669,6 +669,12 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **Why it cannot recur silently:** any future filler/partial date is excluded at load and logged as `[session-filter] ignoring N non-session/partial date(s)`. Do NOT switch the ADTV `.mean()` to `nanmean` — that would silently change eligibility for new listings and gaps. Do NOT delete the filler rows; they are inert once filtered.
 **Still open:** other readers of `thai_ohlcv` that use `MAX(date)` (paper trader, RS monitor) are not yet audited for the same filler-date case; CI steps that pipe through `| tail` hide non-zero exit codes (no `pipefail`).
 
+### CI Commit Step — Stage All Tracked Changes Before Rebase (2026-12-25)
+**Symptom:** `thai_eod_update.yml` failed at "Commit updated DB" with `error: cannot rebase: You have unstaged changes` (exit 128), so the day's `thai_ohlcv.db` was committed on the runner but never pushed.
+**Root cause:** the step staged a hand-written list of four files while the scripts also modify other tracked files; `git rebase` refuses a dirty work tree. `thai_paper_trade.yml` had already been fixed for this, the EOD workflow had not.
+**Fix:** `git add -u` before `git commit` in `thai_eod_update.yml`. Any CI step that rebases must do the same; a hand-written file list is not enough.
+**Still open:** `daily.yml`, `paper_trading.yml`, `weekly.yml` also stage fixed lists and are not audited for this. `git rebase -X ours` resolves conflicts in favour of `origin/main`, so a conflicting file from the current run is dropped silently.
+
 ### foresight_state_tracker — `_top_n_diverging` UnboundLocalError
 **Rule:** `_top_n_diverging` is ONLY defined in the `if _bottom_active or not _price_at_highs:` branch (set to 0 when bottom logic runs). In the `else:` branch (QQQ near highs, topping logic runs), the correct variable is `_n_diverging_raw`. Any code outside both branches that references `_top_n_diverging` unconditionally will raise `UnboundLocalError: cannot access local variable '_top_n_diverging'` whenever the else-branch executes.
 **Fix:** In the else-branch context (lines referencing topping state), use `_n_diverging_raw` directly. For lines that must work in BOTH branches, use a ternary: `_n_diverging_raw if (not _bottom_active and _price_at_highs) else _top_n_diverging`. Never add a bare `_top_n_diverging = 0` at module scope — that hides the bug without fixing the variable selection logic. File: `scripts/pre_compute/foresight_state_tracker.py`.

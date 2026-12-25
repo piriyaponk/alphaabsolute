@@ -138,6 +138,9 @@ jobs:
           git add data/research/thai_pulse/pulse_th_daily_signals.json 2>/dev/null || true
           git add data/research/thai_pulse/th_index_membership.json 2>/dev/null || true
           git add data/research/shortlist_today.json 2>/dev/null || true
+          # Stage every other tracked change too: the scripts above write more files than the
+          # list, and any unstaged change makes "git rebase" refuse to run (run 51633541121).
+          git add -u
           git diff --staged --quiet || \
             git commit -m "th-eod: SET index + PULSE-TH update $(date -u +%Y-%m-%d)"
           git fetch origin
