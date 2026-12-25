@@ -1,1698 +1,2526 @@
 {
-  "fetched_at": "2026-10-10",
-  "total": 282,
+  "fetched_at": "2026-12-25T09:55:26.078418",
+  "total": 315,
   "rows": [
     {
       "s": "AAOI03",
       "u": "AAOI",
       "issuer": "PI",
-      "val": 4450091.75
+      "ratio": "3,000 : 1",
+      "listed": "2026-07-16",
+      "val": 1254506
     },
     {
       "s": "AAOI23",
       "u": "AAOI",
       "issuer": "INVX",
-      "val": 2338118.62
+      "ratio": "1,500 : 1",
+      "listed": "2026-08-18",
+      "val": 2978846
     },
     {
       "s": "AAPL01",
       "u": "AAPL",
       "issuer": "BLS",
-      "val": 201262.75
+      "ratio": "340 : 1",
+      "listed": "2025-05-15",
+      "val": 304940
     },
     {
       "s": "AAPL03",
       "u": "AAPL",
       "issuer": "PI",
-      "val": 116108.6
+      "ratio": "3,000 : 1",
+      "listed": "2025-10-01",
+      "val": 93067
     },
     {
       "s": "AAPL19",
       "u": "AAPL",
       "issuer": "YUANTA",
-      "val": 26869.3
+      "ratio": "1,500 : 1",
+      "listed": "2026-01-20",
+      "val": 35909
     },
     {
       "s": "AAPL80",
       "u": "AAPL",
       "issuer": "KTB",
-      "val": 9178527.7
+      "ratio": "1,000 : 1",
+      "listed": "2022-09-29",
+      "val": 3830754
     },
     {
       "s": "ABBV19",
       "u": "ABBV",
       "issuer": "YUANTA",
-      "val": 26601.15
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-15",
+      "val": 2640699
     },
     {
       "s": "ABBV80",
       "u": "ABBV",
       "issuer": "KTB",
-      "val": 167540.65
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 376090
     },
     {
       "s": "ABNB06",
       "u": "ABNB",
       "issuer": "KKPS",
-      "val": 9408.9
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-29",
+      "val": 650259
+    },
+    {
+      "s": "ACHR03",
+      "u": "ACHR",
+      "issuer": "PI",
+      "ratio": "100 : 1",
+      "listed": "2026-10-15",
+      "val": 33012
     },
     {
       "s": "ADBE03",
       "u": "ADBE",
       "issuer": "PI",
-      "val": 35658.36
+      "ratio": "4,500 : 1",
+      "listed": "2025-10-01",
+      "val": 104292
     },
     {
       "s": "ADBE06",
       "u": "ADBE",
       "issuer": "KKPS",
-      "val": 764698.1
+      "ratio": "4,000 : 1",
+      "listed": "2025-05-22",
+      "val": 167333
+    },
+    {
+      "s": "AEHR03",
+      "u": "AEHR",
+      "issuer": "PI",
+      "ratio": "1,500 : 1",
+      "listed": "2026-10-15",
+      "val": 461894
     },
     {
       "s": "AFRM03",
       "u": "AFRM",
       "issuer": "PI",
-      "val": 104327.44
-    },
-    {
-      "s": "AIRBUS80",
-      "u": "AIRBUS",
-      "issuer": "KTB",
-      "val": 4570.24
+      "ratio": "800 : 1",
+      "listed": "2026-03-05",
+      "val": 52868
     },
     {
       "s": "ALAB01",
       "u": "ALAB",
       "issuer": "BLS",
-      "val": 10758346.84
+      "ratio": "2,300 : 1",
+      "listed": "2026-06-18",
+      "val": 5775980
+    },
+    {
+      "s": "ALAB03",
+      "u": "ALAB",
+      "issuer": "PI",
+      "ratio": "5,000 : 1",
+      "listed": "2026-10-15",
+      "val": 46177
     },
     {
       "s": "ALAB23",
       "u": "ALAB",
       "issuer": "INVX",
-      "val": 4841233.96
+      "ratio": "5,000 : 1",
+      "listed": "2026-08-18",
+      "val": 6095812
     },
     {
       "s": "AMAT01",
       "u": "AMAT",
       "issuer": "BLS",
-      "val": 863647.44
+      "ratio": "3,600 : 1",
+      "listed": "2026-06-18",
+      "val": 1802905
     },
     {
       "s": "AMAT19",
       "u": "AMAT",
       "issuer": "YUANTA",
-      "val": 82807.04
+      "ratio": "4,000 : 1",
+      "listed": "2026-07-07",
+      "val": 143579
     },
     {
       "s": "AMAT23",
       "u": "AMAT",
       "issuer": "INVX",
-      "val": 568083.9
+      "ratio": "2,500 : 1",
+      "listed": "2026-06-12",
+      "val": 294076
     },
     {
       "s": "AMAT80",
       "u": "AMAT",
       "issuer": "KTB",
-      "val": 81165.6
+      "ratio": "5,500 : 1",
+      "listed": "2026-09-09",
+      "val": 427451
+    },
+    {
+      "s": "AMBA03",
+      "u": "AMBA",
+      "issuer": "PI",
+      "ratio": "1,000 : 1",
+      "listed": "2026-10-15",
+      "val": 92739
     },
     {
       "s": "AMD03",
       "u": "AMD",
       "issuer": "PI",
-      "val": 558538.9
+      "ratio": "2,000 : 1",
+      "listed": "2026-03-05",
+      "val": 375032
     },
     {
       "s": "AMD23",
       "u": "AMD",
       "issuer": "INVX",
-      "val": 691604.45
+      "ratio": "2,400 : 1",
+      "listed": "2026-04-01",
+      "val": 7862262
     },
     {
       "s": "AMD80",
       "u": "AMD",
       "issuer": "KTB",
-      "val": 16451854.16
+      "ratio": "5,000 : 1",
+      "listed": "2024-11-18",
+      "val": 56197699
     },
     {
       "s": "AMGN06",
       "u": "AMGN",
       "issuer": "KKPS",
-      "val": 16949.68
+      "ratio": "4,000 : 1",
+      "listed": "2026-01-29",
+      "val": 331578
     },
     {
       "s": "AMKR03",
       "u": "AMKR",
       "issuer": "PI",
-      "val": 396819.07
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-16",
+      "val": 103142
     },
     {
       "s": "AMKR23",
       "u": "AMKR",
       "issuer": "INVX",
-      "val": 2876049.74
+      "ratio": "1,000 : 1",
+      "listed": "2026-08-18",
+      "val": 437543
     },
     {
       "s": "AMPX03",
       "u": "AMPX",
       "issuer": "PI",
-      "val": 4055.8
+      "ratio": "200 : 1",
+      "listed": "2026-07-16",
+      "val": 175749
+    },
+    {
+      "s": "AMSC03",
+      "u": "AMSC",
+      "issuer": "PI",
+      "ratio": "500 : 1",
+      "listed": "2026-10-15",
+      "val": 2410
     },
     {
       "s": "AMZN01",
       "u": "AMZN",
       "issuer": "BLS",
-      "val": 974785
+      "ratio": "340 : 1",
+      "listed": "2025-05-15",
+      "val": 648935
     },
     {
       "s": "AMZN03",
       "u": "AMZN",
       "issuer": "PI",
-      "val": 64453.44
+      "ratio": "2,000 : 1",
+      "listed": "2026-03-05",
+      "val": 26576
     },
     {
       "s": "AMZN06",
       "u": "AMZN",
       "issuer": "KKPS",
-      "val": 662421.2
+      "ratio": "4,000 : 1",
+      "listed": "2025-05-22",
+      "val": 122471
     },
     {
       "s": "AMZN19",
       "u": "AMZN",
       "issuer": "YUANTA",
-      "val": 2.18
+      "ratio": "4,000 : 1",
+      "listed": "2026-07-07",
+      "val": 92188
     },
     {
       "s": "AMZN23",
       "u": "AMZN",
       "issuer": "INVX",
-      "val": 3405226.8
+      "ratio": "3,000 : 1",
+      "listed": "2026-04-01",
+      "val": 1262242
     },
     {
       "s": "AMZN80",
       "u": "AMZN",
       "issuer": "KTB",
-      "val": 12780132.82
+      "ratio": "4,000 : 1",
+      "listed": "2024-02-07",
+      "val": 8349795
     },
     {
       "s": "ANET23",
       "u": "ANET",
       "issuer": "INVX",
-      "val": 357049.7
+      "ratio": "1,800 : 1",
+      "listed": "2026-04-01",
+      "val": 475589
     },
     {
       "s": "ANET80",
       "u": "ANET",
       "issuer": "KTB",
-      "val": 31472.8
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 3190282
     },
     {
       "s": "APLD03",
       "u": "APLD",
       "issuer": "PI",
-      "val": 964582.98
+      "ratio": "300 : 1",
+      "listed": "2026-03-05",
+      "val": 836617
     },
     {
       "s": "APPL03",
-      "u": "APPL",
+      "u": "APP",
       "issuer": "PI",
-      "val": 658868.31
-    },
-    {
-      "s": "ASML01",
-      "u": "ASML",
-      "issuer": "BLS",
-      "val": 853671.25
+      "ratio": "6,000 : 1",
+      "listed": "2026-03-05",
+      "val": 2113341
     },
     {
       "s": "ASTS01",
       "u": "ASTS",
       "issuer": "BLS",
-      "val": 17580383.58
+      "ratio": "750 : 1",
+      "listed": "2026-06-18",
+      "val": 1988716
     },
     {
       "s": "ASTS03",
       "u": "ASTS",
       "issuer": "PI",
-      "val": 32645680.12
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-05",
+      "val": 5931640
     },
     {
       "s": "ASTS23",
       "u": "ASTS",
       "issuer": "INVX",
-      "val": 5415609.59
+      "ratio": "1,000 : 1",
+      "listed": "2026-08-18",
+      "val": 820975
     },
     {
       "s": "AVGO23",
       "u": "AVGO",
       "issuer": "INVX",
-      "val": 1061184.22
+      "ratio": "4,400 : 1",
+      "listed": "2026-04-01",
+      "val": 2015845
     },
     {
       "s": "AVGO80",
       "u": "AVGO",
       "issuer": "KTB",
-      "val": 5986310.16
+      "ratio": "5,000 : 1",
+      "listed": "2024-11-18",
+      "val": 29543718
     },
     {
       "s": "AXP06",
       "u": "AXP",
       "issuer": "KKPS",
-      "val": 204017.92
+      "ratio": "4,000 : 1",
+      "listed": "2026-01-29",
+      "val": 189966
     },
     {
       "s": "BAC03",
       "u": "BAC",
       "issuer": "PI",
-      "val": 188096.38
+      "ratio": "500 : 1",
+      "listed": "2025-10-01",
+      "val": 404253
     },
     {
       "s": "BDX06",
       "u": "BDX",
       "issuer": "KKPS",
-      "val": 295.5
+      "ratio": "3,000 : 1",
+      "listed": "2025-05-22",
+      "val": 170448
     },
     {
       "s": "BE03",
       "u": "BE",
       "issuer": "PI",
-      "val": 1538048.48
+      "ratio": "5,000 : 1",
+      "listed": "2026-07-16",
+      "val": 3450051
     },
     {
       "s": "BE80",
       "u": "BE",
       "issuer": "KTB",
-      "val": 615587.52
+      "ratio": "2,500 : 1",
+      "listed": "2026-09-09",
+      "val": 7499377
     },
     {
       "s": "BKNG03",
       "u": "BKNG",
       "issuer": "PI",
-      "val": 21681
+      "ratio": "2,400 : 1",
+      "listed": "2025-10-01",
+      "val": 4156
     },
     {
       "s": "BKNG80",
       "u": "BKNG",
       "issuer": "KTB",
-      "val": 83586.8
+      "ratio": "2,000 : 1",
+      "listed": "2024-02-07",
+      "val": 80469
     },
     {
       "s": "BKSY03",
       "u": "BKSY",
       "issuer": "PI",
-      "val": 17860.3
+      "ratio": "600 : 1",
+      "listed": "2026-07-16",
+      "val": 41584
     },
     {
       "s": "BLK06",
       "u": "BLK",
       "issuer": "KKPS",
-      "val": 58207.22
+      "ratio": "10,000 : 1",
+      "listed": "2026-01-29",
+      "val": 115520
     },
     {
       "s": "BOEING80",
-      "u": "BOEING",
+      "u": "BA",
       "issuer": "KTB",
-      "val": 33015.75
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 259350
     },
     {
       "s": "BRKB23",
-      "u": "BRKB",
+      "u": "BRK.B",
       "issuer": "INVX",
-      "val": 35177.55
+      "ratio": "3,000 : 1",
+      "listed": "2026-06-12",
+      "val": 186544
     },
     {
       "s": "BRKB80",
-      "u": "BRKB",
+      "u": "BRK.B",
       "issuer": "KTB",
-      "val": 882574.54
+      "ratio": "10,000 : 1",
+      "listed": "2024-06-17",
+      "val": 1578688
     },
     {
       "s": "CAT19",
       "u": "CAT",
       "issuer": "YUANTA",
-      "val": 24206.65
+      "ratio": "5,000 : 1",
+      "listed": "2026-07-07",
+      "val": 94460
     },
     {
       "s": "CAT80",
       "u": "CAT",
       "issuer": "KTB",
-      "val": 22435.44
+      "ratio": "9,000 : 1",
+      "listed": "2026-09-09",
+      "val": 187765
     },
     {
       "s": "CBRS03",
       "u": "CBRS",
       "issuer": "PI",
-      "val": 8283467.6
+      "ratio": "4,000 : 1",
+      "listed": "2026-07-16",
+      "val": 1178991
     },
     {
       "s": "CBRS80",
       "u": "CBRS",
       "issuer": "KTB",
-      "val": 871651.72
+      "ratio": "2,300 : 1",
+      "listed": "2026-09-09",
+      "val": 2249967
     },
     {
       "s": "CCJ23",
       "u": "CCJ",
       "issuer": "INVX",
-      "val": 183136.67
+      "ratio": "1,600 : 1",
+      "listed": "2026-04-01",
+      "val": 52647
     },
     {
       "s": "CDNS23",
       "u": "CDNS",
       "issuer": "INVX",
-      "val": 703.4
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-01",
+      "val": 146289
     },
     {
       "s": "CEG23",
       "u": "CEG",
       "issuer": "INVX",
-      "val": 1175663.54
+      "ratio": "4,000 : 1",
+      "listed": "2026-04-01",
+      "val": 1726649
     },
     {
       "s": "CIEN03",
       "u": "CIEN",
       "issuer": "PI",
-      "val": 585631.95
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-16",
+      "val": 302558
+    },
+    {
+      "s": "CLS03",
+      "u": "CLS",
+      "issuer": "PI",
+      "ratio": "5,000 : 1",
+      "listed": "2026-10-15",
+      "val": 212518
     },
     {
       "s": "CME03",
       "u": "CME",
       "issuer": "PI",
-      "val": 1999.92
+      "ratio": "3,000 : 1",
+      "listed": "2026-03-05",
+      "val": 12459
     },
     {
       "s": "COHR23",
       "u": "COHR",
       "issuer": "INVX",
-      "val": 4835849.55
+      "ratio": "2,000 : 1",
+      "listed": "2026-06-12",
+      "val": 10129733
     },
     {
       "s": "COHR80",
       "u": "COHR",
       "issuer": "KTB",
-      "val": 14483767.5
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 4307563
     },
     {
       "s": "COIN01",
       "u": "COIN",
       "issuer": "BLS",
-      "val": 4494200.28
+      "ratio": "1,600 : 1",
+      "listed": "2026-06-18",
+      "val": 2158464
     },
     {
       "s": "COIN23",
       "u": "COIN",
       "issuer": "INVX",
-      "val": 1474547.96
+      "ratio": "2,000 : 1",
+      "listed": "2026-06-12",
+      "val": 385050
     },
     {
       "s": "COIN80",
       "u": "COIN",
       "issuer": "KTB",
-      "val": 1565136.9
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 2191668
     },
     {
       "s": "COSTCO19",
-      "u": "COSTCO",
+      "u": "COST",
       "issuer": "YUANTA",
-      "val": 19523.25
+      "ratio": "1,000 : 1",
+      "listed": "2025-05-22",
+      "val": 267616
     },
     {
       "s": "COSTCO80",
-      "u": "COSTCO",
+      "u": "COST",
       "issuer": "KTB",
-      "val": 2577.6
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-13",
+      "val": 256876
     },
     {
       "s": "CRDO23",
       "u": "CRDO",
       "issuer": "INVX",
-      "val": 2281398.45
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-01",
+      "val": 3428617
     },
     {
       "s": "CRDO80",
       "u": "CRDO",
       "issuer": "KTB",
-      "val": 205686.22
+      "ratio": "2,500 : 1",
+      "listed": "2026-09-09",
+      "val": 3887619
     },
     {
       "s": "CRM01",
       "u": "CRM",
       "issuer": "BLS",
-      "val": 803668.76
+      "ratio": "1,800 : 1",
+      "listed": "2026-01-09",
+      "val": 211693
     },
     {
       "s": "CRM06",
       "u": "CRM",
       "issuer": "KKPS",
-      "val": 30898.9
+      "ratio": "2,500 : 1",
+      "listed": "2026-01-29",
+      "val": 492042
     },
     {
       "s": "CRM80",
       "u": "CRM",
       "issuer": "KTB",
-      "val": 102295
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-11",
+      "val": 573154
     },
     {
       "s": "CRSP03",
       "u": "CRSP",
       "issuer": "PI",
-      "val": 78041.6
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 143607
     },
     {
       "s": "CRWD06",
       "u": "CRWD",
       "issuer": "KKPS",
-      "val": 372391.65
+      "ratio": "1,250 : 1",
+      "listed": "2025-09-26",
+      "val": 886110
     },
     {
       "s": "CRWD80",
       "u": "CRWD",
       "issuer": "KTB",
-      "val": 2647626.25
+      "ratio": "250 : 1",
+      "listed": "2025-09-10",
+      "val": 4321086
     },
     {
       "s": "CRWV03",
       "u": "CRWV",
       "issuer": "PI",
-      "val": 1362851.46
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-05",
+      "val": 2594817
     },
     {
       "s": "CRWV23",
       "u": "CRWV",
       "issuer": "INVX",
-      "val": 1800601.66
+      "ratio": "1,000 : 1",
+      "listed": "2026-08-18",
+      "val": 3486975
     },
     {
       "s": "CSCO06",
       "u": "CSCO",
       "issuer": "KKPS",
-      "val": 617164.7
+      "ratio": "800 : 1",
+      "listed": "2025-09-26",
+      "val": 556047
     },
     {
       "s": "DASH03",
       "u": "DASH",
       "issuer": "PI",
-      "val": 262396.72
+      "ratio": "2,000 : 1",
+      "listed": "2026-03-05",
+      "val": 235419
     },
     {
       "s": "DDOG19",
       "u": "DDOG",
       "issuer": "YUANTA",
-      "val": 718762.85
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-20",
+      "val": 299653
+    },
+    {
+      "s": "DELL03",
+      "u": "DELL",
+      "issuer": "PI",
+      "ratio": "6,000 : 1",
+      "listed": "2026-10-15",
+      "val": 77707
     },
     {
       "s": "DELL19",
       "u": "DELL",
       "issuer": "YUANTA",
-      "val": 17208619.2
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-15",
+      "val": 18470675
     },
     {
       "s": "DELL23",
       "u": "DELL",
       "issuer": "INVX",
-      "val": 735172.58
+      "ratio": "5,000 : 1",
+      "listed": "2026-08-18",
+      "val": 2864336
     },
     {
       "s": "DELL80",
       "u": "DELL",
       "issuer": "KTB",
-      "val": 1717134.88
+      "ratio": "5,000 : 1",
+      "listed": "2026-09-09",
+      "val": 1829139
     },
     {
       "s": "DISNEY19",
-      "u": "DISNEY",
+      "u": "DIS",
       "issuer": "YUANTA",
-      "val": 55419.7
+      "ratio": "200 : 1",
+      "listed": "2025-05-22",
+      "val": 908209
+    },
+    {
+      "s": "DOLLARG80",
+      "u": "DG",
+      "issuer": "KTB",
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 10700
+    },
+    {
+      "s": "DUOL06",
+      "u": "DUOL",
+      "issuer": "KKPS",
+      "ratio": "1,600 : 1",
+      "listed": "2026-01-29",
+      "val": 1440881
+    },
+    {
+      "s": "ECHO03",
+      "u": "ECHO",
+      "issuer": "PI",
+      "ratio": "1,000 : 1",
+      "listed": "2026-10-15",
+      "val": 69719
+    },
+    {
+      "s": "ELMT03",
+      "u": "ELMT",
+      "issuer": "PI",
+      "ratio": "200 : 1",
+      "listed": "2026-10-15",
+      "val": 208143
     },
     {
       "s": "EOSE03",
       "u": "EOSE",
       "issuer": "PI",
-      "val": 15262172.09
+      "ratio": "200 : 1",
+      "listed": "2026-03-05",
+      "val": 4200745
     },
     {
       "s": "EOSE23",
       "u": "EOSE",
       "issuer": "INVX",
-      "val": 2637360.31
+      "ratio": "50 : 1",
+      "listed": "2026-08-18",
+      "val": 1934420
     },
     {
       "s": "ESTEE80",
-      "u": "ESTEE",
+      "u": "EL",
       "issuer": "KTB",
-      "val": 64898.66
+      "ratio": "3,000 : 1",
+      "listed": "2024-11-18",
+      "val": 3357427
     },
     {
       "s": "ETN03",
       "u": "ETN",
       "issuer": "PI",
-      "val": 7440
+      "ratio": "6,000 : 1",
+      "listed": "2026-07-16",
+      "val": 531979
     },
     {
       "s": "ETN23",
       "u": "ETN",
       "issuer": "INVX",
-      "val": 160380.35
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-01",
+      "val": 100064
+    },
+    {
+      "s": "EXPE06",
+      "u": "EXPE",
+      "issuer": "KKPS",
+      "ratio": "2,500 : 1",
+      "listed": "2026-01-29",
+      "val": 37860
     },
     {
       "s": "FABRINET03",
-      "u": "FABRINET",
+      "u": "FN",
       "issuer": "PI",
-      "val": 172986.7
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-16",
+      "val": 247392
     },
     {
       "s": "FABRINET23",
-      "u": "FABRINET",
+      "u": "FN",
       "issuer": "INVX",
-      "val": 2920665.46
+      "ratio": "4,000 : 1",
+      "listed": "2026-07-01",
+      "val": 1440062
     },
     {
       "s": "FABRINET80",
-      "u": "FABRINET",
+      "u": "FN",
       "issuer": "KTB",
-      "val": 49868
+      "ratio": "6,000 : 1",
+      "listed": "2026-09-09",
+      "val": 156668
     },
     {
       "s": "FCX23",
       "u": "FCX",
       "issuer": "INVX",
-      "val": 62553.38
+      "ratio": "800 : 1",
+      "listed": "2026-04-01",
+      "val": 182235
     },
     {
       "s": "FSLR03",
       "u": "FSLR",
       "issuer": "PI",
-      "val": 4794.97
+      "ratio": "4,000 : 1",
+      "listed": "2026-07-16",
+      "val": 107278
     },
     {
       "s": "FTNT03",
       "u": "FTNT",
       "issuer": "PI",
-      "val": 37097.48
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-16",
+      "val": 1610904
+    },
+    {
+      "s": "FWONK06",
+      "u": "FWONK",
+      "issuer": "KKPS",
+      "ratio": "800 : 1",
+      "listed": "2026-07-13",
+      "val": 11540
+    },
+    {
+      "s": "GE03",
+      "u": "GE",
+      "issuer": "PI",
+      "ratio": "5,000 : 1",
+      "listed": "2026-10-15",
+      "val": 1682134
     },
     {
       "s": "GEV23",
       "u": "GEV",
       "issuer": "INVX",
-      "val": 544741.98
+      "ratio": "11,000 : 1",
+      "listed": "2026-04-01",
+      "val": 1598860
     },
     {
       "s": "GEV80",
       "u": "GEV",
       "issuer": "KTB",
-      "val": 473373.75
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 223325
     },
     {
       "s": "GFS03",
       "u": "GFS",
       "issuer": "PI",
-      "val": 282817.92
+      "ratio": "1,200 : 1",
+      "listed": "2026-07-16",
+      "val": 396884
     },
     {
       "s": "GLW80",
       "u": "GLW",
       "issuer": "KTB",
-      "val": 345572.25
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 312137
     },
     {
       "s": "GOOG06",
       "u": "GOOG",
       "issuer": "KKPS",
-      "val": 79881.92
+      "ratio": "3,000 : 1",
+      "listed": "2026-07-13",
+      "val": 948769
     },
     {
       "s": "GOOG23",
       "u": "GOOG",
       "issuer": "INVX",
-      "val": 1582133.64
+      "ratio": "4,000 : 1",
+      "listed": "2026-04-01",
+      "val": 6025179
     },
     {
       "s": "GOOG80",
       "u": "GOOG",
       "issuer": "KTB",
-      "val": 47540921.8
+      "ratio": "2,000 : 1",
+      "listed": "2023-06-21",
+      "val": 35158544
     },
     {
       "s": "GOOGL01",
       "u": "GOOGL",
       "issuer": "BLS",
-      "val": 472010.5
+      "ratio": "340 : 1",
+      "listed": "2025-05-15",
+      "val": 12593832
     },
     {
       "s": "GOOGL03",
       "u": "GOOGL",
       "issuer": "PI",
-      "val": 76188.9
+      "ratio": "2,000 : 1",
+      "listed": "2025-10-01",
+      "val": 788423
     },
     {
       "s": "GOOGL19",
       "u": "GOOGL",
       "issuer": "YUANTA",
-      "val": 3504.6
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-07",
+      "val": 2132668
     },
     {
       "s": "GRAB80",
       "u": "GRAB",
       "issuer": "KTB",
-      "val": 1600069.9
+      "ratio": "10 : 1",
+      "listed": "2025-09-10",
+      "val": 524276
     },
     {
       "s": "GSUS06",
-      "u": "GSUS",
+      "u": "GS",
       "issuer": "KKPS",
-      "val": 463122.46
-    },
-    {
-      "s": "HERMES80",
-      "u": "HERMES",
-      "issuer": "KTB",
-      "val": 8347
+      "ratio": "7,000 : 1",
+      "listed": "2025-09-26",
+      "val": 127856
     },
     {
       "s": "HIMS03",
       "u": "HIMS",
       "issuer": "PI",
-      "val": 1978030.9
+      "ratio": "200 : 1",
+      "listed": "2026-03-05",
+      "val": 580025
     },
     {
       "s": "HOOD03",
       "u": "HOOD",
       "issuer": "PI",
-      "val": 238557.7
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-05",
+      "val": 100250
     },
     {
       "s": "HOOD06",
       "u": "HOOD",
       "issuer": "KKPS",
-      "val": 1617365.9
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-26",
+      "val": 264302
     },
     {
       "s": "HOOD80",
       "u": "HOOD",
       "issuer": "KTB",
-      "val": 585503.38
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-11",
+      "val": 1644850
+    },
+    {
+      "s": "HPE03",
+      "u": "HPE",
+      "issuer": "PI",
+      "ratio": "800 : 1",
+      "listed": "2026-10-15",
+      "val": 46098
     },
     {
       "s": "HPE80",
       "u": "HPE",
       "issuer": "KTB",
-      "val": 679093.7
+      "ratio": "600 : 1",
+      "listed": "2026-09-09",
+      "val": 3515800
+    },
+    {
+      "s": "HXL03",
+      "u": "HXL",
+      "issuer": "PI",
+      "ratio": "1,500 : 1",
+      "listed": "2026-10-15",
+      "val": 1807
+    },
+    {
+      "s": "IBM03",
+      "u": "IBM",
+      "issuer": "PI",
+      "ratio": "3,000 : 1",
+      "listed": "2026-10-15",
+      "val": 6181
     },
     {
       "s": "IBM06",
       "u": "IBM",
       "issuer": "KKPS",
-      "val": 481175.54
+      "ratio": "2,500 : 1",
+      "listed": "2026-01-29",
+      "val": 326762
     },
     {
       "s": "IBM23",
       "u": "IBM",
       "issuer": "INVX",
-      "val": 762
+      "ratio": "3,000 : 1",
+      "listed": "2026-08-18",
+      "val": 385421
+    },
+    {
+      "s": "INFQ03",
+      "u": "INFQ",
+      "issuer": "PI",
+      "ratio": "200 : 1",
+      "listed": "2026-07-16",
+      "val": 101696
     },
     {
       "s": "INTEL01",
-      "u": "INTEL",
+      "u": "INTC",
       "issuer": "BLS",
-      "val": 7654713.98
+      "ratio": "1,000 : 1",
+      "listed": "2026-06-18",
+      "val": 6186705
     },
     {
       "s": "INTEL03",
-      "u": "INTEL",
+      "u": "INTC",
       "issuer": "PI",
-      "val": 2999118.35
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 1345297
     },
     {
       "s": "INTEL19",
-      "u": "INTEL",
+      "u": "INTC",
       "issuer": "YUANTA",
-      "val": 3289483.6
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-07",
+      "val": 1106935
     },
     {
       "s": "INTEL23",
-      "u": "INTEL",
+      "u": "INTC",
       "issuer": "INVX",
-      "val": 1907673.6
+      "ratio": "700 : 1",
+      "listed": "2026-06-12",
+      "val": 2358340
     },
     {
       "s": "INTEL80",
-      "u": "INTEL",
+      "u": "INTC",
       "issuer": "KTB",
-      "val": 3678182.38
+      "ratio": "1,000 : 1",
+      "listed": "2026-09-09",
+      "val": 5413529
     },
     {
       "s": "IONQ03",
       "u": "IONQ",
       "issuer": "PI",
-      "val": 1112696.22
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 5304343
     },
     {
       "s": "IONQ23",
       "u": "IONQ",
       "issuer": "INVX",
-      "val": 1637908.24
+      "ratio": "500 : 1",
+      "listed": "2026-07-01",
+      "val": 7501282
     },
     {
       "s": "ISRG01",
       "u": "ISRG",
       "issuer": "BLS",
-      "val": 242592
+      "ratio": "4,500 : 1",
+      "listed": "2026-01-09",
+      "val": 100768
     },
     {
       "s": "ISRG06",
       "u": "ISRG",
       "issuer": "KKPS",
-      "val": 41967.4
+      "ratio": "5,000 : 1",
+      "listed": "2026-01-29",
+      "val": 31870
     },
     {
       "s": "ISRG19",
       "u": "ISRG",
       "issuer": "YUANTA",
-      "val": 2968.92
+      "ratio": "4,000 : 1",
+      "listed": "2026-01-20",
+      "val": 22054
     },
     {
       "s": "ISRG80",
       "u": "ISRG",
       "issuer": "KTB",
-      "val": 124096
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 183351
+    },
+    {
+      "s": "JCI03",
+      "u": "JCI",
+      "issuer": "PI",
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-16",
+      "val": 101354
     },
     {
       "s": "JNJ03",
       "u": "JNJ",
       "issuer": "PI",
-      "val": 80886.62
+      "ratio": "2,000 : 1",
+      "listed": "2025-10-01",
+      "val": 516090
     },
     {
       "s": "JOBY03",
       "u": "JOBY",
       "issuer": "PI",
-      "val": 121031.84
+      "ratio": "100 : 1",
+      "listed": "2026-07-16",
+      "val": 48992
     },
     {
       "s": "JPMUS06",
-      "u": "JPMUS",
+      "u": "JPM",
       "issuer": "KKPS",
-      "val": 43663
+      "ratio": "3,000 : 1",
+      "listed": "2025-05-22",
+      "val": 454259
     },
     {
       "s": "JPMUS19",
-      "u": "JPMUS",
+      "u": "JPM",
       "issuer": "YUANTA",
-      "val": 251944.5
+      "ratio": "500 : 1",
+      "listed": "2025-05-22",
+      "val": 390365
     },
     {
       "s": "KLAC01",
       "u": "KLAC",
       "issuer": "BLS",
-      "val": 770338.16
+      "ratio": "1,500 : 1",
+      "listed": "2026-06-18",
+      "val": 262740
+    },
+    {
+      "s": "KLAC03",
+      "u": "KLAC",
+      "issuer": "PI",
+      "ratio": "3,000 : 1",
+      "listed": "2026-10-15",
+      "val": 4469
     },
     {
       "s": "KLAC19",
       "u": "KLAC",
       "issuer": "YUANTA",
-      "val": 37561.6
+      "ratio": "2,000 : 1",
+      "listed": "2026-07-07",
+      "val": 85901
     },
     {
       "s": "KLAC23",
       "u": "KLAC",
       "issuer": "INVX",
-      "val": 1170149.35
+      "ratio": "1,000 : 1",
+      "listed": "2026-06-15",
+      "val": 137242
     },
     {
       "s": "KO80",
       "u": "KO",
       "issuer": "KTB",
-      "val": 418739.8
+      "ratio": "1,000 : 1",
+      "listed": "2024-06-17",
+      "val": 549583
+    },
+    {
+      "s": "LEU03",
+      "u": "LEU",
+      "issuer": "PI",
+      "ratio": "2,500 : 1",
+      "listed": "2026-10-15",
+      "val": 13018
     },
     {
       "s": "LITE01",
       "u": "LITE",
       "issuer": "BLS",
-      "val": 8141304.35
+      "ratio": "7,300 : 1",
+      "listed": "2026-06-18",
+      "val": 2728283
+    },
+    {
+      "s": "LITE03",
+      "u": "LITE",
+      "issuer": "PI",
+      "ratio": "10,000 : 1",
+      "listed": "2026-10-15",
+      "val": 25856
     },
     {
       "s": "LITE23",
       "u": "LITE",
       "issuer": "INVX",
-      "val": 2771609.05
+      "ratio": "5,000 : 1",
+      "listed": "2026-06-12",
+      "val": 3017900
     },
     {
       "s": "LITE80",
       "u": "LITE",
       "issuer": "KTB",
-      "val": 29101479.22
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-13",
+      "val": 6972053
     },
     {
       "s": "LLY23",
       "u": "LLY",
       "issuer": "INVX",
-      "val": 219371
+      "ratio": "10,000 : 1",
+      "listed": "2026-06-12",
+      "val": 3529156
     },
     {
       "s": "LLY80",
       "u": "LLY",
       "issuer": "KTB",
-      "val": 3238768.14
+      "ratio": "20,000 : 1",
+      "listed": "2025-03-11",
+      "val": 7303097
     },
     {
       "s": "LRCX01",
       "u": "LRCX",
       "issuer": "BLS",
-      "val": 724037.4
+      "ratio": "2,400 : 1",
+      "listed": "2026-06-18",
+      "val": 883030
     },
     {
       "s": "LRCX19",
       "u": "LRCX",
       "issuer": "YUANTA",
-      "val": 14006.9
+      "ratio": "2,600 : 1",
+      "listed": "2026-07-07",
+      "val": 115669
     },
     {
       "s": "LRCX23",
       "u": "LRCX",
       "issuer": "INVX",
-      "val": 1813077.18
+      "ratio": "2,600 : 1",
+      "listed": "2026-04-01",
+      "val": 927770
     },
     {
       "s": "LRCX80",
       "u": "LRCX",
       "issuer": "KTB",
-      "val": 1163651.4
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 138428
     },
     {
       "s": "LULU06",
       "u": "LULU",
       "issuer": "KKPS",
-      "val": 428495.74
-    },
-    {
-      "s": "LVMH01",
-      "u": "LVMH",
-      "issuer": "BLS",
-      "val": 170613.25
+      "ratio": "2,000 : 1",
+      "listed": "2025-09-26",
+      "val": 329601
     },
     {
       "s": "MA80",
       "u": "MA",
       "issuer": "KTB",
-      "val": 48921.48
+      "ratio": "10,000 : 1",
+      "listed": "2024-11-18",
+      "val": 2433982
     },
     {
       "s": "MELI06",
       "u": "MELI",
       "issuer": "KKPS",
-      "val": 147367.36
+      "ratio": "25,000 : 1",
+      "listed": "2025-09-26",
+      "val": 1124655
     },
     {
       "s": "MELI23",
       "u": "MELI",
       "issuer": "INVX",
-      "val": 31.75
+      "ratio": "10,000 : 1",
+      "listed": "2026-06-12",
+      "val": 91811
     },
     {
       "s": "META01",
       "u": "META",
       "issuer": "BLS",
-      "val": 242462.95
+      "ratio": "3,400 : 1",
+      "listed": "2025-05-15",
+      "val": 707262
     },
     {
       "s": "META06",
       "u": "META",
       "issuer": "KKPS",
-      "val": 88687.5
+      "ratio": "8,000 : 1",
+      "listed": "2025-05-22",
+      "val": 473607
     },
     {
       "s": "META23",
       "u": "META",
       "issuer": "INVX",
-      "val": 81833.4
+      "ratio": "8,400 : 1",
+      "listed": "2026-04-01",
+      "val": 2344969
     },
     {
       "s": "META80",
       "u": "META",
       "issuer": "KTB",
-      "val": 4609089.04
+      "ratio": "8,000 : 1",
+      "listed": "2024-02-07",
+      "val": 10908392
     },
     {
       "s": "MICRON01",
-      "u": "MICRON",
+      "u": "MU",
       "issuer": "BLS",
-      "val": 81488161.6
+      "ratio": "1,600 : 1",
+      "listed": "2026-01-09",
+      "val": 32935374
     },
     {
       "s": "MICRON03",
-      "u": "MICRON",
+      "u": "MU",
       "issuer": "PI",
-      "val": 371717.9
+      "ratio": "3,000 : 1",
+      "listed": "2026-03-05",
+      "val": 1745271
     },
     {
       "s": "MICRON19",
-      "u": "MICRON",
+      "u": "MU",
       "issuer": "YUANTA",
-      "val": 8166222.3
+      "ratio": "1,500 : 1",
+      "listed": "2026-01-20",
+      "val": 2453287
     },
     {
       "s": "MICRON23",
-      "u": "MICRON",
+      "u": "MU",
       "issuer": "INVX",
-      "val": 10297963.6
+      "ratio": "5,000 : 1",
+      "listed": "2026-04-01",
+      "val": 16088264
     },
     {
       "s": "MICRON80",
-      "u": "MICRON",
+      "u": "MU",
       "issuer": "KTB",
-      "val": 8652070.25
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-11",
+      "val": 45852326
     },
     {
       "s": "MKSI03",
       "u": "MKSI",
       "issuer": "PI",
-      "val": 47194.16
+      "ratio": "5,000 : 1",
+      "listed": "2026-07-16",
+      "val": 5416
     },
     {
       "s": "MNST06",
       "u": "MNST",
       "issuer": "KKPS",
-      "val": 22108.02
+      "ratio": "350 : 1",
+      "listed": "2025-09-26",
+      "val": 78908
     },
     {
       "s": "MP23",
       "u": "MP",
       "issuer": "INVX",
-      "val": 989588.85
+      "ratio": "300 : 1",
+      "listed": "2026-06-12",
+      "val": 434070
     },
     {
       "s": "MP80",
       "u": "MP",
       "issuer": "KTB",
-      "val": 201155.1
+      "ratio": "100 : 1",
+      "listed": "2026-05-13",
+      "val": 411687
     },
     {
       "s": "MPWR23",
       "u": "MPWR",
       "issuer": "INVX",
-      "val": 147937.46
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-01",
+      "val": 147941
     },
     {
       "s": "MRAM03",
       "u": "MRAM",
       "issuer": "PI",
-      "val": 44777.51
+      "ratio": "500 : 1",
+      "listed": "2026-07-20",
+      "val": 19522
+    },
+    {
+      "s": "MRK03",
+      "u": "MRK",
+      "issuer": "PI",
+      "ratio": "2,000 : 1",
+      "listed": "2026-10-15",
+      "val": 81787
+    },
+    {
+      "s": "MRK80",
+      "u": "MRK",
+      "issuer": "KTB",
+      "ratio": "1,600 : 1",
+      "listed": "2026-11-19",
+      "val": 81161
+    },
+    {
+      "s": "MRVL03",
+      "u": "MRVL",
+      "issuer": "PI",
+      "ratio": "3,000 : 1",
+      "listed": "2026-10-15",
+      "val": 129665
     },
     {
       "s": "MRVL06",
       "u": "MRVL",
       "issuer": "KKPS",
-      "val": 317397.05
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-29",
+      "val": 1967927
     },
     {
       "s": "MRVL23",
       "u": "MRVL",
       "issuer": "INVX",
-      "val": 1391843.45
+      "ratio": "1,200 : 1",
+      "listed": "2026-04-01",
+      "val": 8203409
     },
     {
       "s": "MRVL80",
       "u": "MRVL",
       "issuer": "KTB",
-      "val": 20478022.95
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-11",
+      "val": 17905481
     },
     {
       "s": "MS06",
       "u": "MS",
       "issuer": "KKPS",
-      "val": 496158.02
+      "ratio": "1,500 : 1",
+      "listed": "2025-05-22",
+      "val": 224543
     },
     {
       "s": "MSFT01",
       "u": "MSFT",
       "issuer": "BLS",
-      "val": 1074664.5
+      "ratio": "3,400 : 1",
+      "listed": "2025-05-15",
+      "val": 1574280
     },
     {
       "s": "MSFT03",
       "u": "MSFT",
       "issuer": "PI",
-      "val": 11955.22
+      "ratio": "5,000 : 1",
+      "listed": "2026-03-05",
+      "val": 54884
     },
     {
       "s": "MSFT06",
       "u": "MSFT",
       "issuer": "KKPS",
-      "val": 714561.72
+      "ratio": "4,000 : 1",
+      "listed": "2025-05-22",
+      "val": 452143
     },
     {
       "s": "MSFT19",
       "u": "MSFT",
       "issuer": "YUANTA",
-      "val": 1770
+      "ratio": "3,000 : 1",
+      "listed": "2026-01-20",
+      "val": 18582
     },
     {
       "s": "MSFT23",
       "u": "MSFT",
       "issuer": "INVX",
-      "val": 27600.82
+      "ratio": "5,400 : 1",
+      "listed": "2026-04-01",
+      "val": 921872
     },
     {
       "s": "MSFT80",
       "u": "MSFT",
       "issuer": "KTB",
-      "val": 3327405.8
+      "ratio": "2,000 : 1",
+      "listed": "2023-06-21",
+      "val": 6160224
+    },
+    {
+      "s": "MTRN03",
+      "u": "MTRN",
+      "issuer": "PI",
+      "ratio": "4,000 : 1",
+      "listed": "2026-10-15",
+      "val": 4822
     },
     {
       "s": "NBIS01",
       "u": "NBIS",
       "issuer": "BLS",
-      "val": 3686693.18
+      "ratio": "1,700 : 1",
+      "listed": "2026-06-18",
+      "val": 9298801
     },
     {
       "s": "NBIS03",
       "u": "NBIS",
       "issuer": "PI",
-      "val": 7159799.15
+      "ratio": "1,000 : 1",
+      "listed": "2026-03-05",
+      "val": 5604264
     },
     {
       "s": "NBIS23",
       "u": "NBIS",
       "issuer": "INVX",
-      "val": 2199713.35
+      "ratio": "1,000 : 1",
+      "listed": "2026-06-12",
+      "val": 9053712
     },
     {
       "s": "NBIS80",
       "u": "NBIS",
       "issuer": "KTB",
-      "val": 4365892.8
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 8949634
     },
     {
       "s": "NDAQ06",
       "u": "NDAQ",
       "issuer": "KKPS",
-      "val": 76190.7
+      "ratio": "1,000 : 1",
+      "listed": "2025-05-22",
+      "val": 302318
     },
     {
       "s": "NEE80",
       "u": "NEE",
       "issuer": "KTB",
-      "val": 8604.56
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 357281
     },
     {
       "s": "NEM06",
       "u": "NEM",
       "issuer": "KKPS",
-      "val": 39823.06
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-29",
+      "val": 124494
     },
     {
       "s": "NEM23",
       "u": "NEM",
       "issuer": "INVX",
-      "val": 373014.34
+      "ratio": "1,600 : 1",
+      "listed": "2026-04-01",
+      "val": 218354
     },
     {
       "s": "NET03",
       "u": "NET",
       "issuer": "PI",
-      "val": 1521184.8
+      "ratio": "2,000 : 1",
+      "listed": "2026-03-05",
+      "val": 3773522
     },
     {
       "s": "NFLX06",
       "u": "NFLX",
       "issuer": "KKPS",
-      "val": 1458214.5
+      "ratio": "1,000 : 1",
+      "listed": "2025-05-22",
+      "val": 1160793
     },
     {
       "s": "NFLX80",
       "u": "NFLX",
       "issuer": "KTB",
-      "val": 4522781.82
+      "ratio": "1,000 : 1",
+      "listed": "2024-02-07",
+      "val": 2527194
     },
     {
       "s": "NIKE80",
-      "u": "NIKE",
+      "u": "NKE",
       "issuer": "KTB",
-      "val": 56489.9
+      "ratio": "2,000 : 1",
+      "listed": "2024-11-18",
+      "val": 789635
     },
     {
-      "s": "NOVOB80",
-      "u": "NOVOB",
-      "issuer": "KTB",
-      "val": 1352839.96
+      "s": "NOW03",
+      "u": "NOW",
+      "issuer": "PI",
+      "ratio": "2,000 : 1",
+      "listed": "2026-10-15",
+      "val": 95367
     },
     {
       "s": "NOW19",
       "u": "NOW",
       "issuer": "YUANTA",
-      "val": 548550.24
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-20",
+      "val": 1021816
     },
     {
       "s": "NOW23",
       "u": "NOW",
       "issuer": "INVX",
-      "val": 175893.96
+      "ratio": "1,500 : 1",
+      "listed": "2026-08-18",
+      "val": 904767
     },
     {
       "s": "NVDA01",
       "u": "NVDA",
       "issuer": "BLS",
-      "val": 2916082.9
+      "ratio": "340 : 1",
+      "listed": "2025-05-15",
+      "val": 38953109
     },
     {
       "s": "NVDA03",
       "u": "NVDA",
       "issuer": "PI",
-      "val": 47890.25
+      "ratio": "1,500 : 1",
+      "listed": "2025-10-01",
+      "val": 4849696
     },
     {
       "s": "NVDA06",
       "u": "NVDA",
       "issuer": "KKPS",
-      "val": 1422174.7
+      "ratio": "1,500 : 1",
+      "listed": "2025-09-26",
+      "val": 16351935
     },
     {
       "s": "NVDA19",
       "u": "NVDA",
       "issuer": "YUANTA",
-      "val": 180360
+      "ratio": "250 : 1",
+      "listed": "2025-05-22",
+      "val": 32611661
     },
     {
       "s": "NVDA23",
       "u": "NVDA",
       "issuer": "INVX",
-      "val": 6983168.7
+      "ratio": "2,100 : 1",
+      "listed": "2026-04-01",
+      "val": 25655205
     },
     {
       "s": "NVDA80",
       "u": "NVDA",
       "issuer": "KTB",
-      "val": 17101519
+      "ratio": "200 : 1",
+      "listed": "2023-06-21",
+      "val": 225588676
     },
     {
       "s": "NVTS03",
       "u": "NVTS",
       "issuer": "PI",
-      "val": 1266154.38
+      "ratio": "100 : 1",
+      "listed": "2026-03-05",
+      "val": 1079053
     },
     {
       "s": "NVTS23",
       "u": "NVTS",
       "issuer": "INVX",
-      "val": 1011567.08
+      "ratio": "100 : 1",
+      "listed": "2026-06-12",
+      "val": 1145352
     },
     {
       "s": "OKLO03",
       "u": "OKLO",
       "issuer": "PI",
-      "val": 745394.34
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-16",
+      "val": 115226
     },
     {
       "s": "OKLO23",
       "u": "OKLO",
       "issuer": "INVX",
-      "val": 1137621.22
+      "ratio": "400 : 1",
+      "listed": "2026-07-01",
+      "val": 612533
     },
     {
       "s": "ON23",
       "u": "ON",
       "issuer": "INVX",
-      "val": 650338
+      "ratio": "500 : 1",
+      "listed": "2026-06-12",
+      "val": 170876
     },
     {
       "s": "ONDS03",
       "u": "ONDS",
       "issuer": "PI",
-      "val": 2205652.9
+      "ratio": "100 : 1",
+      "listed": "2026-07-16",
+      "val": 706647
     },
     {
       "s": "ONON03",
       "u": "ONON",
       "issuer": "PI",
-      "val": 305252.06
+      "ratio": "500 : 1",
+      "listed": "2025-10-01",
+      "val": 361845
     },
     {
       "s": "ORCL01",
       "u": "ORCL",
       "issuer": "BLS",
-      "val": 848261.4
+      "ratio": "1,600 : 1",
+      "listed": "2026-01-09",
+      "val": 626050
     },
     {
       "s": "ORCL06",
       "u": "ORCL",
       "issuer": "KKPS",
-      "val": 1922715.85
+      "ratio": "2,500 : 1",
+      "listed": "2025-09-26",
+      "val": 2046544
     },
     {
       "s": "ORCL19",
       "u": "ORCL",
       "issuer": "YUANTA",
-      "val": 1034301.22
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-15",
+      "val": 1411925
     },
     {
       "s": "ORCL23",
       "u": "ORCL",
       "issuer": "INVX",
-      "val": 26496.32
+      "ratio": "2,000 : 1",
+      "listed": "2026-08-18",
+      "val": 486468
     },
     {
       "s": "ORCL80",
       "u": "ORCL",
       "issuer": "KTB",
-      "val": 1765159.76
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 2719207
+    },
+    {
+      "s": "OUST03",
+      "u": "OUST",
+      "issuer": "PI",
+      "ratio": "500 : 1",
+      "listed": "2026-10-15",
+      "val": 78221
     },
     {
       "s": "OXY03",
       "u": "OXY",
       "issuer": "PI",
-      "val": 469853.68
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-16",
+      "val": 104079
     },
     {
       "s": "PANW19",
       "u": "PANW",
       "issuer": "YUANTA",
-      "val": 480653.7
+      "ratio": "2,500 : 1",
+      "listed": "2026-07-07",
+      "val": 4649151
     },
     {
       "s": "PANW80",
       "u": "PANW",
       "issuer": "KTB",
-      "val": 3497723.4
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-10",
+      "val": 6425755
     },
     {
       "s": "PEP80",
       "u": "PEP",
       "issuer": "KTB",
-      "val": 989264.85
+      "ratio": "5,000 : 1",
+      "listed": "2024-06-17",
+      "val": 220030
     },
     {
       "s": "PFIZER19",
-      "u": "PFIZER",
+      "u": "PFE",
       "issuer": "YUANTA",
-      "val": 784188.3
+      "ratio": "50 : 1",
+      "listed": "2025-05-22",
+      "val": 2608402
     },
     {
       "s": "PLAB03",
-      "u": "PLAB",
+      "u": "PL",
       "issuer": "PI",
-      "val": 310046.68
+      "ratio": "600 : 1",
+      "listed": "2026-07-16",
+      "val": 613703
     },
     {
       "s": "PLTR01",
       "u": "PLTR",
       "issuer": "BLS",
-      "val": 5732367.15
+      "ratio": "1,100 : 1",
+      "listed": "2026-01-09",
+      "val": 1535701
     },
     {
       "s": "PLTR03",
       "u": "PLTR",
       "issuer": "PI",
-      "val": 167983.58
+      "ratio": "1,500 : 1",
+      "listed": "2025-10-01",
+      "val": 99157
     },
     {
       "s": "PLTR06",
       "u": "PLTR",
       "issuer": "KKPS",
-      "val": 5062703.62
+      "ratio": "1,500 : 1",
+      "listed": "2025-09-26",
+      "val": 1246322
     },
     {
       "s": "PLTR23",
       "u": "PLTR",
       "issuer": "INVX",
-      "val": 1257915.48
+      "ratio": "1,900 : 1",
+      "listed": "2026-04-01",
+      "val": 6192694
     },
     {
       "s": "PLTR80",
       "u": "PLTR",
       "issuer": "KTB",
-      "val": 491931.9
+      "ratio": "1,700 : 1",
+      "listed": "2026-09-09",
+      "val": 1957629
+    },
+    {
+      "s": "PNG80",
+      "u": "PG",
+      "issuer": "KTB",
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 82844
     },
     {
       "s": "PWR03",
       "u": "PWR",
       "issuer": "PI",
-      "val": 235702
+      "ratio": "10,000 : 1",
+      "listed": "2026-07-16",
+      "val": 23866
     },
     {
       "s": "PWR80",
       "u": "PWR",
       "issuer": "KTB",
-      "val": 23320
+      "ratio": "7,000 : 1",
+      "listed": "2026-09-09",
+      "val": 98621
+    },
+    {
+      "s": "PYPL06",
+      "u": "PYPL",
+      "issuer": "KKPS",
+      "ratio": "500 : 1",
+      "listed": "2026-01-29",
+      "val": 404150
     },
     {
       "s": "QBTS03",
       "u": "QBTS",
       "issuer": "PI",
-      "val": 99651.08
+      "ratio": "400 : 1",
+      "listed": "2026-07-16",
+      "val": 328943
+    },
+    {
+      "s": "QCOM03",
+      "u": "QCOM",
+      "issuer": "PI",
+      "ratio": "2,000 : 1",
+      "listed": "2026-10-15",
+      "val": 2597
     },
     {
       "s": "QCOM06",
       "u": "QCOM",
       "issuer": "KKPS",
-      "val": 663379.54
+      "ratio": "2,000 : 1",
+      "listed": "2026-01-29",
+      "val": 306870
     },
     {
       "s": "QCOM23",
       "u": "QCOM",
       "issuer": "INVX",
-      "val": 371810.24
+      "ratio": "2,200 : 1",
+      "listed": "2026-08-18",
+      "val": 487961
     },
     {
       "s": "QCOM80",
       "u": "QCOM",
       "issuer": "KTB",
-      "val": 45047.3
+      "ratio": "1,700 : 1",
+      "listed": "2026-09-09",
+      "val": 184153
+    },
+    {
+      "s": "QNT03",
+      "u": "QNT",
+      "issuer": "PI",
+      "ratio": "1,000 : 1",
+      "listed": "2026-10-15",
+      "val": 506250
     },
     {
       "s": "RBLX06",
       "u": "RBLX",
       "issuer": "KKPS",
-      "val": 3055165.2
+      "ratio": "1,200 : 1",
+      "listed": "2025-09-26",
+      "val": 1533529
     },
     {
       "s": "RGTI03",
       "u": "RGTI",
       "issuer": "PI",
-      "val": 252320.26
+      "ratio": "200 : 1",
+      "listed": "2026-03-05",
+      "val": 743211
     },
     {
       "s": "RGTI23",
       "u": "RGTI",
       "issuer": "INVX",
-      "val": 863308.36
+      "ratio": "250 : 1",
+      "listed": "2026-08-18",
+      "val": 588952
     },
     {
       "s": "RKLB01",
       "u": "RKLB",
       "issuer": "BLS",
-      "val": 2035054.14
+      "ratio": "1,000 : 1",
+      "listed": "2026-06-18",
+      "val": 2362738
     },
     {
       "s": "RKLB03",
       "u": "RKLB",
       "issuer": "PI",
-      "val": 762655.92
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 960358
     },
     {
       "s": "RKLB23",
       "u": "RKLB",
       "issuer": "INVX",
-      "val": 8836240.48
+      "ratio": "2,000 : 1",
+      "listed": "2026-06-12",
+      "val": 2786822
     },
     {
       "s": "RKLB80",
       "u": "RKLB",
       "issuer": "KTB",
-      "val": 10972467.14
+      "ratio": "1,000 : 1",
+      "listed": "2026-05-13",
+      "val": 10299796
     },
     {
       "s": "SBUX80",
       "u": "SBUX",
       "issuer": "KTB",
-      "val": 85545.78
+      "ratio": "2,000 : 1",
+      "listed": "2024-02-07",
+      "val": 56802
     },
     {
       "s": "SEAGATE23",
-      "u": "SEAGATE",
+      "u": "STX",
       "issuer": "INVX",
-      "val": 2718106.5
+      "ratio": "4,800 : 1",
+      "listed": "2026-04-01",
+      "val": 5086970
     },
     {
       "s": "SEAGATE80",
-      "u": "SEAGATE",
+      "u": "STX",
       "issuer": "KTB",
-      "val": 783747.32
+      "ratio": "9,000 : 1",
+      "listed": "2026-09-09",
+      "val": 393875
     },
     {
       "s": "SHOP03",
       "u": "SHOP",
       "issuer": "PI",
-      "val": 1116
+      "ratio": "1,500 : 1",
+      "listed": "2026-03-05",
+      "val": 10931
     },
     {
       "s": "SHOP06",
       "u": "SHOP",
       "issuer": "KKPS",
-      "val": 103113.12
-    },
-    {
-      "s": "SIL03",
-      "u": "SIL",
-      "issuer": "PI",
-      "val": 119373.96
+      "ratio": "2,000 : 1",
+      "listed": "2026-01-29",
+      "val": 382583
     },
     {
       "s": "SMCI03",
       "u": "SMCI",
       "issuer": "PI",
-      "val": 1606553.42
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 791147
     },
     {
       "s": "SMR03",
       "u": "SMR",
       "issuer": "PI",
-      "val": 117837.2
+      "ratio": "200 : 1",
+      "listed": "2026-07-16",
+      "val": 144724
     },
     {
       "s": "SMR23",
       "u": "SMR",
       "issuer": "INVX",
-      "val": 123089.71
+      "ratio": "150 : 1",
+      "listed": "2026-08-18",
+      "val": 203363
     },
     {
       "s": "SNDK03",
       "u": "SNDK",
       "issuer": "PI",
-      "val": 603241.9
+      "ratio": "500 : 1",
+      "listed": "2026-03-05",
+      "val": 3997599
     },
     {
       "s": "SNDK23",
       "u": "SNDK",
       "issuer": "INVX",
-      "val": 5789768.5
+      "ratio": "1,000 : 1",
+      "listed": "2026-04-01",
+      "val": 22178304
     },
     {
       "s": "SNDK80",
       "u": "SNDK",
       "issuer": "KTB",
-      "val": 23592241.7
+      "ratio": "1,250 : 1",
+      "listed": "2026-05-13",
+      "val": 56722641
     },
     {
       "s": "SNOW06",
       "u": "SNOW",
       "issuer": "KKPS",
-      "val": 505859.75
+      "ratio": "2,000 : 1",
+      "listed": "2025-09-26",
+      "val": 408433
     },
     {
       "s": "SNOW23",
       "u": "SNOW",
       "issuer": "INVX",
-      "val": 2890454.3
+      "ratio": "2,200 : 1",
+      "listed": "2026-04-01",
+      "val": 3833530
     },
     {
       "s": "SOFI23",
       "u": "SOFI",
       "issuer": "INVX",
-      "val": 1521388
+      "ratio": "100 : 1",
+      "listed": "2026-06-12",
+      "val": 357814
     },
     {
       "s": "SPACEX01",
-      "u": "SPACEX",
+      "u": "SPCX",
       "issuer": "BLS",
-      "val": 17939235.4
+      "ratio": "1,500 : 1",
+      "listed": "2026-07-13",
+      "val": 31120135
     },
     {
       "s": "SPACEX03",
-      "u": "SPACEX",
+      "u": "SPCX",
       "issuer": "PI",
-      "val": 2154906.48
+      "ratio": "3,000 : 1",
+      "listed": "2026-07-13",
+      "val": 1910003
     },
     {
       "s": "SPACEX06",
-      "u": "SPACEX",
+      "u": "SPCX",
       "issuer": "KKPS",
-      "val": 447836.3
+      "ratio": "1,500 : 1",
+      "listed": "2026-07-13",
+      "val": 707034
     },
     {
       "s": "SPACEX23",
-      "u": "SPACEX",
+      "u": "SPCX",
       "issuer": "INVX",
-      "val": 1627828.7
+      "ratio": "1,200 : 1",
+      "listed": "2026-07-13",
+      "val": 4533260
     },
     {
       "s": "SPACEX80",
-      "u": "SPACEX",
+      "u": "SPCX",
       "issuer": "KTB",
-      "val": 20426930.2
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 69277376
+    },
+    {
+      "s": "SPOT06",
+      "u": "SPOT",
+      "issuer": "KKPS",
+      "ratio": "8,000 : 1",
+      "listed": "2025-09-26",
+      "val": 231673
     },
     {
       "s": "STM03",
       "u": "STM",
       "issuer": "PI",
-      "val": 8750
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-16",
+      "val": 369166
     },
     {
       "s": "SYM03",
       "u": "SYM",
       "issuer": "PI",
-      "val": 1.8
+      "ratio": "800 : 1",
+      "listed": "2026-07-16",
+      "val": 85561
     },
     {
       "s": "SYM23",
       "u": "SYM",
       "issuer": "INVX",
-      "val": 8098.75
+      "ratio": "200 : 1",
+      "listed": "2026-07-01",
+      "val": 273946
     },
     {
       "s": "SYNP03",
-      "u": "SYNP",
+      "u": "SNPS",
       "issuer": "PI",
-      "val": 305.4
+      "ratio": "5,000 : 1",
+      "listed": "2026-03-05",
+      "val": 14966
     },
     {
       "s": "SYNP23",
-      "u": "SYNP",
+      "u": "SNPS",
       "issuer": "INVX",
-      "val": 74563.75
+      "ratio": "2,500 : 1",
+      "listed": "2026-06-12",
+      "val": 219628
     },
     {
       "s": "TER01",
       "u": "TER",
       "issuer": "BLS",
-      "val": 127744.24
+      "ratio": "2,800 : 1",
+      "listed": "2026-06-18",
+      "val": 708844
     },
     {
       "s": "TER23",
       "u": "TER",
       "issuer": "INVX",
-      "val": 71389.1
+      "ratio": "2,000 : 1",
+      "listed": "2026-06-12",
+      "val": 401730
     },
     {
       "s": "TER80",
       "u": "TER",
       "issuer": "KTB",
-      "val": 318482.5
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 38681
+    },
+    {
+      "s": "TRVUS06",
+      "u": "TRV",
+      "issuer": "KKPS",
+      "ratio": "2,500 : 1",
+      "listed": "2026-01-29",
+      "val": 51121
     },
     {
       "s": "TSEMI03",
-      "u": "TSEMI",
+      "u": "TSEM",
       "issuer": "PI",
-      "val": 186668.09
+      "ratio": "4,500 : 1",
+      "listed": "2026-07-16",
+      "val": 112343
     },
     {
       "s": "TSEMI23",
-      "u": "TSEMI",
+      "u": "TSEM",
       "issuer": "INVX",
-      "val": 853892
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-01",
+      "val": 636493
     },
     {
       "s": "TSEMI80",
-      "u": "TSEMI",
+      "u": "TSEM",
       "issuer": "KTB",
-      "val": 301177.82
+      "ratio": "2,500 : 1",
+      "listed": "2026-09-09",
+      "val": 211695
     },
     {
       "s": "TSLA01",
       "u": "TSLA",
       "issuer": "BLS",
-      "val": 1796404.75
+      "ratio": "340 : 1",
+      "listed": "2025-05-15",
+      "val": 1928089
     },
     {
       "s": "TSLA03",
       "u": "TSLA",
       "issuer": "PI",
-      "val": 3141.02
+      "ratio": "3,000 : 1",
+      "listed": "2025-10-01",
+      "val": 73090
     },
     {
       "s": "TSLA23",
       "u": "TSLA",
       "issuer": "INVX",
-      "val": 947414.26
+      "ratio": "5,200 : 1",
+      "listed": "2026-04-01",
+      "val": 997150
     },
     {
       "s": "TSLA80",
       "u": "TSLA",
       "issuer": "KTB",
-      "val": 13136448.1
+      "ratio": "5,000 : 1",
+      "listed": "2022-09-29",
+      "val": 36283573
     },
     {
       "s": "TTMI80",
       "u": "TTMI",
       "issuer": "KTB",
-      "val": 30861
+      "ratio": "1,500 : 1",
+      "listed": "2026-09-09",
+      "val": 30252
+    },
+    {
+      "s": "TXN03",
+      "u": "TXN",
+      "issuer": "PI",
+      "ratio": "4,000 : 1",
+      "listed": "2026-10-15",
+      "val": 118314
     },
     {
       "s": "UBER06",
       "u": "UBER",
       "issuer": "KKPS",
-      "val": 2278719.72
+      "ratio": "1,000 : 1",
+      "listed": "2025-09-26",
+      "val": 964897
     },
     {
       "s": "UNH19",
       "u": "UNH",
       "issuer": "YUANTA",
-      "val": 546642
+      "ratio": "2,000 : 1",
+      "listed": "2025-10-22",
+      "val": 507572
     },
     {
       "s": "USAR03",
       "u": "USAR",
       "issuer": "PI",
-      "val": 304303.79
+      "ratio": "400 : 1",
+      "listed": "2026-07-16",
+      "val": 720439
     },
     {
       "s": "VICR80",
       "u": "VICR",
       "issuer": "KTB",
-      "val": 223085.7
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 353851
     },
     {
       "s": "VISA06",
-      "u": "VISA",
+      "u": "V",
       "issuer": "KKPS",
-      "val": 1459797.01
+      "ratio": "8,000 : 1",
+      "listed": "2025-05-22",
+      "val": 75537
     },
     {
       "s": "VISA80",
-      "u": "VISA",
+      "u": "V",
       "issuer": "KTB",
-      "val": 1803250.24
+      "ratio": "8,000 : 1",
+      "listed": "2024-11-18",
+      "val": 1499149
+    },
+    {
+      "s": "VISHAY03",
+      "u": "VSH",
+      "issuer": "PI",
+      "ratio": "500 : 1",
+      "listed": "2026-10-15",
+      "val": 1350
     },
     {
       "s": "VRT01",
       "u": "VRT",
       "issuer": "BLS",
-      "val": 2057802.86
+      "ratio": "2,600 : 1",
+      "listed": "2026-06-18",
+      "val": 1046294
+    },
+    {
+      "s": "VRT03",
+      "u": "VRT",
+      "issuer": "PI",
+      "ratio": "4,000 : 1",
+      "listed": "2026-10-15",
+      "val": 47613
     },
     {
       "s": "VRT23",
       "u": "VRT",
       "issuer": "INVX",
-      "val": 5921292.92
+      "ratio": "3,400 : 1",
+      "listed": "2026-04-01",
+      "val": 1553054
     },
     {
       "s": "VRT80",
       "u": "VRT",
       "issuer": "KTB",
-      "val": 456895.7
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 526479
+    },
+    {
+      "s": "VRTX80",
+      "u": "VRTX",
+      "issuer": "KTB",
+      "ratio": "5,500 : 1",
+      "listed": "2026-11-19",
+      "val": 79460
     },
     {
       "s": "VST03",
       "u": "VST",
       "issuer": "PI",
-      "val": 3526732.98
+      "ratio": "2,500 : 1",
+      "listed": "2026-07-16",
+      "val": 1238854
     },
     {
       "s": "WDC03",
       "u": "WDC",
       "issuer": "PI",
-      "val": 7061978.97
+      "ratio": "8,000 : 1",
+      "listed": "2026-07-16",
+      "val": 2586380
     },
     {
       "s": "WMT06",
       "u": "WMT",
       "issuer": "KKPS",
-      "val": 175447.16
+      "ratio": "1,000 : 1",
+      "listed": "2026-01-29",
+      "val": 219930
     },
     {
       "s": "WMT80",
       "u": "WMT",
       "issuer": "KTB",
-      "val": 13142.24
+      "ratio": "1,000 : 1",
+      "listed": "2026-07-13",
+      "val": 258060
+    },
+    {
+      "s": "ZS03",
+      "u": "ZS",
+      "issuer": "PI",
+      "ratio": "2,000 : 1",
+      "listed": "2026-10-15",
+      "val": 393161
     }
   ]
 }
