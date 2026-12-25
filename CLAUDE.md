@@ -715,6 +715,12 @@ These rules encode bugs found in production. When fixing pipeline errors, apply 
 **CI and PC values differ:** same prices, but the PC maps returns onto a weekly distribution (2026-12-18 when checked), which put its median 1M percentile at 33 instead of ~50. CI rebuilds the distribution on the same date as the prices.
 **Minervini on CI has no fundamental gate** (EPS/revenue live only in the PC's ohlcv.db). About 20% of liquid US names pass, so names on that screen alone are cut to the 15 highest RS per market.
 
+### Weekly Workflow — Invalid YAML, and a Step That Needs the PC (2026-12-25)
+**Symptom:** `weekly.yml` showed a failed run on every push and never ran on its schedule; the stock list in the repo stayed at 2026-10-09.
+**Root cause:** the Python text of the alert step started at column 1 inside a `run: |` block, which ends the block and makes the whole file invalid. Behind that, the RS benchmark step reads `ohlcv.db`, which is not in the repo, so it could not have worked on GitHub Actions. (Runs in August failed too; their logs have expired.)
+**Fix:** the workflow only rebuilds the NYSE + NASDAQ list, refuses one that lost > 15% of the old names, checks that prices load, and commits `data/universe/ci_universe.json`, which `us_screens_refresh.py` reads. The PC keeps writing `active_universe.json`, so no file has two writers. The RS table on CI is rebuilt every morning by `us_screens_refresh.py`.
+**Rule:** multi-line code in a `run: |` block must be indented to the block. Parse a workflow with `yaml.safe_load` before pushing it.
+
 ### Thai Sector Labels (2026-12-25)
 `thai_ohlcv.db` has no sector column. `scripts/ci/thai_sector_map.py` writes `data/research/thai_sector_map.json` from set.or.th every morning, with coverage and unlabelled names. mai stocks have an industry group but no sector at SET: they are labelled `mai-<industry>` and left out of the sector ranking. A sector needs at least 3 liquid stocks to be ranked.
 

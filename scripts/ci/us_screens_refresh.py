@@ -35,7 +35,9 @@ from scripts.pre_compute.rs_benchmark import _build_breakpoints
 from scripts.pre_compute.trend_template_screener import (
     ADTV_MIN_USD, RS_3M_MIN, RS_6M_MIN, _compute_technicals, _gate_stage, _gate_technical)
 
-UNIVERSE = ROOT / "data/universe/active_universe.json"
+UNIVERSE = ROOT / "data/universe/ci_universe.json"       # weekly.yml
+if not UNIVERSE.exists():
+    UNIVERSE = ROOT / "data/universe/active_universe.json"
 DR_MAP   = ROOT / "data/research/dr/dr_map.json"
 US_STATE = ROOT / "data/paper_trading/state.json"
 OUT      = ROOT / "data/research/us_screens_daily.json"
