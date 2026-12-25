@@ -43,10 +43,10 @@ jobs:
       - name: Install dependencies
         run: pip install pandas numpy pyarrow requests --quiet
 
-      # Before the trader: it rebalances on the first weekday run of a month. No-op once the month's list exists.
-      - name: Rebuild the AA-US universe (first run of each month)
+      # Before the trader: it rebalances on the first weekday run of a month. No-op while the list is under a week old.
+      - name: Rebuild the AA-US universe (weekly, and on the first run of a month)
         id: aa_us_universe
-        continue-on-error: true   # on failure the trader keeps last month's list
+        continue-on-error: true   # on failure the trader keeps the last list
         timeout-minutes: 5
         run: python scripts/pre_compute/aa_us_universe.py
 
@@ -59,7 +59,7 @@ jobs:
         run: |
           curl -sS -o /dev/null --max-time 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=[US] AA-US stock list was not rebuilt this month. The last list stays in use. Check the Daily workflow in GitHub Actions."
+            --data-urlencode "text=[US] AA-US stock list was not rebuilt this week. The last list stays in use. Check the Daily workflow in GitHub Actions."
 
       - name: Run paper trader
         env:

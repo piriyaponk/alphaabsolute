@@ -37,7 +37,7 @@ ssl._create_default_https_context = ssl._create_unverified_context
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 STATE_FILE    = 'data/paper_trading/state.json'
 STATE_BAK     = 'data/paper_trading/state.json.bak'
-UNIVERSE_DIR  = 'data/universe/aa_us'   # one list per month, from aa_us_universe.py
+UNIVERSE_DIR  = 'data/universe/aa_us'   # dated lists, from aa_us_universe.py
 UNIVERSE_SEED = 'scripts/backtest/aa_us/universe_tickers.json'   # list of 2026-08-31
 START_NAV     = 1_000_000.0
 COST_RT       = 0.0015       # 0.15% round-trip; half applied each side
@@ -411,8 +411,8 @@ def save_state(state):
     os.replace(tmp, STATE_FILE)
 
 def load_tickers():
-    monthly = sorted(Path(UNIVERSE_DIR).glob('20??-??.json'))
-    src = monthly[-1] if monthly else Path(UNIVERSE_SEED)
+    dated = sorted(Path(UNIVERSE_DIR).glob('20??-??-??.json'))
+    src = dated[-1] if dated else Path(UNIVERSE_SEED)
     tickers = json.loads(src.read_text(encoding='utf-8'))['tickers']
     print(f'Universe: {src} ({len(tickers)} names)')
     return [t for t in tickers if t not in ('SPY', 'QQQ', 'IWM')]

@@ -1,7 +1,7 @@
-"""AA-US universe, rebuilt once a month: S&P 500 members + US-listed stocks worth >= $5B today.
+"""AA-US universe, checked every week: S&P 500 members + US-listed stocks worth >= $5B today.
 
 Same rule as the original list of 2026-08-31 (scripts/backtest/aa_us/universe_tickers.json).
-Writes data/universe/aa_us/YYYY-MM.json and never rewrites a past month, so the files are also a
+Writes data/universe/aa_us/YYYY-MM-DD.json and never rewrites an old file, so the files are also a
 true record of what could be bought at the time. v4_paper_trader.py reads the newest one.
 Any failed check raises: the trader then keeps the last good list.
 
@@ -14,12 +14,14 @@ import re
 import statistics
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
+MAX_AGE = 7      # days; a new month also rebuilds, because the trader rebalances on its first weekday
 OUT_DIR = ROOT / "data/universe/aa_us"
 SEED = ROOT / "scripts/backtest/aa_us/universe_tickers.json"
 MIN_CAP = 5e9
@@ -79,6 +81,13 @@ def build(prev: set[str]) -> dict:
     if len(off) < 20 or statistics.median(off) > 0.15:
         raise RuntimeError(f"market-cap file looks old: {len(off)} prices, median gap {statistics.median(off or [9]):.0%}")
 
+    # The file lags by some days: near the line, move the cap to the latest price (a split shows as a big jump).
+    near = [t for t, c in cap.items() if 0.4 * MIN_CAP < c < 2.5 * MIN_CAP]
+    with ThreadPoolExecutor(12) as ex:
+        for t, b in zip(near, ex.map(last_bar, near)):
+            if b and 0.5 < b[0] / price[t] < 2:
+                cap[t] *= b[0] / price[t]
+
     # A name already on the list stays a stock whatever its label says (ITUB is a "preferred" ADR).
     big = {t for t, c in cap.items() if c >= MIN_CAP and (t in prev or not NOT_STOCK.search(name[t]))}
     # The file has gaps (ET, ROKU). A gap is not a small company: keep the name while it still trades.
@@ -96,14 +105,17 @@ def build(prev: set[str]) -> dict:
 
 
 def main():
-    now = datetime.now(timezone(timedelta(hours=7)))      # Bangkok month, as in the trader
-    out = OUT_DIR / f"{now:%Y-%m}.json"
-    if out.exists() and "--force" not in sys.argv:
-        print(f"[AA-US universe] {out.name} exists")
-        return
-    past = sorted(p for p in OUT_DIR.glob("20??-??.json") if p.name < out.name)
+    today = datetime.now(timezone(timedelta(hours=7))).date()      # Bangkok, as in the trader
+    out = OUT_DIR / f"{today}.json"
+    past = sorted(OUT_DIR.glob("20??-??-??.json"))
+    if past and "--force" not in sys.argv:
+        last = date.fromisoformat(past[-1].stem)
+        if (today - last).days < MAX_AGE and (last.year, last.month) == (today.year, today.month):
+            print(f"[AA-US universe] {past[-1].name} is recent enough")
+            return
+    past = [p for p in past if p.name < out.name]
     prev = set(json.loads((past[-1] if past else SEED).read_text(encoding="utf-8"))["tickers"])
-    d = {"built": f"{now:%Y-%m-%d}", "previous": past[-1].stem if past else "2026-08-31 list", **build(prev)}
+    d = {"built": str(today), "previous": past[-1].stem if past else "2026-08-31 list", **build(prev)}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(d, indent=1), encoding="utf-8")
     print(f"[AA-US universe] {out.name}: {d['total']} names | +{len(d['added'])} -{len(d['removed'])} vs {d['previous']} "
