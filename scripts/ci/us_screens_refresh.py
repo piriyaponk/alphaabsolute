@@ -9,6 +9,7 @@ stocks and indexes at the same completed session, then writes:
   data/rs_universe/benchmark_distribution.json  same builder as rs_benchmark.py
   data/rs_universe/latest.json                  same percentile functions as rs_ranker.py
   data/research/us_screens_daily.json           Minervini + RS leaders + sector ETF RS
+  data/research/dr/aa_dr_signals.json           AA-US rules on names with a DR (aa_dr_trader.py)
 
 The two rs_universe files are for the rest of this CI run only and are NOT committed: the PC publishes
 its own latest.json, and two writers on one file would conflict.
@@ -28,6 +29,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from scripts.paper_trading.aa_dr_trader import write_signals
 from scripts.pre_compute import rs_ranker
 from scripts.pre_compute.rs_benchmark import _build_breakpoints
 from scripts.pre_compute.trend_template_screener import (
@@ -97,10 +99,10 @@ def sector_rs(px: pd.DataFrame) -> list[dict]:
 
 def main():
     tickers = load_tickers()
-    symbols = tickers + ["QQQ", "SPY"] + list(SECTOR_ETFS)
+    symbols = tickers + ["QQQ", "SPY", "IWM"] + list(SECTOR_ETFS)
     with ThreadPoolExecutor(THREADS) as ex:
         bars = {t: b for t, b in zip(symbols, ex.map(fetch, symbols)) if b is not None}
-    missing = [s for s in ["QQQ", "SPY", *SECTOR_ETFS] if s not in bars]
+    missing = [s for s in ["QQQ", "SPY", "IWM", *SECTOR_ETFS] if s not in bars]
     if missing:
         sys.exit(f"[us_screens] index/sector ETF data missing: {missing}")
 
@@ -115,8 +117,8 @@ def main():
     print(f"[us_screens] market date {market_date}: {len(current)}/{len(tickers)} tickers current")
     if len(current) < MIN_COVERAGE * len(tickers):
         sys.exit("[us_screens] coverage too low -- nothing written")
-    if px[["SPY", *SECTOR_ETFS]].iloc[-1].isna().any():
-        sys.exit("[us_screens] a sector ETF has no bar on the market date -- nothing written")
+    if px[["SPY", "IWM", *SECTOR_ETFS]].iloc[-1].isna().any():
+        sys.exit("[us_screens] an index or sector ETF has no bar on the market date -- nothing written")
 
     filled = px.ffill(limit=3)
     ratio = {}
@@ -171,6 +173,8 @@ def main():
          "minervini": [row(t) for t in minervini], "rs_leaders": [row(t) for t in leaders],
          "sectors": sector_rs(filled)}, indent=2), encoding="utf-8")
     print(f"[us_screens] liquid {len(liquid)} | Minervini {len(minervini)} | RS>={RS_LEADER_MIN} {len(leaders)}")
+    cols = current + ["SPY", "IWM"]
+    write_signals(px[cols], vol[cols], json.loads(DR_MAP.read_text(encoding="utf-8"))["map"])
 
 
 if __name__ == "__main__":

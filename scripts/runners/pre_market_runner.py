@@ -490,7 +490,7 @@ STEPS: list[dict] = [
         "module":         "scripts.research.dr.dr_refresh",
         "func":           "run",
         "output":         "data/research/dr/dr_map.json",
-        "desc":           "Monthly: refresh SET DR universe from Settrade",
+        "desc":           "Monthly: refresh SET DR universe from set.or.th (CI does it daily)",
         "critical":       False,
         "modes":          ["premarket"],
         "first_of_month": True,

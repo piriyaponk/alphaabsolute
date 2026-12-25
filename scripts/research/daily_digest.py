@@ -1,10 +1,11 @@
 """
 daily_digest.py -- the one morning message, and the same content as a file
 ==========================================================================
-1. both paper portfolios
+1. the paper portfolios (US, DR, Thailand)
 2. one Top Pick list merged from every screen; each name shows the screens it passed, and names on
    more screens come first
-3. sectors to look at / avoid, from sector RS (not RRG: the in-house RRG awaits CIO approval)
+3. Depositary Receipts: every US name on any screen that has a DR on SET
+4. sectors to look at / avoid, from sector RS (not RRG: the in-house RRG awaits CIO approval)
 
 Files (for an artifact page to read):
   data/digest/latest.json, data/digest/YYYY-MM-DD.json, data/digest/index.json (list of dates)
@@ -45,6 +46,9 @@ US_BEST      = D / "research/pulse_us/pulse_us_best_final_signals.json"
 US_SCREENS   = D / "research/us_screens_daily.json"
 US_STATE     = D / "paper_trading/state.json"
 DR_MAP       = D / "research/dr/dr_map.json"
+DR_SIGNALS   = D / "research/dr/aa_dr_signals.json"
+DR_PULSE     = D / "research/dr/dr_daily_signals.json"
+DR_STATE     = D / "paper_trading/dr_state.json"
 OUT_DIR      = D / "digest"
 
 BKK             = timezone(timedelta(hours=7))
@@ -56,7 +60,9 @@ N_SECTORS       = 3
 MINERVINI_ONLY  = 15     # per market. ~20% of liquid US names pass the template, so on its own it is not a pick
 MAX_SHOWN       = 12     # in the message; the file has every name
 MAX_AGE         = 4      # calendar days: covers a weekend plus one holiday
-SCREEN_ORDER    = ["Minervini", "PULSE", "RS"]
+MAX_DR_SHOWN    = 8
+DR_THIN         = 500_000   # THB a day, same floor as aa_dr_trader.py
+SCREEN_ORDER    = ["AA", "Minervini", "PULSE", "RS"]
 RRG_NOTE        = "คิดจาก RS รายเซกเตอร์ ยังไม่ใช่ RRG (RRG ที่ทำเองรออนุมัติ)"
 
 
@@ -100,6 +106,19 @@ def build_portfolios(today: date, problems: Problems) -> dict:
                                     if qd and st.get("qqq_inception") else None),
             "holdings": sorted(st.get("positions", {})),
             "rebalanced_today": st.get("last_rebalance") == str(today)}
+    dr = problems.read(DR_STATE)
+    problems.check("พอร์ต DR", dr.get("updated"), today, 0)
+    if dr:
+        h, b = dr["nav_history"], dr["bench_history"]
+        hd, start = sorted(h), dr["bench_start"]
+        out["dr"] = {
+            "date": dr["updated"], "nav": dr["nav"],
+            "day_pct": round((h[hd[-1]] / h[hd[-2]] - 1) * 100, 2) if len(hd) > 1 else None,
+            "since_start_pct": round((dr["nav"] / dr["inception_nav"] - 1) * 100, 2),
+            # QQQ in baht, from the first day the portfolio held anything
+            "qqq_since_start_pct": round((b[max(b)] / start - 1) * 100, 2) if start and b else None,
+            "holdings": sorted(dr["positions"]), "started": bool(dr["last_rebalance"]),
+            "pending": sorted((dr["pending"] or {}).get("weights", {}))}
     th = problems.read(TH_PORTFOLIO)
     problems.check("พอร์ตไทย", th.get("last_update"), today)
     if th:
@@ -185,6 +204,27 @@ def merge_picks(tagged: list[tuple[str, str, str]], info: dict) -> list[dict]:
     return kept
 
 
+def dr_picks(tagged: list[tuple[str, str, str]], info: dict, dr_map: dict, extra: dict) -> list[dict]:
+    """Every US name with a DR that is on any screen. Not cut to MINERVINI_ONLY: few names have a DR,
+    and that cut hid them. extra = {ticker: tags} from screens that only cover DR names."""
+    tags: dict = {t: set(s) for t, s in extra.items() if t in dr_map}
+    for market, t, screen in tagged:
+        if market == "US" and t in dr_map:
+            tags.setdefault(t, set()).add(screen)
+    rows = []
+    for t, scr in tags.items():
+        m, traded = dr_map[t], dr_map[t].get("traded_thb", {})
+        top = max(traded, key=traded.get) if traded else None
+        rows.append({"ticker": t, "dr": m["set_symbol"], "dr_traded_thb": m["val_thb"],
+                     # shown when the DR chosen by issuer order hardly trades and another one does
+                     "dr_alt": top if top and m["val_thb"] < DR_THIN <= traded[top] else None,
+                     "dr_alt_traded_thb": traded.get(top) if top else None,
+                     "screens": [s for s in SCREEN_ORDER if s in scr], "n_screens": len(scr),
+                     "price": info.get(("US", t), {}).get("price"), "rs_pct": info.get(("US", t), {}).get("rs_pct")})
+    rows.sort(key=lambda r: (-r["n_screens"], -(r["rs_pct"] or 0), r["ticker"]))
+    return rows
+
+
 def build(today: date) -> dict:
     problems = Problems()
     portfolios = build_portfolios(today, problems)
@@ -239,7 +279,24 @@ def build(today: date) -> dict:
     for m, _, scr in set(tagged):
         passed.setdefault(m, {}).setdefault(scr, 0)
         passed[m][scr] += 1
-    dr = problems.read(DR_MAP).get("map", {})
+    dr_file = problems.read(DR_MAP)
+    dr = dr_file.get("map", {})
+    problems.check("รายชื่อ DR", dr_file.get("built_at"), today)
+    extra: dict = {}
+    aa = problems.read(DR_SIGNALS)
+    if problems.check("เกณฑ์ AA บน DR", aa.get("date"), today):
+        for r in aa["passed"]:
+            extra.setdefault(r["ticker"], set()).add("AA")
+            info.setdefault(("US", r["ticker"]), {"price": r["price"], "rs_pct": r["rs_pct"], "sector": None})
+    pulse_dr = problems.read(DR_PULSE)
+    if problems.check("PULSE-DR", pulse_dr.get("date"), today, 1):
+        for r in pulse_dr["picks"]:
+            t = r["us_ticker"]
+            extra.setdefault(t, set()).add("PULSE")
+            u = problems.read(D / "rs_universe/latest.json").get("universe", {}).get(t, {})
+            info.setdefault(("US", t), {"price": u.get("price_last"), "rs_pct": u.get("rs_composite_pct"),
+                                        "sector": None})
+    drs = dr_picks(tagged, info, dr, extra)
     held = {("US", t) for t in portfolios.get("us", {}).get("holdings", [])}
     held |= {("TH", t) for t in portfolios.get("th", {}).get("holdings", [])}
     for p in picks:
@@ -247,7 +304,9 @@ def build(today: date) -> dict:
         p["dr"] = dr.get(p["ticker"], {}).get("set_symbol") if p["market"] == "US" else None
 
     return {"schema": 1, "date": str(today), "built_at": datetime.now(BKK).isoformat(timespec="seconds"),
-            "price_dates": price_dates, "portfolios": portfolios, "picks": picks, "passed_per_screen": passed,
+            "price_dates": price_dates, "portfolios": portfolios, "picks": picks, "dr_picks": drs,
+            "dr_list": {"fetched": (dr_file.get("built_at") or "")[:10], "stocks": len(dr)},
+            "passed_per_screen": passed,
             "sectors": sectors_out, "sector_note": RRG_NOTE, "th_sector_coverage": coverage,
             "problems": list(problems)}
 
@@ -260,13 +319,22 @@ def _pct(v) -> str:
 
 def format_telegram(d: dict) -> str:
     lines = [f"AlphaAbsolute {date.fromisoformat(d['date']):%d/%m/%Y}", "", "1) พอร์ต"]
-    us, th = d["portfolios"].get("us"), d["portfolios"].get("th")
+    us, th, dr = (d["portfolios"].get(k) for k in ("us", "th", "dr"))
     if us:
         lines += [f"US ${us['nav']:,.0f}  วันนี้ {_pct(us['day_pct'])} (QQQ {_pct(us['qqq_day_pct'])})",
                   f"  ตั้งแต่เริ่ม {_pct(us['since_start_pct'])} (QQQ {_pct(us['qqq_since_start_pct'])})"
                   f" | ถือ {len(us['holdings'])} ตัว"]
         if us["rebalanced_today"]:
             lines.append("  วันนี้ปรับพอร์ต ดูข้อความ Rebalance")
+    if dr:
+        lines.append(f"DR ฿{dr['nav']:,.0f}  ตั้งแต่เริ่ม {_pct(dr['since_start_pct'])}"
+                     + (f" (QQQ เป็นบาท {_pct(dr['qqq_since_start_pct'])})" if dr["holdings"] else ""))
+        if not dr["started"]:
+            lines.append("  ยังไม่ซื้อ เริ่มวันจันทร์-ศุกร์แรกของเดือนหน้า")
+        else:
+            lines.append("  ถือ: " + (", ".join(dr["holdings"]) or "เงินสดทั้งหมด"))
+        if dr["pending"]:
+            lines.append(f"  มีคำสั่งรอราคาปิด {len(dr['pending'])} ตัว")
     if th:
         names = ", ".join(t.removesuffix(".BK") for t in th["holdings"]) or "เงินสดทั้งหมด"
         lines += [f"ไทย ฿{th['nav']:,.0f}  ตั้งแต่เริ่ม {_pct(th['since_start_pct'])}"
@@ -293,7 +361,23 @@ def format_telegram(d: dict) -> str:
     lines.append(f"  Minervini ผ่าน US {m.get('US', 0)} / ไทย {m.get('TH', 0)} ตัว"
                  f" ตัวที่ติดสกรีนนี้อย่างเดียวคัดมาตลาดละ {MINERVINI_ONLY} ตัวที่ RS สูงสุด")
 
-    lines += ["", "3) เซกเตอร์"]
+    drs = d["dr_picks"]
+    lines += ["", f"3) DR น่าสนใจ {len(drs)} ตัว (หุ้น US ที่ติดสกรีนและมี DR)"]
+    for r in drs[:MAX_DR_SHOWN]:
+        line = f"- {r['dr']} [{' + '.join(r['screens'])}]"
+        if r["rs_pct"] is not None:
+            line += f" RS{r['rs_pct']:.0f}"
+        line += f" เทรด {r['dr_traded_thb'] / 1e6:.1f} ลบ./วัน"
+        if r["dr_alt"]:
+            line += f" (บาง, {r['dr_alt']} {r['dr_alt_traded_thb'] / 1e6:.1f} ลบ.)"
+        elif r["dr_traded_thb"] < DR_THIN:
+            line += " (บาง)"
+        lines.append(line)
+    if len(drs) > MAX_DR_SHOWN:
+        lines.append("  ที่เหลือ: " + ", ".join(r["dr"] for r in drs[MAX_DR_SHOWN:]))
+    lines.append("  AA = ผ่านเกณฑ์เดียวกับพอร์ต AA-US | RS คิดจากหุ้นแม่")
+
+    lines += ["", "4) เซกเตอร์"]
     for key, flag, unit in (("th", "ไทย", ""), ("us", "US", "%")):
         s = d["sectors"].get(key)
         if not s:

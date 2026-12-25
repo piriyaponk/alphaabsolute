@@ -1,146 +1,101 @@
 """
-dr_refresh.py — Monthly DR universe refresh
+dr_refresh.py -- SET Depositary Receipts whose underlying is a US-listed stock
 
-Fetches latest 551+ DR list from Settrade via selenium/requests fallback.
-Since Settrade API returns 403 from external Python, this script:
-  1. Tries direct API fetch (works if Settrade changes CORS policy)
-  2. Falls back to reading a manually-fetched JSON (dr_universe_fresh.json)
-  3. Logs that manual refresh is needed if stale > 35 days
+Source: set.or.th DR list (works from GitHub Actions; settrade.com answers 403 there).
+SET's own underlying code is not always the US ticker (MICRON = MU, APPL = AppLovin) and can equal the
+US ticker of another listing (BABA there is the Hong Kong share), so the US ticker is read from the
+name SET prints, "MICRON TECHNOLOGY, INC. (MU)", and only US-listed common stocks are kept.
 
-Runs 1st of each month via pre_market_runner.py.
-Output: data/research/dr/dr_universe.json + dr_map.json (rebuilt)
+val = average THB traded per day over the DR's last 20 sessions (Yahoo). SET's own figure covers one day only.
+
+daily.yml runs this every morning with --force; on the PC run() skips while the map is fresh, so the two
+do not both rewrite the file. A failed download exits 1 and leaves the old map; the morning message
+then reports its age.
+
+Output: data/research/dr/dr_universe.json + dr_map.json
 """
 import json
-import os
+import re
 import sys
-from datetime import date, datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts/research/thai_pulse"))
+from scripts.research.dr.dr_mapper import MAP_PATH, build_from_json
+from update_index_membership import _make_set_session
 
-DR_DIR = ROOT / "data/research/dr"
-UNIVERSE_PATH = DR_DIR / "dr_universe.json"
-MAP_PATH = DR_DIR / "dr_map.json"
-FRESH_PATH = DR_DIR / "dr_universe_fresh.json"  # manual drop zone
-
-SETTRADE_API = "https://www.settrade.com/api/set/dr/list?lang=en&page=1&pageSize=600"
-MAX_AGE_DAYS = 35  # warn if older than this
-
-
-def _age_days() -> int:
-    if not MAP_PATH.exists():
-        return 9999
-    try:
-        built_at = json.loads(MAP_PATH.read_text(encoding="utf-8")).get("built_at", "")
-        return (date.today() - datetime.fromisoformat(built_at).date()).days
-    except Exception:
-        return 9999
+LIST_URL   = "https://www.set.or.th/api/set/dr/list?lang=en&page=1&pageSize=2000"
+US_EXCH    = re.compile(r"nasdaq|new york|nyse", re.I)
+BKK        = timezone(timedelta(hours=7))
+FRESH_DAYS = 25
+MIN_ROWS   = 200     # 2026-12-25: about 330 DRs on US stocks
 
 
-def _try_direct_fetch() -> list[dict] | None:
-    """Try direct API fetch (usually 403 — Settrade blocks external Python)."""
-    try:
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-            "Referer": "https://www.settrade.com/th/equities/dr/overview",
-        }
-        resp = requests.get(SETTRADE_API, headers=headers, timeout=15, verify=False)
-        if resp.status_code == 200:
-            data = resp.json()
-            rows = data.get("data", data.get("rows", []))
-            if rows:
-                print(f"  [OK] Direct API fetch: {len(rows)} rows")
-                return rows
-    except Exception as e:
-        print(f"  [WARN] Direct fetch failed: {e}")
+def us_rows(listed: list[dict]) -> list[dict]:
+    """DR rows whose underlying is a US-listed common stock, keyed by the US ticker."""
+    rows = []
+    for x in listed:
+        if (not US_EXCH.search(x.get("underlyingExchange") or "")
+                or x.get("underlyingClassName") != "Foreign Common Stock"):
+            continue
+        m = re.search(r"\(([^()]+)\)\s*$", x.get("underlyingName") or "")
+        if not m:
+            print(f"[DR] no US ticker in {x['symbol']}: {x.get('underlyingName')}")
+            continue
+        rows.append({"s": x["symbol"], "u": m.group(1).strip().upper(), "issuer": x.get("issuer", ""),
+                     "ratio": x.get("conversionRatio"), "listed": (x.get("firstTradeDate") or "")[:10]})
+    return rows
+
+
+def yahoo_bars(symbol: str) -> list[tuple[str, float, float]] | None:
+    """[(date, close, volume)] of one Yahoo symbol, last 3 months, oldest first. None if Yahoo has nothing."""
+    url = f"https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=3mo"
+    for _ in range(2):
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            if r.status_code == 404:
+                return None
+            r.raise_for_status()
+            d = r.json()["chart"]["result"][0]
+            q = d["indicators"]["quote"][0]
+            return [(datetime.fromtimestamp(t, BKK).strftime("%Y-%m-%d"), c, v or 0)
+                    for t, c, v in zip(d["timestamp"], q["close"], q["volume"]) if c]
+        except (requests.RequestException, KeyError, IndexError, TypeError, ValueError):
+            continue
     return None
 
 
-def _try_fresh_file() -> list[dict] | None:
-    """Check for manually-dropped dr_universe_fresh.json. Parse only — do NOT unlink here."""
-    if not FRESH_PATH.exists():
-        return None
-    try:
-        data = json.loads(FRESH_PATH.read_text(encoding="utf-8"))
-        rows = data.get("rows", data) if isinstance(data, dict) else data
-        if rows:
-            print(f"  [OK] Fresh file found: {len(rows)} rows")
-            return rows
-    except Exception as e:
-        print(f"  [WARN] Fresh file parse failed: {e}")
-    return None
+def run(force: bool = False) -> dict:
+    if not force and MAP_PATH.exists():
+        built = json.loads(MAP_PATH.read_text(encoding="utf-8")).get("built_at", "")[:10]
+        age = (datetime.now() - datetime.fromisoformat(built)).days if built else 9999
+        if age < FRESH_DAYS:
+            print(f"[DR] map is {age} days old -- skipped")
+            return {"status": "skipped", "age_days": age}
 
-
-def run():
-    age = _age_days()
-    print(f"[DR-Refresh] DR map age: {age} days")
-
-    if age < 25:
-        print(f"  Universe is fresh ({age}d < 25d) — skipping refresh")
-        return {"status": "skipped", "age_days": age}
-
-    # Attempt 1: manual drop zone
-    rows = _try_fresh_file()
-
-    # Attempt 2: direct API
-    if not rows:
-        rows = _try_direct_fetch()
-
-    if rows:
-        from scripts.research.dr.dr_mapper import build_from_json
-        # Normalize field names (Settrade returns camelCase in some versions)
-        normalized = []
-        for r in rows:
-            normalized.append({
-                "s": r.get("symbol") or r.get("set_symbol") or r.get("s", ""),
-                "u": r.get("underlying") or r.get("underlyingSymbol") or r.get("u", ""),
-                "issuer": r.get("issuerShortName") or r.get("issuer", ""),
-                "val": float(r.get("totalValue") or r.get("value") or r.get("val") or 0),
-            })
-        valid = [r for r in normalized if r.get("s") and r.get("u")]
-        if not valid:
-            raise ValueError("All rows invalid after normalization — no s/u fields found")
-        build_from_json(valid)
-        # Only unlink the manual drop file AFTER successful write
-        if FRESH_PATH.exists():
-            FRESH_PATH.unlink()
-        return {"status": "refreshed", "rows": len(valid)}
-    else:
-        msg = (
-            f"[DR-Refresh] MANUAL REFRESH NEEDED — DR map is {age} days old.\n"
-            f"To refresh: open https://www.settrade.com/th/equities/dr/overview in browser,\n"
-            f"run JS fetch in console, save to {FRESH_PATH},\n"
-            f"then re-run dr_refresh.py"
-        )
-        print(msg)
-
-        # Send Telegram warning if very stale
-        if age > MAX_AGE_DAYS:
-            _warn_telegram(age)
-
-        return {"status": "stale", "age_days": age}
-
-
-def _warn_telegram(age: int):
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
-    if not token or not chat_id:
-        return
-    msg = f"⚠️ DR Universe stale ({age}d). Manual refresh needed.\nDrop JSON at: data/research/dr/dr_universe_fresh.json"
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": msg},
-            timeout=10,
-            verify=False,
-        )
-    except Exception:
-        pass
+    r = _make_set_session().get(LIST_URL, timeout=30, verify=False)
+    r.raise_for_status()
+    listed = r.json()["data"]
+    rows = us_rows(listed)
+    if len(rows) < MIN_ROWS:
+        raise RuntimeError(f"[DR] only {len(rows)} US-stock DRs of {len(listed)} returned -- keeping the old map")
+    with ThreadPoolExecutor(12) as ex:
+        bars = list(ex.map(lambda x: yahoo_bars(x["s"] + ".BK"), rows))
+    priced = sum(b is not None for b in bars)
+    if priced < 0.8 * len(rows):
+        raise RuntimeError(f"[DR] prices for only {priced}/{len(rows)} DRs -- keeping the old map")
+    for x, b in zip(rows, bars):
+        last = (b or [])[-20:]
+        x["val"] = round(sum(c * v for _, c, v in last) / len(last)) if last else 0
+    build_from_json(rows)
+    print(f"[DR] {len(listed)} DRs listed, {len(rows)} on US stocks, {len({x['u'] for x in rows})} stocks")
+    return {"status": "refreshed", "rows": len(rows)}
 
 
 if __name__ == "__main__":
-    result = run()
-    print(f"Result: {result}")
+    print(run(force="--force" in sys.argv))

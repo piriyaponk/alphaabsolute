@@ -62,12 +62,26 @@ jobs:
 
       # From here on, steps use !cancelled() so that a paper-trader failure does not
       # also stop the screens, the morning message and the daily file.
-      - name: Refresh US RS, Minervini and sector RS (no PC needed)
+      - name: Refresh DR list (set.or.th) and DR liquidity
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # on failure the committed map stays; the message says it is old
+        timeout-minutes: 3
+        run: python scripts/research/dr/dr_refresh.py --force
+
+      - name: Refresh US RS, Minervini, sector RS and AA-DR signals (no PC needed)
         id: us_screens
         if: ${{ !cancelled() }}
         continue-on-error: true   # on failure the committed ranking stays; the message says it is old
         timeout-minutes: 8
         run: python scripts/ci/us_screens_refresh.py
+
+      - name: Run AA-DR paper portfolio
+        id: aa_dr
+        if: ${{ !cancelled() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/paper_trading/aa_dr_trader.py
 
       - name: Refresh Thai sector labels (set.or.th)
         if: ${{ !cancelled() }}
@@ -242,24 +256,6 @@ jobs:
                             json={'chat_id':c,'text':'Morning message FAILED -- check GitHub Actions logs (daily_digest.py)'},timeout=10)
           " || true
 
-      - name: Monthly DR universe refresh (1st of month only)
-        id: dr_refresh
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          python3 -c "
-          from datetime import date
-          import subprocess, sys
-          if date.today().day == 1:
-              result = subprocess.run(['python', 'scripts/research/dr/dr_refresh.py'], capture_output=True, text=True)
-              print(result.stdout)
-              if result.returncode != 0:
-                  print(result.stderr)
-          else:
-              print(f'Not 1st of month (today={date.today().day}) — skipping DR refresh')
-          "
-
       - name: Commit state update
         if: ${{ !cancelled() }}
         run: |
@@ -268,7 +264,8 @@ jobs:
           # The PC publishes its own RS ranking; the CI copy is for this run only.
           git checkout -- data/rs_universe
           git add data/digest
-          for f in data/research/us_screens_daily.json data/research/thai_sector_map.json; do
+          for f in data/research/us_screens_daily.json data/research/thai_sector_map.json \
+                   data/research/dr/aa_dr_signals.json data/paper_trading/dr_state.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git add -u   # every other tracked change; a dirty tree makes rebase refuse to run

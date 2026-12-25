@@ -3,7 +3,7 @@ dr_mapper.py — DR Universe mapper for AlphaAbsolute
 
 Maps US tickers → best SET DR ticker (highest liquidity, issuer priority).
 Issuer priority: 80 (KTB) > 01 (BLS) > 23 (INVX) > others
-Monthly refresh via settrade.com same-origin browser fetch.
+Refreshed every morning by dr_refresh.py from set.or.th.
 
 Output: data/research/dr/dr_universe.json  (full 551 DRs)
         data/research/dr/dr_map.json        (us_ticker → best DR)
@@ -82,6 +82,7 @@ def build_dr_map(rows: list[dict]) -> dict:
             "issuer_code": best["issuer_code"],
             "val_thb": best["val"],
             "all_dr": [c["set_symbol"] for c in cands],
+            "traded_thb": {c["set_symbol"]: c["val"] for c in cands},
         }
     return dr_map
 

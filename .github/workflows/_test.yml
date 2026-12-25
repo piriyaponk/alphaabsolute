@@ -1,0 +1,46 @@
+name: digest test (temporary)
+on: {push: {branches: [claude/dr-in-digest]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas numpy pyarrow requests --quiet
+      - run: python scripts/research/dr/dr_refresh.py --force
+      - run: python scripts/ci/us_screens_refresh.py
+      - run: python scripts/paper_trading/aa_dr_trader.py
+      - run: python scripts/ci/thai_sector_map.py
+      - uses: actions/cache/restore@v4
+        with: {path: data/research/pulse_us/pulse_us_ohlcv.db, key: pulse-us-ohlcv-Linux-v1, restore-keys: pulse-us-ohlcv-Linux-}
+      - run: python scripts/research/pulse_us/pulse_us_data_layer.py | tail -3
+        env: {TIINGO_API_KEY: "${{ secrets.TIINGO_API_KEY }}"}
+      - run: python scripts/research/pulse_us/pulse_us_best_final.py --no-telegram | tail -3
+      - run: python scripts/research/pulse_us/pulse_us_daily.py | tail -3
+        env: {TELEGRAM_MUTE: "1"}
+      - run: python scripts/research/dr/dr_daily_screen.py
+        env: {TELEGRAM_MUTE: "1"}
+      - run: python scripts/research/daily_digest.py --no-telegram
+      - name: AA-DR trade simulation on real DR prices
+        run: |
+          python - <<'P'
+          import sys, json; sys.path[:0]=['.','scripts/research']
+          from scripts.paper_trading import aa_dr_trader as A
+          st=json.loads(A.STATE.read_text()); sig=json.loads(A.SIGNALS.read_text())
+          st['inception_date']='2026-11-30'; print(A.decide(st,sig,'2026-12-21',0)); print(st['pending'])
+          bars={s:[b for b in A.yahoo_bars(s+'.BK') if b[0]<'2026-12-25'] for s in st['pending']['weights']}
+          print({s:b[-4:] for s,b in list(bars.items())[:4]})
+          t=A.fill(st,bars); A.mark(st,bars); print(len(t),t[:3]); print(st['nav'],st['cash'],st['pending'])
+          P
+      - run: git checkout -- data/rs_universe; git status --short
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: |
+            data/digest/latest.json
+            data/research/dr/dr_map.json
+            data/research/dr/aa_dr_signals.json
+            data/paper_trading/dr_state.json
