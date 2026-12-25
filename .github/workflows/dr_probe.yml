@@ -1,0 +1,29 @@
+name: dr probe (temporary)
+on: {push: {branches: [claude/dr-probe]}}
+permissions: {contents: read}
+jobs:
+  dr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas numpy pyarrow requests --quiet
+      - run: python scripts/research/dr/dr_refresh.py --force
+      - run: python scripts/paper_trading/aa_dr_start.py
+      - run: python scripts/ci/us_screens_refresh.py
+      - run: cp data/paper_trading/dr_state.json s1.json && python scripts/paper_trading/aa_dr_trader.py && python scripts/research/daily_digest.py --no-telegram
+      - uses: actions/upload-artifact@v4
+        with: {name: dr, path: "s1.json\ndata/digest\ndata/research/dr"}
+  universe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas numpy pyarrow requests --quiet
+      - run: time python scripts/pre_compute/aa_us_universe.py && python scripts/pre_compute/aa_us_universe.py
+      - uses: actions/upload-artifact@v4
+        with: {name: universe, path: data/universe/aa_us}
