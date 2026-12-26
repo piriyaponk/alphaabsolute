@@ -1,21 +1,75 @@
 {
-  "date": "2026-12-25",
-  "dr_map_version": "2026-10-10T21:59:00.336393",
-  "n_screened": 33,
+  "date": "2026-12-26",
+  "dr_map_version": "2026-12-26T00:01:02.278446",
+  "n_screened": 27,
   "n_picks": 5,
   "picks": [
     {
-      "us_ticker": "PLTR",
-      "set_symbol": "PLTR80",
+      "us_ticker": "PANW",
+      "set_symbol": "PANW80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 491931.9,
+      "val_thb": 6426254,
       "all_dr": [
-        "PLTR01",
-        "PLTR03",
-        "PLTR06",
-        "PLTR23",
-        "PLTR80"
+        "PANW19",
+        "PANW80"
+      ],
+      "h3_score": 81.5,
+      "breadth": 1,
+      "n_signals": 9,
+      "top_signal_labels": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ],
+      "source": "PULSE-US"
+    },
+    {
+      "us_ticker": "ZS",
+      "set_symbol": "ZS03",
+      "issuer": "PI",
+      "issuer_code": "03",
+      "val_thb": 393161,
+      "all_dr": [
+        "ZS03"
+      ],
+      "h3_score": 81.3,
+      "breadth": 1,
+      "n_signals": 7,
+      "top_signal_labels": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp90_rs90_vc70_ATH5"
+      ],
+      "source": "PULSE-US"
+    },
+    {
+      "us_ticker": "NET",
+      "set_symbol": "NET03",
+      "issuer": "PI",
+      "issuer_code": "03",
+      "val_thb": 3773522,
+      "all_dr": [
+        "NET03"
+      ],
+      "h3_score": 75.2,
+      "breadth": 1,
+      "n_signals": 2,
+      "top_signal_labels": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ],
+      "source": "PULSE-US"
+    },
+    {
+      "us_ticker": "ANET",
+      "set_symbol": "ANET80",
+      "issuer": "KTB",
+      "issuer_code": "80",
+      "val_thb": 3190282,
+      "all_dr": [
+        "ANET23",
+        "ANET80"
       ],
       "h3_score": 75.2,
       "breadth": 1,
@@ -31,7 +85,7 @@
       "set_symbol": "FTNT03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 37097.48,
+      "val_thb": 1610904,
       "all_dr": [
         "FTNT03"
       ],
@@ -42,54 +96,6 @@
         "F_REC_ddr30_ATH5_bt70",
         "F_REC_ddr25_ATH5_bt70"
       ],
-      "source": "PULSE-US"
-    },
-    {
-      "us_ticker": "SNOW",
-      "set_symbol": "SNOW23",
-      "issuer": "INVX",
-      "issuer_code": "23",
-      "val_thb": 2890454.3,
-      "all_dr": [
-        "SNOW06",
-        "SNOW23"
-      ],
-      "h3_score": 0.0,
-      "breadth": 0,
-      "n_signals": 0,
-      "top_signal_labels": [],
-      "source": "PULSE-US"
-    },
-    {
-      "us_ticker": "DELL",
-      "set_symbol": "DELL80",
-      "issuer": "KTB",
-      "issuer_code": "80",
-      "val_thb": 1717134.88,
-      "all_dr": [
-        "DELL19",
-        "DELL23",
-        "DELL80"
-      ],
-      "h3_score": 0.0,
-      "breadth": 0,
-      "n_signals": 0,
-      "top_signal_labels": [],
-      "source": "PULSE-US"
-    },
-    {
-      "us_ticker": "DDOG",
-      "set_symbol": "DDOG19",
-      "issuer": "YUANTA",
-      "issuer_code": "19",
-      "val_thb": 718762.85,
-      "all_dr": [
-        "DDOG19"
-      ],
-      "h3_score": 0.0,
-      "breadth": 0,
-      "n_signals": 0,
-      "top_signal_labels": [],
       "source": "PULSE-US"
     }
   ]

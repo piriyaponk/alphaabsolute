@@ -2,13 +2,13 @@
  "date": "2026-12-24",
  "n_ranked": 163,
  "bull": false,
- "week_end": "2026-12-18",
+ "week_end": "2026-12-24",
  "week_bull": false,
  "passed": [
   {
    "ticker": "PANW",
    "dr": "PANW80",
-   "dr_traded_thb": 6425755,
+   "dr_traded_thb": 6426254,
    "price": 500.95,
    "rs_pct": 100.0,
    "beta": 1.215,
@@ -35,7 +35,7 @@
   {
    "ticker": "CRWD",
    "dr": "CRWD80",
-   "dr_traded_thb": 4321086,
+   "dr_traded_thb": 4234389,
    "price": 259.64,
    "rs_pct": 97.5,
    "beta": 1.233,
@@ -98,7 +98,7 @@
   {
    "ticker": "ABNB",
    "dr": "ABNB06",
-   "dr_traded_thb": 650259,
+   "dr_traded_thb": 593233,
    "price": 184.62,
    "rs_pct": 83.4,
    "beta": 0.932,
@@ -107,7 +107,7 @@
   {
    "ticker": "KO",
    "dr": "KO80",
-   "dr_traded_thb": 549583,
+   "dr_traded_thb": 531691,
    "price": 94.07,
    "rs_pct": 81.6,
    "beta": 0.3,

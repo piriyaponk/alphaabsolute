@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "market_context": {
-    "n_universe": 1798,
-    "n_rs70": 446,
-    "n_rs95": 15,
-    "pct_rs70": 24.8
+    "n_universe": 5003,
+    "n_rs70": 835,
+    "n_rs95": 18,
+    "pct_rs70": 16.7
   },
   "n_quality": 195,
-  "total_hits": 30,
-  "unique_tickers": 10,
+  "total_hits": 103,
+  "unique_tickers": 23,
   "pulse_scores": {
-    "AMC": {
+    "ANET": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -20,81 +20,18 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "AMPL": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "ANDG": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "ANF": {
+    "ATEN": {
       "breadth": 1,
       "breadth_pct": 5.9,
-      "avg_h3": 78.3,
-      "n_signals_fired": 4,
-      "top_signals": [
-        "F_REC_ddr25_ATH3_bt70_vc75",
-        "F_REC_ddr30_ATH3_bt70_vc75",
-        "F_REC_ddr30_ATH5_bt70"
-      ]
-    },
-    "ASX": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "AZTA": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 75.2,
-      "n_signals_fired": 2,
-      "top_signals": [
-        "F_REC_ddr30_ATH5_bt70",
-        "F_REC_ddr25_ATH5_bt70"
-      ]
-    },
-    "CAKE": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "CBRL": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "CDNA": {
-      "breadth": 1,
-      "breadth_pct": 5.9,
-      "avg_h3": 77.3,
+      "avg_h3": 74.7,
       "n_signals_fired": 3,
       "top_signals": [
-        "F1_vt05_ddr12_sr15",
-        "F1_vt05_ddr12",
-        "F1_vt05_ddr12_bp70"
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70",
+        "F_REC_ddr20_ATH5_bt70"
       ]
     },
-    "CLMT": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "CMBT": {
+    "BB": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -104,33 +41,25 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "CRSR": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "CSCO": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
-    "CVI": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "DDOG": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "DELL": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "DMRA": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
     "FTNT": {
       "breadth": 1,
@@ -142,7 +71,32 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "HAE": {
+    "HAWK": {
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
+    },
+    "JLHL": {
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
+    },
+    "LFTO": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.5,
+      "n_signals_fired": 10,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ]
+    },
+    "LIFE": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -152,47 +106,36 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "HPE": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "LSCC": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
-    "HURN": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "NET": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
-    "ILMN": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "MPC": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "MRNA": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "NTAP": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "NTSK": {
+      "breadth": 2,
+      "breadth_pct": 11.8,
+      "avg_h3": 75.1,
+      "n_signals_fired": 7,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F8_rs95_res15_sr15_OR",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
     },
     "OKTA": {
       "breadth": 1,
@@ -205,7 +148,25 @@
         "F_BASE_bt60_bp80_rs90_vc70_ATH5"
       ]
     },
-    "PLTR": {
+    "P": {
+      "breadth": 0,
+      "breadth_pct": 0.0,
+      "avg_h3": 0.0,
+      "n_signals_fired": 0,
+      "top_signals": []
+    },
+    "PANW": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ]
+    },
+    "RBRK": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -215,35 +176,7 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "PSX": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "QLYS": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "SNOW": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "TEAM": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "U": {
+    "RELY": {
       "breadth": 1,
       "breadth_pct": 5.9,
       "avg_h3": 75.2,
@@ -253,49 +186,134 @@
         "F_REC_ddr25_ATH5_bt70"
       ]
     },
-    "UMC": {
+    "RLAY": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    "RPD": {
+      "breadth": 2,
+      "breadth_pct": 11.8,
+      "avg_h3": 75.1,
+      "n_signals_fired": 5,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F8_rs95_res15_sr15_OR",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    "S": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ]
+    },
+    "SAIL": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ]
+    },
+    "SEPN": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.5,
+      "n_signals_fired": 9,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_REC_ddr25_ATH3_bt70_vc75",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5"
+      ]
+    },
+    "SHOP": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    "TENB": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 75.2,
+      "n_signals_fired": 2,
+      "top_signals": [
+        "F_REC_ddr30_ATH5_bt70",
+        "F_REC_ddr25_ATH5_bt70"
+      ]
+    },
+    "UI": {
       "breadth": 0,
       "breadth_pct": 0.0,
       "avg_h3": 0.0,
       "n_signals_fired": 0,
       "top_signals": []
     },
-    "VLO": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
-    },
-    "ZBRA": {
-      "breadth": 0,
-      "breadth_pct": 0.0,
-      "avg_h3": 0.0,
-      "n_signals_fired": 0,
-      "top_signals": []
+    "ZS": {
+      "breadth": 1,
+      "breadth_pct": 5.9,
+      "avg_h3": 81.3,
+      "n_signals_fired": 7,
+      "top_signals": [
+        "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+        "F_BASE_bt60_bp90_rs90_vc70_ATH5"
+      ]
     }
   },
   "ticker_hits": {
-    "AMC": [
+    "NTSK": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F8_rs95_res15_sr15_OR",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_REC_ddr20_ATH5_bt70",
+      "F8_rs90_res15_sr15_OR",
+      "F8_rs95_res20_sr15_ddr10",
+      "F8_rs95_res15_sr15_ddr10"
+    ],
+    "RPD": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F8_rs95_res15_sr15_OR",
+      "F_REC_ddr25_ATH5_bt70",
+      "F8_rs90_res15_sr15_OR",
+      "F8_rs95_res15_sr15_ddr10"
+    ],
+    "ANET": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "ANF": [
-      "F_REC_ddr25_ATH3_bt70_vc75",
-      "F_REC_ddr30_ATH3_bt70_vc75",
+    "ATEN": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_REC_ddr20_ATH5_bt70"
+    ],
+    "BB": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "AZTA": [
+    "CSCO": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "CDNA": [
-      "F1_vt05_ddr12_sr15",
-      "F1_vt05_ddr12",
-      "F1_vt05_ddr12_bp70"
-    ],
-    "CMBT": [
+    "DMRA": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
@@ -303,7 +321,27 @@
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "HAE": [
+    "LFTO": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_REC_ddr20_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "LIFE": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "LSCC": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "NET": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
@@ -318,13 +356,78 @@
       "F_BASE_bt60_bp90_rs85_vc70_ATH5",
       "F_BASE_bt60_bp85_rs80_vc70_ATH5"
     ],
-    "PLTR": [
+    "PANW": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "RBRK": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
     ],
-    "U": [
+    "RELY": [
       "F_REC_ddr30_ATH5_bt70",
       "F_REC_ddr25_ATH5_bt70"
+    ],
+    "RLAY": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "S": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "SAIL": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "SEPN": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_REC_ddr25_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH3_bt70_vc75",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
+    ],
+    "SHOP": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "TENB": [
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70"
+    ],
+    "ZS": [
+      "F_BASE_bt60_bp85_rs90_vc70_ATH5",
+      "F_BASE_bt60_bp80_rs90_vc70_ATH5",
+      "F_BASE_bt60_bp90_rs90_vc70_ATH5",
+      "F_REC_ddr30_ATH5_bt70",
+      "F_REC_ddr25_ATH5_bt70",
+      "F_BASE_bt60_bp90_rs85_vc70_ATH5",
+      "F_BASE_bt60_bp85_rs80_vc70_ATH5"
     ]
   }
 }

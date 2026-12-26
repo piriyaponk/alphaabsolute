@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-25T09:55:26.080738",
+  "built_at": "2026-12-26T00:01:02.278446",
   "source_date": null,
   "us_tickers": 169,
   "map": {
@@ -7,21 +7,21 @@
       "set_symbol": "AAOI23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 2978846,
+      "val_thb": 2978849,
       "all_dr": [
         "AAOI03",
         "AAOI23"
       ],
       "traded_thb": {
-        "AAOI03": 1254506,
-        "AAOI23": 2978846
+        "AAOI03": 1255061,
+        "AAOI23": 2978849
       }
     },
     "AAPL": {
       "set_symbol": "AAPL80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 3830754,
+      "val_thb": 3830590,
       "all_dr": [
         "AAPL01",
         "AAPL03",
@@ -29,10 +29,10 @@
         "AAPL80"
       ],
       "traded_thb": {
-        "AAPL01": 304940,
+        "AAPL01": 304254,
         "AAPL03": 93067,
-        "AAPL19": 35909,
-        "AAPL80": 3830754
+        "AAPL19": 35724,
+        "AAPL80": 3830590
       }
     },
     "ABBV": {
@@ -53,12 +53,12 @@
       "set_symbol": "ABNB06",
       "issuer": "KKPS",
       "issuer_code": "06",
-      "val_thb": 650259,
+      "val_thb": 593233,
       "all_dr": [
         "ABNB06"
       ],
       "traded_thb": {
-        "ABNB06": 650259
+        "ABNB06": 593233
       }
     },
     "ACHR": {
@@ -77,26 +77,26 @@
       "set_symbol": "ADBE06",
       "issuer": "KKPS",
       "issuer_code": "06",
-      "val_thb": 167333,
+      "val_thb": 162312,
       "all_dr": [
         "ADBE03",
         "ADBE06"
       ],
       "traded_thb": {
         "ADBE03": 104292,
-        "ADBE06": 167333
+        "ADBE06": 162312
       }
     },
     "AEHR": {
       "set_symbol": "AEHR03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 461894,
+      "val_thb": 448033,
       "all_dr": [
         "AEHR03"
       ],
       "traded_thb": {
-        "AEHR03": 461894
+        "AEHR03": 448033
       }
     },
     "AFRM": {
@@ -124,7 +124,7 @@
       "traded_thb": {
         "ALAB01": 5775980,
         "ALAB03": 46177,
-        "ALAB23": 6095812
+        "ALAB23": 6095805
       }
     },
     "AMAT": {
@@ -161,7 +161,7 @@
       "set_symbol": "AMD80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 56197699,
+      "val_thb": 56209115,
       "all_dr": [
         "AMD03",
         "AMD23",
@@ -170,19 +170,19 @@
       "traded_thb": {
         "AMD03": 375032,
         "AMD23": 7862262,
-        "AMD80": 56197699
+        "AMD80": 56209115
       }
     },
     "AMGN": {
       "set_symbol": "AMGN06",
       "issuer": "KKPS",
       "issuer_code": "06",
-      "val_thb": 331578,
+      "val_thb": 332965,
       "all_dr": [
         "AMGN06"
       ],
       "traded_thb": {
-        "AMGN06": 331578
+        "AMGN06": 332965
       }
     },
     "AMKR": {
@@ -203,31 +203,31 @@
       "set_symbol": "AMPX03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 175749,
+      "val_thb": 198930,
       "all_dr": [
         "AMPX03"
       ],
       "traded_thb": {
-        "AMPX03": 175749
+        "AMPX03": 198930
       }
     },
     "AMSC": {
       "set_symbol": "AMSC03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 2410,
+      "val_thb": 2359,
       "all_dr": [
         "AMSC03"
       ],
       "traded_thb": {
-        "AMSC03": 2410
+        "AMSC03": 2359
       }
     },
     "AMZN": {
       "set_symbol": "AMZN80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 8349795,
+      "val_thb": 8207437,
       "all_dr": [
         "AMZN01",
         "AMZN03",
@@ -237,12 +237,12 @@
         "AMZN80"
       ],
       "traded_thb": {
-        "AMZN01": 648935,
+        "AMZN01": 648401,
         "AMZN03": 26576,
-        "AMZN06": 122471,
+        "AMZN06": 122689,
         "AMZN19": 92188,
         "AMZN23": 1262242,
-        "AMZN80": 8349795
+        "AMZN80": 8207437
       }
     },
     "ANET": {
@@ -255,7 +255,7 @@
         "ANET80"
       ],
       "traded_thb": {
-        "ANET23": 475589,
+        "ANET23": 475655,
         "ANET80": 3190282
       }
     },
@@ -275,42 +275,42 @@
       "set_symbol": "APPL03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 2113341,
+      "val_thb": 2113487,
       "all_dr": [
         "APPL03"
       ],
       "traded_thb": {
-        "APPL03": 2113341
+        "APPL03": 2113487
       }
     },
     "ASTS": {
       "set_symbol": "ASTS01",
       "issuer": "BLS",
       "issuer_code": "01",
-      "val_thb": 1988716,
+      "val_thb": 1988981,
       "all_dr": [
         "ASTS01",
         "ASTS03",
         "ASTS23"
       ],
       "traded_thb": {
-        "ASTS01": 1988716,
-        "ASTS03": 5931640,
-        "ASTS23": 820975
+        "ASTS01": 1988981,
+        "ASTS03": 5932165,
+        "ASTS23": 822101
       }
     },
     "AVGO": {
       "set_symbol": "AVGO80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 29543718,
+      "val_thb": 29546200,
       "all_dr": [
         "AVGO23",
         "AVGO80"
       ],
       "traded_thb": {
-        "AVGO23": 2015845,
-        "AVGO80": 29543718
+        "AVGO23": 2017571,
+        "AVGO80": 29546200
       }
     },
     "AXP": {
@@ -353,28 +353,28 @@
       "set_symbol": "BE80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 7499377,
+      "val_thb": 7500961,
       "all_dr": [
         "BE03",
         "BE80"
       ],
       "traded_thb": {
         "BE03": 3450051,
-        "BE80": 7499377
+        "BE80": 7500961
       }
     },
     "BKNG": {
       "set_symbol": "BKNG80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 80469,
+      "val_thb": 78832,
       "all_dr": [
         "BKNG03",
         "BKNG80"
       ],
       "traded_thb": {
-        "BKNG03": 4156,
-        "BKNG80": 80469
+        "BKNG03": 4102,
+        "BKNG80": 78832
       }
     },
     "BKSY": {
@@ -417,14 +417,14 @@
       "set_symbol": "BRKB80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 1578688,
+      "val_thb": 1576054,
       "all_dr": [
         "BRKB23",
         "BRKB80"
       ],
       "traded_thb": {
         "BRKB23": 186544,
-        "BRKB80": 1578688
+        "BRKB80": 1576054
       }
     },
     "CAT": {
@@ -507,12 +507,12 @@
       "set_symbol": "CLS03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 212518,
+      "val_thb": 212250,
       "all_dr": [
         "CLS03"
       ],
       "traded_thb": {
-        "CLS03": 212518
+        "CLS03": 212250
       }
     },
     "CME": {
@@ -537,7 +537,7 @@
         "COHR80"
       ],
       "traded_thb": {
-        "COHR23": 10129733,
+        "COHR23": 10129737,
         "COHR80": 4307563
       }
     },
@@ -575,14 +575,14 @@
       "set_symbol": "CRDO80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 3887619,
+      "val_thb": 3887948,
       "all_dr": [
         "CRDO23",
         "CRDO80"
       ],
       "traded_thb": {
-        "CRDO23": 3428617,
-        "CRDO80": 3887619
+        "CRDO23": 3428788,
+        "CRDO80": 3887948
       }
     },
     "CRM": {
@@ -596,7 +596,7 @@
         "CRM80"
       ],
       "traded_thb": {
-        "CRM01": 211693,
+        "CRM01": 207067,
         "CRM06": 492042,
         "CRM80": 573154
       }
@@ -605,26 +605,26 @@
       "set_symbol": "CRSP03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 143607,
+      "val_thb": 143602,
       "all_dr": [
         "CRSP03"
       ],
       "traded_thb": {
-        "CRSP03": 143607
+        "CRSP03": 143602
       }
     },
     "CRWD": {
       "set_symbol": "CRWD80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 4321086,
+      "val_thb": 4234389,
       "all_dr": [
         "CRWD06",
         "CRWD80"
       ],
       "traded_thb": {
-        "CRWD06": 886110,
-        "CRWD80": 4321086
+        "CRWD06": 870971,
+        "CRWD80": 4234389
       }
     },
     "CRWV": {
@@ -657,31 +657,31 @@
       "set_symbol": "DASH03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 235419,
+      "val_thb": 243868,
       "all_dr": [
         "DASH03"
       ],
       "traded_thb": {
-        "DASH03": 235419
+        "DASH03": 243868
       }
     },
     "DDOG": {
       "set_symbol": "DDOG19",
       "issuer": "YUANTA",
       "issuer_code": "19",
-      "val_thb": 299653,
+      "val_thb": 299586,
       "all_dr": [
         "DDOG19"
       ],
       "traded_thb": {
-        "DDOG19": 299653
+        "DDOG19": 299586
       }
     },
     "DELL": {
       "set_symbol": "DELL80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 1829139,
+      "val_thb": 1831631,
       "all_dr": [
         "DELL03",
         "DELL19",
@@ -689,10 +689,10 @@
         "DELL80"
       ],
       "traded_thb": {
-        "DELL03": 77707,
-        "DELL19": 18470675,
+        "DELL03": 76805,
+        "DELL19": 18471550,
         "DELL23": 2864336,
-        "DELL80": 1829139
+        "DELL80": 1831631
       }
     },
     "DIS": {
@@ -747,26 +747,26 @@
       "set_symbol": "ELMT03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 208143,
+      "val_thb": 231099,
       "all_dr": [
         "ELMT03"
       ],
       "traded_thb": {
-        "ELMT03": 208143
+        "ELMT03": 231099
       }
     },
     "EOSE": {
       "set_symbol": "EOSE23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 1934420,
+      "val_thb": 1935657,
       "all_dr": [
         "EOSE03",
         "EOSE23"
       ],
       "traded_thb": {
-        "EOSE03": 4200745,
-        "EOSE23": 1934420
+        "EOSE03": 4184893,
+        "EOSE23": 1935657
       }
     },
     "EL": {
@@ -811,16 +811,16 @@
       "set_symbol": "FABRINET80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 156668,
+      "val_thb": 146464,
       "all_dr": [
         "FABRINET03",
         "FABRINET23",
         "FABRINET80"
       ],
       "traded_thb": {
-        "FABRINET03": 247392,
+        "FABRINET03": 234448,
         "FABRINET23": 1440062,
-        "FABRINET80": 156668
+        "FABRINET80": 146464
       }
     },
     "FCX": {
@@ -839,12 +839,12 @@
       "set_symbol": "FSLR03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 107278,
+      "val_thb": 96938,
       "all_dr": [
         "FSLR03"
       ],
       "traded_thb": {
-        "FSLR03": 107278
+        "FSLR03": 96938
       }
     },
     "FTNT": {
@@ -863,12 +863,12 @@
       "set_symbol": "FWONK06",
       "issuer": "KKPS",
       "issuer_code": "06",
-      "val_thb": 11540,
+      "val_thb": 11074,
       "all_dr": [
         "FWONK06"
       ],
       "traded_thb": {
-        "FWONK06": 11540
+        "FWONK06": 11074
       }
     },
     "GE": {
@@ -887,14 +887,14 @@
       "set_symbol": "GEV80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 223325,
+      "val_thb": 221634,
       "all_dr": [
         "GEV23",
         "GEV80"
       ],
       "traded_thb": {
         "GEV23": 1598860,
-        "GEV80": 223325
+        "GEV80": 221634
       }
     },
     "GFS": {
@@ -925,7 +925,7 @@
       "set_symbol": "GOOG80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 35158544,
+      "val_thb": 34841215,
       "all_dr": [
         "GOOG06",
         "GOOG23",
@@ -934,22 +934,22 @@
       "traded_thb": {
         "GOOG06": 948769,
         "GOOG23": 6025179,
-        "GOOG80": 35158544
+        "GOOG80": 34841215
       }
     },
     "GOOGL": {
       "set_symbol": "GOOGL01",
       "issuer": "BLS",
       "issuer_code": "01",
-      "val_thb": 12593832,
+      "val_thb": 12507590,
       "all_dr": [
         "GOOGL01",
         "GOOGL03",
         "GOOGL19"
       ],
       "traded_thb": {
-        "GOOGL01": 12593832,
-        "GOOGL03": 788423,
+        "GOOGL01": 12507590,
+        "GOOGL03": 788388,
         "GOOGL19": 2132668
       }
     },
@@ -957,12 +957,12 @@
       "set_symbol": "GRAB80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 524276,
+      "val_thb": 524322,
       "all_dr": [
         "GRAB80"
       ],
       "traded_thb": {
-        "GRAB80": 524276
+        "GRAB80": 524322
       }
     },
     "GS": {
@@ -993,7 +993,7 @@
       "set_symbol": "HOOD80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 1644850,
+      "val_thb": 1645357,
       "all_dr": [
         "HOOD03",
         "HOOD06",
@@ -1001,8 +1001,8 @@
       ],
       "traded_thb": {
         "HOOD03": 100250,
-        "HOOD06": 264302,
-        "HOOD80": 1644850
+        "HOOD06": 264307,
+        "HOOD80": 1645357
       }
     },
     "HPE": {
@@ -1015,7 +1015,7 @@
         "HPE80"
       ],
       "traded_thb": {
-        "HPE03": 46098,
+        "HPE03": 46082,
         "HPE80": 3515800
       }
     },
@@ -1043,7 +1043,7 @@
       ],
       "traded_thb": {
         "IBM03": 6181,
-        "IBM06": 326762,
+        "IBM06": 321442,
         "IBM23": 385421
       }
     },
@@ -1051,12 +1051,12 @@
       "set_symbol": "INFQ03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 101696,
+      "val_thb": 110526,
       "all_dr": [
         "INFQ03"
       ],
       "traded_thb": {
-        "INFQ03": 101696
+        "INFQ03": 110526
       }
     },
     "INTC": {
@@ -1074,7 +1074,7 @@
       "traded_thb": {
         "INTEL01": 6186705,
         "INTEL03": 1345297,
-        "INTEL19": 1106935,
+        "INTEL19": 1111663,
         "INTEL23": 2358340,
         "INTEL80": 5413529
       }
@@ -1083,14 +1083,14 @@
       "set_symbol": "IONQ23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 7501282,
+      "val_thb": 7500084,
       "all_dr": [
         "IONQ03",
         "IONQ23"
       ],
       "traded_thb": {
-        "IONQ03": 5304343,
-        "IONQ23": 7501282
+        "IONQ03": 5303768,
+        "IONQ23": 7500084
       }
     },
     "ISRG": {
@@ -1105,7 +1105,7 @@
         "ISRG80"
       ],
       "traded_thb": {
-        "ISRG01": 100768,
+        "ISRG01": 97828,
         "ISRG06": 31870,
         "ISRG19": 22054,
         "ISRG80": 183351
@@ -1115,12 +1115,12 @@
       "set_symbol": "JCI03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 101354,
+      "val_thb": 93191,
       "all_dr": [
         "JCI03"
       ],
       "traded_thb": {
-        "JCI03": 101354
+        "JCI03": 93191
       }
     },
     "JNJ": {
@@ -1158,7 +1158,7 @@
       ],
       "traded_thb": {
         "JPMUS06": 454259,
-        "JPMUS19": 390365
+        "JPMUS19": 390376
       }
     },
     "KLAC": {
@@ -1174,7 +1174,7 @@
       ],
       "traded_thb": {
         "KLAC01": 262740,
-        "KLAC03": 4469,
+        "KLAC03": 4499,
         "KLAC19": 85901,
         "KLAC23": 137242
       }
@@ -1183,12 +1183,12 @@
       "set_symbol": "KO80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 549583,
+      "val_thb": 531691,
       "all_dr": [
         "KO80"
       ],
       "traded_thb": {
-        "KO80": 549583
+        "KO80": 531691
       }
     },
     "LEU": {
@@ -1217,7 +1217,7 @@
       "traded_thb": {
         "LITE01": 2728283,
         "LITE03": 25856,
-        "LITE23": 3017900,
+        "LITE23": 3021085,
         "LITE80": 6972053
       }
     },
@@ -1225,14 +1225,14 @@
       "set_symbol": "LLY80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 7303097,
+      "val_thb": 7329995,
       "all_dr": [
         "LLY23",
         "LLY80"
       ],
       "traded_thb": {
         "LLY23": 3529156,
-        "LLY80": 7303097
+        "LLY80": 7329995
       }
     },
     "LRCX": {
@@ -1248,8 +1248,8 @@
       ],
       "traded_thb": {
         "LRCX01": 883030,
-        "LRCX19": 115669,
-        "LRCX23": 927770,
+        "LRCX19": 115085,
+        "LRCX23": 927800,
         "LRCX80": 138428
       }
     },
@@ -1269,12 +1269,12 @@
       "set_symbol": "MA80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 2433982,
+      "val_thb": 2434002,
       "all_dr": [
         "MA80"
       ],
       "traded_thb": {
-        "MA80": 2433982
+        "MA80": 2434002
       }
     },
     "MELI": {
@@ -1295,7 +1295,7 @@
       "set_symbol": "META80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 10908392,
+      "val_thb": 10479784,
       "all_dr": [
         "META01",
         "META06",
@@ -1303,17 +1303,17 @@
         "META80"
       ],
       "traded_thb": {
-        "META01": 707262,
+        "META01": 634305,
         "META06": 473607,
         "META23": 2344969,
-        "META80": 10908392
+        "META80": 10479784
       }
     },
     "MU": {
       "set_symbol": "MICRON80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 45852326,
+      "val_thb": 45858916,
       "all_dr": [
         "MICRON01",
         "MICRON03",
@@ -1322,11 +1322,11 @@
         "MICRON80"
       ],
       "traded_thb": {
-        "MICRON01": 32935374,
+        "MICRON01": 32182042,
         "MICRON03": 1745271,
-        "MICRON19": 2453287,
-        "MICRON23": 16088264,
-        "MICRON80": 45852326
+        "MICRON19": 2402276,
+        "MICRON23": 16088460,
+        "MICRON80": 45858916
       }
     },
     "MKSI": {
@@ -1357,26 +1357,26 @@
       "set_symbol": "MP80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 411687,
+      "val_thb": 419082,
       "all_dr": [
         "MP23",
         "MP80"
       ],
       "traded_thb": {
         "MP23": 434070,
-        "MP80": 411687
+        "MP80": 419082
       }
     },
     "MPWR": {
       "set_symbol": "MPWR23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 147941,
+      "val_thb": 147948,
       "all_dr": [
         "MPWR23"
       ],
       "traded_thb": {
-        "MPWR23": 147941
+        "MPWR23": 147948
       }
     },
     "MRAM": {
@@ -1409,7 +1409,7 @@
       "set_symbol": "MRVL80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 17905481,
+      "val_thb": 17913361,
       "all_dr": [
         "MRVL03",
         "MRVL06",
@@ -1420,7 +1420,7 @@
         "MRVL03": 129665,
         "MRVL06": 1967927,
         "MRVL23": 8203409,
-        "MRVL80": 17905481
+        "MRVL80": 17913361
       }
     },
     "MS": {
@@ -1439,7 +1439,7 @@
       "set_symbol": "MSFT80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 6160224,
+      "val_thb": 5968038,
       "all_dr": [
         "MSFT01",
         "MSFT03",
@@ -1449,12 +1449,12 @@
         "MSFT80"
       ],
       "traded_thb": {
-        "MSFT01": 1574280,
+        "MSFT01": 1537447,
         "MSFT03": 54884,
         "MSFT06": 452143,
-        "MSFT19": 18582,
+        "MSFT19": 18569,
         "MSFT23": 921872,
-        "MSFT80": 6160224
+        "MSFT80": 5968038
       }
     },
     "MTRN": {
@@ -1473,7 +1473,7 @@
       "set_symbol": "NBIS80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 8949634,
+      "val_thb": 8955696,
       "all_dr": [
         "NBIS01",
         "NBIS03",
@@ -1481,10 +1481,10 @@
         "NBIS80"
       ],
       "traded_thb": {
-        "NBIS01": 9298801,
+        "NBIS01": 9300464,
         "NBIS03": 5604264,
-        "NBIS23": 9053712,
-        "NBIS80": 8949634
+        "NBIS23": 9054265,
+        "NBIS80": 8955696
       }
     },
     "NDAQ": {
@@ -1521,7 +1521,7 @@
         "NEM23"
       ],
       "traded_thb": {
-        "NEM06": 124494,
+        "NEM06": 108548,
         "NEM23": 218354
       }
     },
@@ -1541,33 +1541,33 @@
       "set_symbol": "NFLX80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 2527194,
+      "val_thb": 2437234,
       "all_dr": [
         "NFLX06",
         "NFLX80"
       ],
       "traded_thb": {
         "NFLX06": 1160793,
-        "NFLX80": 2527194
+        "NFLX80": 2437234
       }
     },
     "NKE": {
       "set_symbol": "NIKE80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 789635,
+      "val_thb": 789517,
       "all_dr": [
         "NIKE80"
       ],
       "traded_thb": {
-        "NIKE80": 789635
+        "NIKE80": 789517
       }
     },
     "NOW": {
       "set_symbol": "NOW23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 904767,
+      "val_thb": 904839,
       "all_dr": [
         "NOW03",
         "NOW19",
@@ -1575,15 +1575,15 @@
       ],
       "traded_thb": {
         "NOW03": 95367,
-        "NOW19": 1021816,
-        "NOW23": 904767
+        "NOW19": 1011367,
+        "NOW23": 904839
       }
     },
     "NVDA": {
       "set_symbol": "NVDA80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 225588676,
+      "val_thb": 220818147,
       "all_dr": [
         "NVDA01",
         "NVDA03",
@@ -1593,12 +1593,12 @@
         "NVDA80"
       ],
       "traded_thb": {
-        "NVDA01": 38953109,
-        "NVDA03": 4849696,
-        "NVDA06": 16351935,
-        "NVDA19": 32611661,
-        "NVDA23": 25655205,
-        "NVDA80": 225588676
+        "NVDA01": 38133371,
+        "NVDA03": 4850203,
+        "NVDA06": 16351939,
+        "NVDA19": 32622414,
+        "NVDA23": 25664370,
+        "NVDA80": 220818147
       }
     },
     "NVTS": {
@@ -1633,12 +1633,12 @@
       "set_symbol": "ON23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 170876,
+      "val_thb": 165757,
       "all_dr": [
         "ON23"
       ],
       "traded_thb": {
-        "ON23": 170876
+        "ON23": 165757
       }
     },
     "ONDS": {
@@ -1657,19 +1657,19 @@
       "set_symbol": "ONON03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 361845,
+      "val_thb": 361870,
       "all_dr": [
         "ONON03"
       ],
       "traded_thb": {
-        "ONON03": 361845
+        "ONON03": 361870
       }
     },
     "ORCL": {
       "set_symbol": "ORCL80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 2719207,
+      "val_thb": 2735526,
       "all_dr": [
         "ORCL01",
         "ORCL06",
@@ -1678,23 +1678,23 @@
         "ORCL80"
       ],
       "traded_thb": {
-        "ORCL01": 626050,
-        "ORCL06": 2046544,
-        "ORCL19": 1411925,
+        "ORCL01": 570255,
+        "ORCL06": 2046548,
+        "ORCL19": 1412593,
         "ORCL23": 486468,
-        "ORCL80": 2719207
+        "ORCL80": 2735526
       }
     },
     "OUST": {
       "set_symbol": "OUST03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 78221,
+      "val_thb": 78917,
       "all_dr": [
         "OUST03"
       ],
       "traded_thb": {
-        "OUST03": 78221
+        "OUST03": 78917
       }
     },
     "OXY": {
@@ -1713,38 +1713,38 @@
       "set_symbol": "PANW80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 6425755,
+      "val_thb": 6426254,
       "all_dr": [
         "PANW19",
         "PANW80"
       ],
       "traded_thb": {
         "PANW19": 4649151,
-        "PANW80": 6425755
+        "PANW80": 6426254
       }
     },
     "PEP": {
       "set_symbol": "PEP80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 220030,
+      "val_thb": 203082,
       "all_dr": [
         "PEP80"
       ],
       "traded_thb": {
-        "PEP80": 220030
+        "PEP80": 203082
       }
     },
     "PFE": {
       "set_symbol": "PFIZER19",
       "issuer": "YUANTA",
       "issuer_code": "19",
-      "val_thb": 2608402,
+      "val_thb": 2608492,
       "all_dr": [
         "PFIZER19"
       ],
       "traded_thb": {
-        "PFIZER19": 2608402
+        "PFIZER19": 2608492
       }
     },
     "PL": {
@@ -1772,8 +1772,8 @@
         "PLTR80"
       ],
       "traded_thb": {
-        "PLTR01": 1535701,
-        "PLTR03": 99157,
+        "PLTR01": 1014425,
+        "PLTR03": 92469,
         "PLTR06": 1246322,
         "PLTR23": 6192694,
         "PLTR80": 1957629
@@ -1821,12 +1821,12 @@
       "set_symbol": "QBTS03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 328943,
+      "val_thb": 327686,
       "all_dr": [
         "QBTS03"
       ],
       "traded_thb": {
-        "QBTS03": 328943
+        "QBTS03": 327686
       }
     },
     "QCOM": {
@@ -1843,7 +1843,7 @@
       "traded_thb": {
         "QCOM03": 2597,
         "QCOM06": 306870,
-        "QCOM23": 487961,
+        "QCOM23": 486699,
         "QCOM80": 184153
       }
     },
@@ -1875,21 +1875,21 @@
       "set_symbol": "RGTI23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 588952,
+      "val_thb": 603366,
       "all_dr": [
         "RGTI03",
         "RGTI23"
       ],
       "traded_thb": {
-        "RGTI03": 743211,
-        "RGTI23": 588952
+        "RGTI03": 743219,
+        "RGTI23": 603366
       }
     },
     "RKLB": {
       "set_symbol": "RKLB80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 10299796,
+      "val_thb": 10301783,
       "all_dr": [
         "RKLB01",
         "RKLB03",
@@ -1898,21 +1898,21 @@
       ],
       "traded_thb": {
         "RKLB01": 2362738,
-        "RKLB03": 960358,
+        "RKLB03": 961424,
         "RKLB23": 2786822,
-        "RKLB80": 10299796
+        "RKLB80": 10301783
       }
     },
     "SBUX": {
       "set_symbol": "SBUX80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 56802,
+      "val_thb": 55495,
       "all_dr": [
         "SBUX80"
       ],
       "traded_thb": {
-        "SBUX80": 56802
+        "SBUX80": 55495
       }
     },
     "STX": {
@@ -1925,7 +1925,7 @@
         "SEAGATE80"
       ],
       "traded_thb": {
-        "SEAGATE23": 5086970,
+        "SEAGATE23": 5087060,
         "SEAGATE80": 393875
       }
     },
@@ -1973,16 +1973,16 @@
       "set_symbol": "SNDK80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 56722641,
+      "val_thb": 56716949,
       "all_dr": [
         "SNDK03",
         "SNDK23",
         "SNDK80"
       ],
       "traded_thb": {
-        "SNDK03": 3997599,
-        "SNDK23": 22178304,
-        "SNDK80": 56722641
+        "SNDK03": 3998555,
+        "SNDK23": 22178394,
+        "SNDK80": 56716949
       }
     },
     "SNOW": {
@@ -2015,7 +2015,7 @@
       "set_symbol": "SPACEX80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 69277376,
+      "val_thb": 69288948,
       "all_dr": [
         "SPACEX01",
         "SPACEX03",
@@ -2024,11 +2024,11 @@
         "SPACEX80"
       ],
       "traded_thb": {
-        "SPACEX01": 31120135,
-        "SPACEX03": 1910003,
+        "SPACEX01": 31120241,
+        "SPACEX03": 1910794,
         "SPACEX06": 707034,
-        "SPACEX23": 4533260,
-        "SPACEX80": 69277376
+        "SPACEX23": 4533478,
+        "SPACEX80": 69288948
       }
     },
     "SPOT": {
@@ -2073,14 +2073,14 @@
       "set_symbol": "SYNP23",
       "issuer": "INVX",
       "issuer_code": "23",
-      "val_thb": 219628,
+      "val_thb": 219667,
       "all_dr": [
         "SYNP03",
         "SYNP23"
       ],
       "traded_thb": {
-        "SYNP03": 14966,
-        "SYNP23": 219628
+        "SYNP03": 14964,
+        "SYNP23": 219667
       }
     },
     "TER": {
@@ -2095,7 +2095,7 @@
       ],
       "traded_thb": {
         "TER01": 708844,
-        "TER23": 401730,
+        "TER23": 421589,
         "TER80": 38681
       }
     },
@@ -2123,7 +2123,7 @@
       ],
       "traded_thb": {
         "TSEMI03": 112343,
-        "TSEMI23": 636493,
+        "TSEMI23": 627575,
         "TSEMI80": 211695
       }
     },
@@ -2131,7 +2131,7 @@
       "set_symbol": "TSLA80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 36283573,
+      "val_thb": 36283232,
       "all_dr": [
         "TSLA01",
         "TSLA03",
@@ -2139,34 +2139,34 @@
         "TSLA80"
       ],
       "traded_thb": {
-        "TSLA01": 1928089,
-        "TSLA03": 73090,
+        "TSLA01": 1924277,
+        "TSLA03": 72537,
         "TSLA23": 997150,
-        "TSLA80": 36283573
+        "TSLA80": 36283232
       }
     },
     "TTMI": {
       "set_symbol": "TTMI80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 30252,
+      "val_thb": 30242,
       "all_dr": [
         "TTMI80"
       ],
       "traded_thb": {
-        "TTMI80": 30252
+        "TTMI80": 30242
       }
     },
     "TXN": {
       "set_symbol": "TXN03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 118314,
+      "val_thb": 116848,
       "all_dr": [
         "TXN03"
       ],
       "traded_thb": {
-        "TXN03": 118314
+        "TXN03": 116848
       }
     },
     "UBER": {
@@ -2197,12 +2197,12 @@
       "set_symbol": "USAR03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 720439,
+      "val_thb": 720453,
       "all_dr": [
         "USAR03"
       ],
       "traded_thb": {
-        "USAR03": 720439
+        "USAR03": 720453
       }
     },
     "VICR": {
@@ -2255,8 +2255,8 @@
         "VRT80"
       ],
       "traded_thb": {
-        "VRT01": 1046294,
-        "VRT03": 47613,
+        "VRT01": 1046351,
+        "VRT03": 47239,
         "VRT23": 1553054,
         "VRT80": 526479
       }
@@ -2289,26 +2289,26 @@
       "set_symbol": "WDC03",
       "issuer": "PI",
       "issuer_code": "03",
-      "val_thb": 2586380,
+      "val_thb": 2586757,
       "all_dr": [
         "WDC03"
       ],
       "traded_thb": {
-        "WDC03": 2586380
+        "WDC03": 2586757
       }
     },
     "WMT": {
       "set_symbol": "WMT80",
       "issuer": "KTB",
       "issuer_code": "80",
-      "val_thb": 258060,
+      "val_thb": 258123,
       "all_dr": [
         "WMT06",
         "WMT80"
       ],
       "traded_thb": {
         "WMT06": 219930,
-        "WMT80": 258060
+        "WMT80": 258123
       }
     },
     "ZS": {

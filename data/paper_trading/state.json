@@ -1,13 +1,13 @@
 {
-  "nav": 710960.61,
-  "cash": 0.0,
+  "nav": 710694.0,
+  "cash": 355213.65,
   "inception_nav": 1000000.0,
   "inception_date": "2026-09-02",
   "last_rebalance": "2026-10-01",
-  "regime": "BULL",
+  "regime": "BEAR",
   "positions": {
     "MRNA": {
-      "shares": 422.4775,
+      "shares": 211.2388,
       "cost_basis": 178.0276,
       "weight_target": 0.0751,
       "entry_date": "2026-09-02",
@@ -17,7 +17,7 @@
       "vol_20d": 0.6032
     },
     "MXL": {
-      "shares": 705.6428,
+      "shares": 352.8214,
       "cost_basis": 90.3777,
       "weight_target": 0.0588,
       "entry_date": "2026-10-01",
@@ -27,7 +27,7 @@
       "vol_20d": 0.9018
     },
     "TWST": {
-      "shares": 304.7374,
+      "shares": 152.3687,
       "cost_basis": 127.43000030517578,
       "weight_target": 0.0544,
       "entry_date": "2026-09-02",
@@ -37,7 +37,7 @@
       "vol_20d": 0.723
     },
     "TXG": {
-      "shares": 850.6245,
+      "shares": 425.3123,
       "cost_basis": 59.69,
       "weight_target": 0.071,
       "entry_date": "2026-09-02",
@@ -47,7 +47,7 @@
       "vol_20d": 0.5596
     },
     "DELL": {
-      "shares": 219.8712,
+      "shares": 109.9356,
       "cost_basis": 490.8857,
       "weight_target": 0.1092,
       "entry_date": "2026-09-02",
@@ -57,7 +57,7 @@
       "vol_20d": 0.7273
     },
     "NBIS": {
-      "shares": 200.7523,
+      "shares": 100.3761,
       "cost_basis": 236.0569,
       "weight_target": 0.0437,
       "entry_date": "2026-10-01",
@@ -67,7 +67,7 @@
       "vol_20d": 0.7048
     },
     "INTC": {
-      "shares": 484.8529,
+      "shares": 242.4264,
       "cost_basis": 120.3202,
       "weight_target": 0.0538,
       "entry_date": "2026-10-01",
@@ -77,7 +77,7 @@
       "vol_20d": 0.7049
     },
     "ALAB": {
-      "shares": 133.7451,
+      "shares": 66.8726,
       "cost_basis": 356.237,
       "weight_target": 0.044,
       "entry_date": "2026-10-01",
@@ -87,7 +87,7 @@
       "vol_20d": 0.9695
     },
     "MRVL": {
-      "shares": 229.4534,
+      "shares": 114.7267,
       "cost_basis": 264.4082,
       "weight_target": 0.056,
       "entry_date": "2026-10-01",
@@ -97,7 +97,7 @@
       "vol_20d": 0.4941
     },
     "SIMO": {
-      "shares": 408.7467,
+      "shares": 204.3733,
       "cost_basis": 280.21,
       "weight_target": 0.1057,
       "entry_date": "2026-10-01",
@@ -107,7 +107,7 @@
       "vol_20d": 0.9137
     },
     "BE": {
-      "shares": 155.6963,
+      "shares": 77.8482,
       "cost_basis": 277.1877,
       "weight_target": 0.0398,
       "entry_date": "2026-10-01",
@@ -117,7 +117,7 @@
       "vol_20d": 0.7501
     },
     "VICR": {
-      "shares": 159.5581,
+      "shares": 79.779,
       "cost_basis": 289.1567,
       "weight_target": 0.0426,
       "entry_date": "2026-10-01",
@@ -127,7 +127,7 @@
       "vol_20d": 0.9046
     },
     "AMD": {
-      "shares": 100.7344,
+      "shares": 50.3672,
       "cost_basis": 612.2188,
       "weight_target": 0.0569,
       "entry_date": "2026-10-01",
@@ -137,7 +137,7 @@
       "vol_20d": 0.5709
     },
     "STX": {
-      "shares": 88.4929,
+      "shares": 44.2465,
       "cost_basis": 817.5077,
       "weight_target": 0.0754,
       "entry_date": "2026-09-02",
@@ -147,7 +147,7 @@
       "vol_20d": 0.6532
     },
     "UMC": {
-      "shares": 5021.7648,
+      "shares": 2510.8824,
       "cost_basis": 24.5084,
       "weight_target": 0.1136,
       "entry_date": "2026-10-01",
@@ -257,7 +257,8 @@
     "2026-12-22": 735640.74,
     "2026-12-23": 706309.0,
     "2026-12-24": 718292.05,
-    "2026-12-25": 710960.61
+    "2026-12-25": 710960.61,
+    "2026-12-26": 710694.0
   },
   "peak_nav": 1115849.33446693,
   "qqq_inception": 709.24,
@@ -1038,7 +1039,8 @@
     "2026-12-22": 677.99,
     "2026-12-23": 669.19,
     "2026-12-24": 677.26,
-    "2026-12-25": 680.84
+    "2026-12-25": 680.84,
+    "2026-12-26": 680.84
   },
   "realized_pnl": [
     {
@@ -1250,6 +1252,156 @@
       "realized_usd": -986.11,
       "pnl_pct": -1.37,
       "type": "full_exit"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "MRNA",
+      "shares_sold": 211.2387,
+      "cost": 178.0276,
+      "exit_px": 250.6719,
+      "realized_usd": 15345.28,
+      "pnl_pct": 40.81,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "MXL",
+      "shares_sold": 352.8214,
+      "cost": 90.3777,
+      "exit_px": 47.2146,
+      "realized_usd": -15228.88,
+      "pnl_pct": -47.76,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "TWST",
+      "shares_sold": 152.3687,
+      "cost": 127.43000030517578,
+      "exit_px": 122.0384,
+      "realized_usd": -821.51,
+      "pnl_pct": -4.23,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "TXG",
+      "shares_sold": 425.3122,
+      "cost": 59.69,
+      "exit_px": 70.7669,
+      "realized_usd": 4711.13,
+      "pnl_pct": 18.56,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "DELL",
+      "shares_sold": 109.9356,
+      "cost": 490.8857,
+      "exit_px": 369.4327,
+      "realized_usd": -13352.01,
+      "pnl_pct": -24.74,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "NBIS",
+      "shares_sold": 100.3762,
+      "cost": 236.0569,
+      "exit_px": 95.0986,
+      "realized_usd": -14148.86,
+      "pnl_pct": -59.71,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "INTC",
+      "shares_sold": 242.4265,
+      "cost": 120.3202,
+      "exit_px": 57.0272,
+      "realized_usd": -15343.9,
+      "pnl_pct": -52.6,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "ALAB",
+      "shares_sold": 66.8725,
+      "cost": 356.237,
+      "exit_px": 206.8947,
+      "realized_usd": -9986.89,
+      "pnl_pct": -41.92,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "MRVL",
+      "shares_sold": 114.7267,
+      "cost": 264.4082,
+      "exit_px": 160.4895,
+      "realized_usd": -11922.24,
+      "pnl_pct": -39.3,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "SIMO",
+      "shares_sold": 204.3734,
+      "cost": 280.21,
+      "exit_px": 154.3541,
+      "realized_usd": -25721.59,
+      "pnl_pct": -44.91,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "BE",
+      "shares_sold": 77.8481,
+      "cost": 277.1877,
+      "exit_px": 212.2607,
+      "realized_usd": -5054.44,
+      "pnl_pct": -23.42,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "VICR",
+      "shares_sold": 79.7791,
+      "cost": 289.1567,
+      "exit_px": 130.4721,
+      "realized_usd": -12659.72,
+      "pnl_pct": -54.88,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "AMD",
+      "shares_sold": 50.3672,
+      "cost": 612.2188,
+      "exit_px": 480.7392,
+      "realized_usd": -6622.26,
+      "pnl_pct": -21.48,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "STX",
+      "shares_sold": 44.2464,
+      "cost": 817.5077,
+      "exit_px": 600.5793,
+      "realized_usd": -9598.3,
+      "pnl_pct": -26.54,
+      "type": "partial_sell"
+    },
+    {
+      "date": "2026-12-26",
+      "ticker": "UMC",
+      "shares_sold": 2510.8824,
+      "cost": 24.5084,
+      "exit_px": 12.5106,
+      "realized_usd": -30125.04,
+      "pnl_pct": -48.95,
+      "type": "partial_sell"
     }
   ]
 }

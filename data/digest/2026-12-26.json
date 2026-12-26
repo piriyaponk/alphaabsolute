@@ -1,0 +1,1721 @@
+{
+ "schema": 1,
+ "date": "2026-12-26",
+ "built_at": "2026-12-26T07:02:07+07:00",
+ "price_dates": {
+  "th": "2026-12-24",
+  "us": "2026-12-24"
+ },
+ "portfolios": {
+  "us": {
+   "date": "2026-12-26",
+   "nav": 710694.0,
+   "day_pct": -0.04,
+   "since_start_pct": -28.93,
+   "qqq_day_pct": 0.0,
+   "qqq_since_start_pct": -4.0,
+   "holdings": [
+    "ALAB",
+    "AMD",
+    "BE",
+    "DELL",
+    "INTC",
+    "MRNA",
+    "MRVL",
+    "MXL",
+    "NBIS",
+    "SIMO",
+    "STX",
+    "TWST",
+    "TXG",
+    "UMC",
+    "VICR"
+   ],
+   "rebalanced_today": false
+  },
+  "dr": {
+   "date": "2026-12-26",
+   "nav": 1018068.37,
+   "day_pct": 0.27,
+   "since_start_pct": 1.81,
+   "qqq_since_start_pct": 2.05,
+   "rebuilt_until": "2026-12-25",
+   "holdings": [
+    "AAPL80",
+    "ABNB06",
+    "ANET80",
+    "COSTCO80",
+    "CRWD80",
+    "DISNEY19",
+    "HPE80",
+    "LLY80",
+    "MA80",
+    "PANW80",
+    "VISA80"
+   ],
+   "started": true,
+   "pending": []
+  },
+  "th": {
+   "date": "2026-12-24",
+   "nav": 994095.78,
+   "since_start_pct": -0.59,
+   "set_since_start_pct": -9.62,
+   "holdings": []
+  }
+ },
+ "picks": [
+  {
+   "market": "US",
+   "ticker": "NTSK",
+   "screens": [
+    "Minervini",
+    "PULSE",
+    "RS"
+   ],
+   "n_screens": 3,
+   "price": 40.01,
+   "rs_pct": 96.4,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "RPD",
+   "screens": [
+    "Minervini",
+    "PULSE",
+    "RS"
+   ],
+   "n_screens": 3,
+   "price": 21.83,
+   "rs_pct": 96.0,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "LIFE",
+   "screens": [
+    "Minervini",
+    "PULSE",
+    "RS"
+   ],
+   "n_screens": 3,
+   "price": 46.43,
+   "rs_pct": 95.8,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "ATEN",
+   "screens": [
+    "Minervini",
+    "PULSE",
+    "RS"
+   ],
+   "n_screens": 3,
+   "price": 46.05,
+   "rs_pct": 95.6,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "OSP.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 20.35,
+   "rs_pct": 98.6,
+   "sector": "FOOD",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BJC.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 21.25,
+   "rs_pct": 95.9,
+   "sector": "COMM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "CBG.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 65.5,
+   "rs_pct": 95.0,
+   "sector": "FOOD",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "RBRK",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 142.82,
+   "rs_pct": 94.5,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "BB",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 13.06,
+   "rs_pct": 94.1,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "CPALL.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 51.0,
+   "rs_pct": 94.1,
+   "sector": "COMM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "RLAY",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 25.74,
+   "rs_pct": 93.9,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "PANW",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 500.95,
+   "rs_pct": 93.8,
+   "sector": null,
+   "held": false,
+   "dr": "PANW80"
+  },
+  {
+   "market": "TH",
+   "ticker": "TU.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 14.3,
+   "rs_pct": 93.6,
+   "sector": "FOOD",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "S",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 34.57,
+   "rs_pct": 93.4,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "SAIL",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 28.02,
+   "rs_pct": 92.9,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "NET",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 396.92,
+   "rs_pct": 91.6,
+   "sector": null,
+   "held": false,
+   "dr": "NET03"
+  },
+  {
+   "market": "US",
+   "ticker": "ANET",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 234.54,
+   "rs_pct": 91.2,
+   "sector": null,
+   "held": false,
+   "dr": "ANET80"
+  },
+  {
+   "market": "US",
+   "ticker": "SEPN",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 55.0,
+   "rs_pct": 91.1,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "TENB",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 56.62,
+   "rs_pct": 91.1,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "ZS",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 289.42,
+   "rs_pct": 91.0,
+   "sector": null,
+   "held": false,
+   "dr": "ZS03"
+  },
+  {
+   "market": "US",
+   "ticker": "RELY",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 27.39,
+   "rs_pct": 90.5,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "SHOP",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 179.99,
+   "rs_pct": 90.4,
+   "sector": null,
+   "held": false,
+   "dr": "SHOP06"
+  },
+  {
+   "market": "US",
+   "ticker": "OKTA",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 230.47,
+   "rs_pct": 90.2,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "TVO.BK",
+   "screens": [
+    "Minervini",
+    "RS"
+   ],
+   "n_screens": 2,
+   "price": 28.6,
+   "rs_pct": 90.0,
+   "sector": "FOOD",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BGRIM.BK",
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 19.3,
+   "rs_pct": 88.2,
+   "sector": "ENERG",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "PLANB.BK",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 7.36,
+   "rs_pct": 97.7,
+   "sector": "MEDIA",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "ANT",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 157.05,
+   "rs_pct": 97.3,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "AGLT",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 17.86,
+   "rs_pct": 96.7,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "LFTO",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 33.71,
+   "rs_pct": 94.7,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "MINT.BK",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 23.3,
+   "rs_pct": 92.7,
+   "sector": "TOURISM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "P",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 140.69,
+   "rs_pct": 92.3,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "FTNT",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 202.14,
+   "rs_pct": 92.2,
+   "sector": null,
+   "held": false,
+   "dr": "FTNT03"
+  },
+  {
+   "market": "US",
+   "ticker": "LSCC",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 185.4,
+   "rs_pct": 92.2,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "GLOBAL.BK",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 7.0,
+   "rs_pct": 91.8,
+   "sector": "COMM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "TRUE.BK",
+   "screens": [
+    "RS"
+   ],
+   "n_screens": 1,
+   "price": 13.15,
+   "rs_pct": 90.9,
+   "sector": "ICT",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "CSCO",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 133.23,
+   "rs_pct": 90.7,
+   "sector": null,
+   "held": false,
+   "dr": "CSCO06"
+  },
+  {
+   "market": "US",
+   "ticker": "DMRA",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 34.99,
+   "rs_pct": 90.5,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "AMC",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 3.91,
+   "rs_pct": 89.5,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "AP.BK",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 8.32,
+   "rs_pct": 89.5,
+   "sector": "PROP",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "ORKA",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 120.19,
+   "rs_pct": 89.5,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "RBLX",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 77.61,
+   "rs_pct": 89.5,
+   "sector": null,
+   "held": false,
+   "dr": "RBLX06"
+  },
+  {
+   "market": "US",
+   "ticker": "TLN",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 439.32,
+   "rs_pct": 89.3,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "HNGE",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 131.26,
+   "rs_pct": 89.0,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "XERS",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 20.79,
+   "rs_pct": 88.8,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "CRTO",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 26.63,
+   "rs_pct": 88.7,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "GKOS",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 279.22,
+   "rs_pct": 88.7,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "CVLT",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 184.79,
+   "rs_pct": 88.6,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "CMBT",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 20.54,
+   "rs_pct": 88.4,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "FIGS",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 23.05,
+   "rs_pct": 88.4,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "QLYS",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 237.87,
+   "rs_pct": 88.3,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "BBNX",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 26.25,
+   "rs_pct": 88.2,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "US",
+   "ticker": "BIP",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 50.94,
+   "rs_pct": 88.1,
+   "sector": null,
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BAY.BK",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 39.4,
+   "rs_pct": 86.4,
+   "sector": "BANK",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "SCB.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 156.0,
+   "rs_pct": 84.1,
+   "sector": "BANK",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "CENTEL.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 43.8,
+   "rs_pct": 83.6,
+   "sector": "TOURISM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "COM7.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 30.8,
+   "rs_pct": 83.2,
+   "sector": "COMM",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BDMS.BK",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 20.25,
+   "rs_pct": 82.3,
+   "sector": "HELTH",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BCPG.BK",
+   "screens": [
+    "PULSE"
+   ],
+   "n_screens": 1,
+   "price": 6.68,
+   "rs_pct": 81.4,
+   "sector": "ENERG",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "EGCO.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 130.5,
+   "rs_pct": 80.5,
+   "sector": "ENERG",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BEM.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 6.86,
+   "rs_pct": 80.0,
+   "sector": "TRANS",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "AWC.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 3.02,
+   "rs_pct": 74.1,
+   "sector": "PROP",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "KBANK.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 251.0,
+   "rs_pct": 73.2,
+   "sector": "BANK",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BA.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 18.9,
+   "rs_pct": 71.8,
+   "sector": "TRANS",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "BCH.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 11.25,
+   "rs_pct": 70.9,
+   "sector": "HELTH",
+   "held": false,
+   "dr": null
+  },
+  {
+   "market": "TH",
+   "ticker": "KTB.BK",
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 44.3,
+   "rs_pct": 70.5,
+   "sector": "BANK",
+   "held": false,
+   "dr": null
+  }
+ ],
+ "dr_picks": [
+  {
+   "ticker": "PANW",
+   "dr": "PANW80",
+   "dr_traded_thb": 6426254,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 6426254,
+   "screens": [
+    "AA",
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 3,
+   "price": 500.95,
+   "rs_pct": 100.0,
+   "held": true
+  },
+  {
+   "ticker": "NET",
+   "dr": "NET03",
+   "dr_traded_thb": 3773522,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 3773522,
+   "screens": [
+    "AA",
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 3,
+   "price": 396.92,
+   "rs_pct": 98.2,
+   "held": false
+  },
+  {
+   "ticker": "ANET",
+   "dr": "ANET80",
+   "dr_traded_thb": 3190282,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 3190282,
+   "screens": [
+    "AA",
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 3,
+   "price": 234.54,
+   "rs_pct": 95.7,
+   "held": true
+  },
+  {
+   "ticker": "FTNT",
+   "dr": "FTNT03",
+   "dr_traded_thb": 1610904,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 1610904,
+   "screens": [
+    "AA",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 202.14,
+   "rs_pct": 99.4,
+   "held": false
+  },
+  {
+   "ticker": "CRWD",
+   "dr": "CRWD80",
+   "dr_traded_thb": 4234389,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 4234389,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 259.64,
+   "rs_pct": 97.5,
+   "held": true
+  },
+  {
+   "ticker": "ZS",
+   "dr": "ZS03",
+   "dr_traded_thb": 393161,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 393161,
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 289.42,
+   "rs_pct": 96.9,
+   "held": false
+  },
+  {
+   "ticker": "CSCO",
+   "dr": "CSCO06",
+   "dr_traded_thb": 556047,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 556047,
+   "screens": [
+    "AA",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 133.23,
+   "rs_pct": 92.6,
+   "held": false
+  },
+  {
+   "ticker": "RBLX",
+   "dr": "RBLX06",
+   "dr_traded_thb": 1533529,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 1533529,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 77.61,
+   "rs_pct": 92.0,
+   "held": false
+  },
+  {
+   "ticker": "DIS",
+   "dr": "DISNEY19",
+   "dr_traded_thb": 908209,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 908209,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 136.27,
+   "rs_pct": 87.1,
+   "held": true
+  },
+  {
+   "ticker": "V",
+   "dr": "VISA80",
+   "dr_traded_thb": 1499149,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 1499149,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 447.41,
+   "rs_pct": 84.7,
+   "held": true
+  },
+  {
+   "ticker": "SHOP",
+   "dr": "SHOP06",
+   "dr_traded_thb": 382583,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 382583,
+   "screens": [
+    "Minervini",
+    "PULSE"
+   ],
+   "n_screens": 2,
+   "price": 179.99,
+   "rs_pct": 84.0,
+   "held": false
+  },
+  {
+   "ticker": "ABNB",
+   "dr": "ABNB06",
+   "dr_traded_thb": 593233,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 593233,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 184.62,
+   "rs_pct": 83.4,
+   "held": true
+  },
+  {
+   "ticker": "KO",
+   "dr": "KO80",
+   "dr_traded_thb": 531691,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 531691,
+   "screens": [
+    "AA",
+    "Minervini"
+   ],
+   "n_screens": 2,
+   "price": 94.07,
+   "rs_pct": 81.6,
+   "held": false
+  },
+  {
+   "ticker": "HPE",
+   "dr": "HPE80",
+   "dr_traded_thb": 3515800,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 3515800,
+   "screens": [
+    "AA"
+   ],
+   "n_screens": 1,
+   "price": 50.92,
+   "rs_pct": 95.1,
+   "held": true
+  },
+  {
+   "ticker": "PLTR",
+   "dr": "PLTR80",
+   "dr_traded_thb": 1957629,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 6192694,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 208.16,
+   "rs_pct": 91.4,
+   "held": false
+  },
+  {
+   "ticker": "AMGN",
+   "dr": "AMGN06",
+   "dr_traded_thb": 332965,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 332965,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 476.44,
+   "rs_pct": 90.8,
+   "held": false
+  },
+  {
+   "ticker": "BDX",
+   "dr": "BDX06",
+   "dr_traded_thb": 170448,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 170448,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 212.41,
+   "rs_pct": 89.6,
+   "held": false
+  },
+  {
+   "ticker": "TXN",
+   "dr": "TXN03",
+   "dr_traded_thb": 116848,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 116848,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 293.69,
+   "rs_pct": 89.0,
+   "held": false
+  },
+  {
+   "ticker": "NDAQ",
+   "dr": "NDAQ06",
+   "dr_traded_thb": 302318,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 302318,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 115.11,
+   "rs_pct": 86.5,
+   "held": false
+  },
+  {
+   "ticker": "CME",
+   "dr": "CME03",
+   "dr_traded_thb": 12459,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 12459,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 321.96,
+   "rs_pct": 85.9,
+   "held": false
+  },
+  {
+   "ticker": "MA",
+   "dr": "MA80",
+   "dr_traded_thb": 2434002,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 2434002,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 685.49,
+   "rs_pct": 82.8,
+   "held": true
+  },
+  {
+   "ticker": "PG",
+   "dr": "PNG80",
+   "dr_traded_thb": 82844,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 82844,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 176.49,
+   "rs_pct": 81.0,
+   "held": false
+  },
+  {
+   "ticker": "TRV",
+   "dr": "TRVUS06",
+   "dr_traded_thb": 51121,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 51121,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 385.98,
+   "rs_pct": 80.4,
+   "held": false
+  },
+  {
+   "ticker": "ABBV",
+   "dr": "ABBV80",
+   "dr_traded_thb": 376090,
+   "dr_alt": "ABBV19",
+   "dr_alt_traded_thb": 2640699,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 292.62,
+   "rs_pct": 79.8,
+   "held": false
+  },
+  {
+   "ticker": "SPOT",
+   "dr": "SPOT06",
+   "dr_traded_thb": 231673,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 231673,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 621.6,
+   "rs_pct": 79.1,
+   "held": false
+  },
+  {
+   "ticker": "COST",
+   "dr": "COSTCO80",
+   "dr_traded_thb": 256876,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 267616,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 1051.81,
+   "rs_pct": 78.5,
+   "held": true
+  },
+  {
+   "ticker": "FWONK",
+   "dr": "FWONK06",
+   "dr_traded_thb": 11074,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 11074,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 112.65,
+   "rs_pct": 77.9,
+   "held": false
+  },
+  {
+   "ticker": "LLY",
+   "dr": "LLY80",
+   "dr_traded_thb": 7329995,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 7329995,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 1349.81,
+   "rs_pct": 76.1,
+   "held": true
+  },
+  {
+   "ticker": "BRK.B",
+   "dr": "BRKB80",
+   "dr_traded_thb": 1576054,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 1576054,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 587.84,
+   "rs_pct": 73.6,
+   "held": false
+  },
+  {
+   "ticker": "AMZN",
+   "dr": "AMZN80",
+   "dr_traded_thb": 8207437,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 8207437,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 274.21,
+   "rs_pct": 72.4,
+   "held": false
+  },
+  {
+   "ticker": "SBUX",
+   "dr": "SBUX80",
+   "dr_traded_thb": 55495,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 55495,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 106.66,
+   "rs_pct": 71.8,
+   "held": false
+  },
+  {
+   "ticker": "DUOL",
+   "dr": "DUOL06",
+   "dr_traded_thb": 1440881,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 1440881,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 169.0,
+   "rs_pct": 69.9,
+   "held": false
+  },
+  {
+   "ticker": "BLK",
+   "dr": "BLK06",
+   "dr_traded_thb": 115520,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 115520,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 1142.03,
+   "rs_pct": 65.6,
+   "held": false
+  },
+  {
+   "ticker": "EL",
+   "dr": "ESTEE80",
+   "dr_traded_thb": 3357427,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 3357427,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 104.07,
+   "rs_pct": 65.0,
+   "held": false
+  },
+  {
+   "ticker": "PYPL",
+   "dr": "PYPL06",
+   "dr_traded_thb": 404150,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 404150,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 57.17,
+   "rs_pct": 63.8,
+   "held": false
+  },
+  {
+   "ticker": "IBM",
+   "dr": "IBM23",
+   "dr_traded_thb": 385421,
+   "dr_alt": null,
+   "dr_alt_traded_thb": 385421,
+   "screens": [
+    "Minervini"
+   ],
+   "n_screens": 1,
+   "price": 284.53,
+   "rs_pct": 62.0,
+   "held": false
+  }
+ ],
+ "dr_list": {
+  "fetched": "2026-12-26",
+  "stocks": 169
+ },
+ "passed_per_screen": {
+  "TH": {
+   "RS": 10,
+   "PULSE": 5,
+   "Minervini": 17
+  },
+  "US": {
+   "Minervini": 453,
+   "PULSE": 23,
+   "RS": 6
+  }
+ },
+ "sectors": {
+  "th": {
+   "measure": "median RS percentile of member stocks (0-100)",
+   "play": [
+    {
+     "sector": "FOOD",
+     "name": "FOOD",
+     "n": 7,
+     "rs_1m": 85.8,
+     "rs_3m": 90.0
+    },
+    {
+     "sector": "COMM",
+     "name": "COMM",
+     "n": 8,
+     "rs_1m": 60.5,
+     "rs_3m": 82.5
+    },
+    {
+     "sector": "PROP",
+     "name": "PROP",
+     "n": 8,
+     "rs_1m": 64.4,
+     "rs_3m": 71.6
+    }
+   ],
+   "avoid": [
+    {
+     "sector": "CONMAT",
+     "name": "CONMAT",
+     "n": 3,
+     "rs_1m": 19.2,
+     "rs_3m": 30.5
+    },
+    {
+     "sector": "FIN",
+     "name": "FIN",
+     "n": 4,
+     "rs_1m": 18.5,
+     "rs_3m": 36.1
+    },
+    {
+     "sector": "ENERG",
+     "name": "ENERG",
+     "n": 18,
+     "rs_1m": 23.7,
+     "rs_3m": 34.4
+    }
+   ],
+   "all": [
+    {
+     "sector": "FOOD",
+     "name": "FOOD",
+     "n": 7,
+     "rs_1m": 85.8,
+     "rs_3m": 90.0
+    },
+    {
+     "sector": "COMM",
+     "name": "COMM",
+     "n": 8,
+     "rs_1m": 60.5,
+     "rs_3m": 82.5
+    },
+    {
+     "sector": "PROP",
+     "name": "PROP",
+     "n": 8,
+     "rs_1m": 64.4,
+     "rs_3m": 71.6
+    },
+    {
+     "sector": "TOURISM",
+     "name": "TOURISM",
+     "n": 3,
+     "rs_1m": 45.0,
+     "rs_3m": 83.6
+    },
+    {
+     "sector": "BANK",
+     "name": "BANK",
+     "n": 7,
+     "rs_1m": 54.8,
+     "rs_3m": 70.5
+    },
+    {
+     "sector": "HELTH",
+     "name": "HELTH",
+     "n": 5,
+     "rs_1m": 52.1,
+     "rs_3m": 70.9
+    },
+    {
+     "sector": "ETRON",
+     "name": "ETRON",
+     "n": 5,
+     "rs_1m": 68.0,
+     "rs_3m": 40.0
+    },
+    {
+     "sector": "ICT",
+     "name": "ICT",
+     "n": 5,
+     "rs_1m": 62.6,
+     "rs_3m": 34.5
+    },
+    {
+     "sector": "TRANS",
+     "name": "TRANS",
+     "n": 8,
+     "rs_1m": 57.3,
+     "rs_3m": 22.7
+    },
+    {
+     "sector": "ENERG",
+     "name": "ENERG",
+     "n": 18,
+     "rs_1m": 23.7,
+     "rs_3m": 34.4
+    },
+    {
+     "sector": "FIN",
+     "name": "FIN",
+     "n": 4,
+     "rs_1m": 18.5,
+     "rs_3m": 36.1
+    },
+    {
+     "sector": "CONMAT",
+     "name": "CONMAT",
+     "n": 3,
+     "rs_1m": 19.2,
+     "rs_3m": 30.5
+    }
+   ]
+  },
+  "us": {
+   "measure": "sector ETF return minus SPY (%)",
+   "play": [
+    {
+     "sector": "XLC",
+     "name": "Communication",
+     "rs_1m": 9.7,
+     "rs_3m": 8.9
+    },
+    {
+     "sector": "XLRE",
+     "name": "Real Estate",
+     "rs_1m": 1.6,
+     "rs_3m": 14.0
+    },
+    {
+     "sector": "XLI",
+     "name": "Industrials",
+     "rs_1m": 1.9,
+     "rs_3m": 3.7
+    }
+   ],
+   "avoid": [],
+   "all": [
+    {
+     "sector": "XLC",
+     "name": "Communication",
+     "rs_1m": 9.7,
+     "rs_3m": 8.9
+    },
+    {
+     "sector": "XLRE",
+     "name": "Real Estate",
+     "rs_1m": 1.6,
+     "rs_3m": 14.0
+    },
+    {
+     "sector": "XLU",
+     "name": "Utilities",
+     "rs_1m": -1.8,
+     "rs_3m": 15.8
+    },
+    {
+     "sector": "XLY",
+     "name": "Consumer Discretionary",
+     "rs_1m": -1.9,
+     "rs_3m": 12.1
+    },
+    {
+     "sector": "XLP",
+     "name": "Consumer Staples",
+     "rs_1m": -5.3,
+     "rs_3m": 13.8
+    },
+    {
+     "sector": "XLV",
+     "name": "Health Care",
+     "rs_1m": -4.5,
+     "rs_3m": 10.9
+    },
+    {
+     "sector": "XLI",
+     "name": "Industrials",
+     "rs_1m": 1.9,
+     "rs_3m": 3.7
+    },
+    {
+     "sector": "XLE",
+     "name": "Energy",
+     "rs_1m": 0.1,
+     "rs_3m": 4.6
+    },
+    {
+     "sector": "XLF",
+     "name": "Financials",
+     "rs_1m": -2.9,
+     "rs_3m": 6.7
+    },
+    {
+     "sector": "XLB",
+     "name": "Materials",
+     "rs_1m": -3.3,
+     "rs_3m": 4.6
+    },
+    {
+     "sector": "XLK",
+     "name": "Technology",
+     "rs_1m": 3.4,
+     "rs_3m": -11.2
+    }
+   ]
+  }
+ },
+ "sector_note": "คิดจาก RS รายเซกเตอร์ ยังไม่ใช่ RRG (RRG ที่ทำเองรออนุมัติ)",
+ "th_sector_coverage": {
+  "labelled": 219,
+  "stocks": 220,
+  "unlabelled": [
+   "THRE.BK"
+  ],
+  "fetched": "2026-12-26"
+ },
+ "problems": [],
+ "telegram_text": "AlphaAbsolute 26/12/2026\n\n1) พอร์ต\nAA-US $710,694  วันนี้ -0.0% (QQQ +0.0%)\n  ตั้งแต่เริ่ม -28.9% (QQQ -4.0%) | ถือ 15 ตัว\nAA-DR ฿1,018,068  ตั้งแต่เริ่ม +1.8% (QQQ เป็นบาท +2.0%)\n  ถือ: AAPL80, ABNB06, ANET80, COSTCO80, CRWD80, DISNEY19, HPE80, LLY80, MA80, PANW80, VISA80\n  (1 ธ.ค. ถึง 25/12 คำนวณย้อนหลัง)\nAA-TH ฿994,096  ตั้งแต่เริ่ม -0.6% (SET -9.6%)\n  ถือ: เงินสดทั้งหมด\n\n2) Focus List (หุ้น 65 ตัว ติดหลายสกรีน 25)\nหุ้นสหรัฐฯ 40 ตัว\n- NTSK [Minervini + PULSE + RS] $40.01 RS96\n- RPD [Minervini + PULSE + RS] $21.83 RS96\n- LIFE [Minervini + PULSE + RS] $46.43 RS96\n- ATEN [Minervini + PULSE + RS] $46.05 RS96\n- RBRK [Minervini + PULSE] $142.82 RS94\n- BB [Minervini + PULSE] $13.06 RS94\n- RLAY [Minervini + PULSE] $25.74 RS94\n  อีก 33 ตัวอยู่ในไฟล์ data/digest/latest.json\nหุ้นไทย 25 ตัว\n- OSP [Minervini + RS] ฿20.35 RS99 FOOD\n- BJC [Minervini + RS] ฿21.25 RS96 COMM\n- CBG [Minervini + RS] ฿65.50 RS95 FOOD\n- CPALL [Minervini + RS] ฿51.00 RS94 COMM\n- TU [Minervini + RS] ฿14.30 RS94 FOOD\n- TVO [Minervini + RS] ฿28.60 RS90 FOOD\n- BGRIM [Minervini + PULSE] ฿19.30 RS88 ENERG\n  อีก 18 ตัวอยู่ในไฟล์ data/digest/latest.json\n  Minervini ผ่าน US 453 / ไทย 17 ตัว ตัวที่ติดสกรีนนี้อย่างเดียวคัดมาตลาดละ 15 ตัวที่ RS สูงสุด\nDR 36 ตัว\n- PANW80 [AA + Minervini + PULSE] RS100 เทรด 6.4 ลบ./วัน (ถืออยู่)\n- NET03 [AA + Minervini + PULSE] RS98 เทรด 3.8 ลบ./วัน\n- ANET80 [AA + Minervini + PULSE] RS96 เทรด 3.2 ลบ./วัน (ถืออยู่)\n- FTNT03 [AA + PULSE] RS99 เทรด 1.6 ลบ./วัน\n- CRWD80 [AA + Minervini] RS98 เทรด 4.2 ลบ./วัน (ถืออยู่)\n- ZS03 [Minervini + PULSE] RS97 เทรด 0.4 ลบ./วัน (บาง)\n- CSCO06 [AA + PULSE] RS93 เทรด 0.6 ลบ./วัน\n- RBLX06 [AA + Minervini] RS92 เทรด 1.5 ลบ./วัน\n  ที่เหลือ: DISNEY19, VISA80, SHOP06, ABNB06, KO80, HPE80, PLTR80, AMGN06, BDX06, TXN03, NDAQ06, CME03, MA80, PNG80, TRVUS06, ABBV80, SPOT06, COSTCO80, FWONK06, LLY80, BRKB80, AMZN80, SBUX80, DUOL06, BLK06, ESTEE80, PYPL06, IBM23\n  AA = ผ่านเกณฑ์พอร์ต AA-DR | RS ของ DR จัดอันดับเฉพาะหุ้นที่มี DR\n\n3) เซกเตอร์\nไทย น่าเล่น: FOOD (85.8/90), COMM (60.5/82.5), PROP (64.4/71.6)\nไทย เลี่ยง: CONMAT (19.2/30.5), FIN (18.5/36.1), ENERG (23.7/34.4)\nUS น่าเล่น: Communication (9.7/8.9%), Real Estate (1.6/14%), Industrials (1.9/3.7%)\nUS เลี่ยง: ไม่มีตัวที่เข้าเกณฑ์\nวงเล็บ = RS 1 เดือน/3 เดือน (ไทย: 0-100, US: ส่วนต่างจาก SPY)\nคิดจาก RS รายเซกเตอร์ ยังไม่ใช่ RRG (RRG ที่ทำเองรออนุมัติ)\nป้ายเซกเตอร์ไทย 219/220 ตัว ไม่มีป้าย: THRE\n\nราคาถึง: ไทย 2026-12-24 | US 2026-12-24\nระบบ: ปกติ"
+}
