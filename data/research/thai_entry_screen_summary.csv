@@ -1,6 +1,5 @@
 regime,signal,fwd_days,n_obs,hit_rate,avg_ret,med_ret,fire_rate
-all,BASELINE (all focus),1,25,52.0,0.2300594332419985,0.22882945623630135,100.0
+all,BASELINE (all focus),1,0,,,,100.0
 all,BASELINE (all focus),2,0,,,,100.0
 all,BASELINE (all focus),3,0,,,,100.0
 all,BASELINE (all focus),5,0,,,,100.0
-all,E1_pb_ma20,1,20,50.0,0.19346745009162447,0.12047893752870076,78.0
